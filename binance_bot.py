@@ -20,7 +20,7 @@ ORDER_BASE = {"testnet": "https://testnet.binance.vision", "live": "https://api.
 DIR = "bot_trading"; STATE = f"{DIR}/state_{ENV}.json"
 
 class Binance:
-    def __init__(s, key="", secret="", symbol=None): s.key, s.secret, s.symbol = key, secret, symbol or SYMBOL
+    def __init__(s, key="", secret="", symbol=None, base=None): s.key, s.secret, s.symbol, s.base = key, secret, symbol or SYMBOL, base or ORDER_BASE[ENV]
     def _req(s, base, method, path, params=None, signed=False):
         p = dict(params or {})
         if signed:
@@ -36,34 +36,35 @@ class Binance:
         df = fetch_daily()                                              # Kraken XBTUSD 1d (giống paper trading)
         today = time.strftime("%Y-%m-%d", time.gmtime())
         return df[df.date < today].reset_index(drop=True)               # chỉ nến đã đóng
-    def price(s): return float(s._req(ORDER_BASE[ENV], "GET", "/api/v3/ticker/price", dict(symbol=s.symbol))["price"])   # giá của chính sàn đặt lệnh
+    def price(s): return float(s._req(s.base, "GET", "/api/v3/ticker/price", dict(symbol=s.symbol))["price"])   # giá của chính sàn đặt lệnh
     # --- tài khoản + lệnh (testnet hoặc live)
     def filters(s):
-        info = s._req(ORDER_BASE[ENV], "GET", "/api/v3/exchangeInfo", dict(symbol=s.symbol))["symbols"][0]["filters"]
+        info = s._req(s.base, "GET", "/api/v3/exchangeInfo", dict(symbol=s.symbol))["symbols"][0]["filters"]
         return {f["filterType"]: f for f in info}
     def free(s, asset):
-        for b in s._req(ORDER_BASE[ENV], "GET", "/api/v3/account", signed=True)["balances"]:
+        for b in s._req(s.base, "GET", "/api/v3/account", signed=True)["balances"]:
             if b["asset"] == asset: return float(b["free"])
         return 0.0
-    def market_buy(s, quote_usdt): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=s.symbol, side="BUY", type="MARKET", quoteOrderQty=f"{quote_usdt:.2f}", newOrderRespType="FULL"), True)
-    def market_sell(s, qty): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=s.symbol, side="SELL", type="MARKET", quantity=qty, newOrderRespType="FULL"), True)
-    def stop_order(s, qty, stop, limit): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=s.symbol, side="SELL", type="STOP_LOSS_LIMIT", timeInForce="GTC", quantity=qty, stopPrice=stop, price=limit), True)
-    def get_order(s, oid): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/order", dict(symbol=s.symbol, orderId=oid), True)
-    def open_orders(s): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/openOrders", dict(symbol=s.symbol), True)
-    def recent_orders(s, limit=15): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/allOrders", dict(symbol=s.symbol, limit=limit), True)
-    def limit_order(s, side, qty, price): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=s.symbol, side=side, type="LIMIT", timeInForce="GTC", quantity=qty, price=price), True)
-    def cancel_all(s): return s._req(ORDER_BASE[ENV], "DELETE", "/api/v3/openOrders", dict(symbol=s.symbol), True)
-    def cancel(s, oid): return s._req(ORDER_BASE[ENV], "DELETE", "/api/v3/order", dict(symbol=s.symbol, orderId=oid), True)
+    def market_buy(s, quote_usdt): return s._req(s.base, "POST", "/api/v3/order", dict(symbol=s.symbol, side="BUY", type="MARKET", quoteOrderQty=f"{quote_usdt:.2f}", newOrderRespType="FULL"), True)
+    def market_sell(s, qty): return s._req(s.base, "POST", "/api/v3/order", dict(symbol=s.symbol, side="SELL", type="MARKET", quantity=qty, newOrderRespType="FULL"), True)
+    def stop_order(s, qty, stop, limit): return s._req(s.base, "POST", "/api/v3/order", dict(symbol=s.symbol, side="SELL", type="STOP_LOSS_LIMIT", timeInForce="GTC", quantity=qty, stopPrice=stop, price=limit), True)
+    def get_order(s, oid): return s._req(s.base, "GET", "/api/v3/order", dict(symbol=s.symbol, orderId=oid), True)
+    def open_orders(s): return s._req(s.base, "GET", "/api/v3/openOrders", dict(symbol=s.symbol), True)
+    def recent_orders(s, limit=15): return s._req(s.base, "GET", "/api/v3/allOrders", dict(symbol=s.symbol, limit=limit), True)
+    def limit_order(s, side, qty, price): return s._req(s.base, "POST", "/api/v3/order", dict(symbol=s.symbol, side=side, type="LIMIT", timeInForce="GTC", quantity=qty, price=price), True)
+    def cancel_all(s): return s._req(s.base, "DELETE", "/api/v3/openOrders", dict(symbol=s.symbol), True)
+    def cancel(s, oid): return s._req(s.base, "DELETE", "/api/v3/order", dict(symbol=s.symbol, orderId=oid), True)
     # --- nhiều mã (theo dõi)
-    def for_symbol(s, sym): return Binance(s.key, s.secret, sym)
+    def for_symbol(s, sym): return Binance(s.key, s.secret, sym, s.base)
+    def all_tickers(s): return s._req(DATA_BASE, "GET", "/api/v3/ticker/24hr")
     def daily(s, sym, limit=60):
         k = s._req(DATA_BASE, "GET", "/api/v3/klines", dict(symbol=sym, interval="1d", limit=limit))
         df = pd.DataFrame(k).iloc[:, :6]; df.columns = ["t", "open", "high", "low", "close", "v"]
         for c in ["open", "high", "low", "close"]: df[c] = df[c].astype(float)
         return df
     def ticker24(s, syms): return s._req(DATA_BASE, "GET", "/api/v3/ticker/24hr", dict(symbols=json.dumps(syms, separators=(",", ":"))))
-    def balances(s): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/account", signed=True)["balances"]
-    def my_trades(s, sym): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/myTrades", dict(symbol=sym, limit=500), True)
+    def balances(s): return s._req(s.base, "GET", "/api/v3/account", signed=True)["balances"]
+    def my_trades(s, sym): return s._req(s.base, "GET", "/api/v3/myTrades", dict(symbol=sym, limit=500), True)
 
 def floor_to(x, step):
     st = Decimal(str(step)); return format((Decimal(str(x)) / st).to_integral_value(rounding=ROUND_DOWN) * st, "f")

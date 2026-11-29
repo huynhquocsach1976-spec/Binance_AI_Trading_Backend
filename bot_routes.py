@@ -71,3 +71,7 @@ def api_cancel(payload: dict = Body(default={}), x_bot_token: str = Header(defau
 @router.get("/bot/api/watch")
 def api_watch(x_bot_token: str = Header(default="")):
     _auth(x_bot_token); import bot_watch; return _call(bot_watch.analyze)
+
+@router.get("/bot/api/market")
+def api_market(x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_watch; return _call(bot_watch.market)

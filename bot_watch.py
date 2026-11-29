@@ -57,3 +57,69 @@ def analyze(cli=None):
         rows.append(dict(symbol=sym, price=px, ch24=float(t["priceChangePercent"]), ch7=ch7, from_high=from_high, rsi=r, trend="TĂNG" if trend_up else "GIẢM",
                          qty=qty if value >= 5 else 0.0, value=value if value >= 5 else 0.0, cost=cost, pnl=pnl, tips=[dict(kind=k, text=x) for k, x in tips]))
     return dict(env=bb.ENV, dip_from_high=DIP_FROM_HIGH, take_profit=TAKE_PROFIT, cut_loss=CUT_LOSS, rows=rows)
+
+
+# ======================= THỊ TRƯỜNG THẬT + DANH MỤC =======================
+import time, datetime as _dt
+STABLE = {"USDT","USDC","FDUSD","TUSD","BUSD","DAI","USDP","USDD","PYUSD","EUR","TRY","BRL","GBP","AUD","UST","XUSD","USD1","AEUR"}
+LEV = ("UP", "DOWN", "BULL", "BEAR")
+MIN_VOL = float(os.environ.get("MIN_VOLUME_USDT", "10000000"))     # chỉ liệt kê mã có khối lượng 24h >= 10 triệu USDT (loại mã rác)
+DUST = float(os.environ.get("DUST_USD", "1"))
+_cache = {}
+
+def _read_client():
+    """Danh mục THẬT: dùng khóa CHỈ-ĐỌC (READ_API_KEY/READ_API_SECRET) gọi api.binance.com. Không có thì dùng khóa đang dùng (testnet)."""
+    k, sec = os.environ.get("READ_API_KEY", "").strip(), os.environ.get("READ_API_SECRET", "").strip()
+    if k and sec: return bb.Binance(k, sec, base="https://api.binance.com"), "THẬT (khóa chỉ-đọc)"
+    return bb.Binance(os.environ["BINANCE_API_KEY"].strip(), os.environ["BINANCE_API_SECRET"].strip()), "TESTNET (chưa cài READ_API_KEY)"
+
+def market(cli=None, rcli=None, source=None, ttl=5):
+    if not cli and _cache.get("t", 0) > time.time() - ttl: return _cache["d"]
+    if rcli is None: rcli, source = _read_client()
+    cli = cli or rcli
+    allt = rcli.all_tickers(); tk = {}
+    for t in allt:
+        sy = t["symbol"]
+        if not sy.endswith("USDT"): continue
+        base = sy[:-4]
+        if base in STABLE: continue
+        tk[sy] = t
+    # --- danh mục đã mua
+    held = {}
+    for b in rcli.balances():
+        q = float(b["free"]) + float(b["locked"])
+        if q > 0: held[b["asset"]] = q
+    cash = held.get("USDT", 0.0); hold_rows = []
+    for asset, q in held.items():
+        if asset in STABLE: continue
+        sym = asset + "USDT"; t = tk.get(sym)
+        if not t: continue
+        px = float(t["lastPrice"]); val = q * px
+        if val < DUST: continue
+        hold_rows.append((val, asset, sym, q, px, t))
+    hold_rows.sort(reverse=True); H = []
+    for val, asset, sym, q, px, t in hold_rows[:15]:
+        cost = pnl = None
+        try: cost = avg_cost(rcli.my_trades(sym))
+        except Exception: pass
+        if cost: pnl = (px / cost - 1) * 100
+        rsi = trend = None
+        try:
+            c = cli.daily(sym, 60).close.values; rsi = rsi14(c); trend = "TĂNG" if ema(list(c), 5) > ema(list(c), 30) else "GIẢM"
+        except Exception: pass
+        ch24 = float(t["priceChangePercent"]); tips = []
+        if pnl is not None and pnl >= TAKE_PROFIT: tips.append(dict(kind="sell", text=f"Đang lãi {pnl:+.1f}% (>= {TAKE_PROFIT:.0f}%): có thể cân nhắc chốt lời một phần"))
+        elif rsi is not None and rsi >= 70 and (pnl is None or pnl > 0): tips.append(dict(kind="sell", text=f"RSI {rsi:.0f} (quá mua): có thể cân nhắc chốt lời"))
+        if pnl is not None and pnl <= -CUT_LOSS: tips.append(dict(kind="warn", text=f"Đang lỗ {pnl:.1f}% (<= -{CUT_LOSS:.0f}%): xem lại kế hoạch/cắt lỗ"))
+        if ch24 <= -10: tips.append(dict(kind="dip", text=f"Hôm nay giảm {ch24:.1f}%: nếu muốn trung bình giá, chỉ nên khi xu hướng không còn GIẢM" if trend == "GIẢM" else f"Hôm nay giảm {ch24:.1f}%"))
+        H.append(dict(asset=asset, symbol=sym, qty=q, price=px, value=val, cost=cost, pnl=pnl, ch24=ch24, rsi=rsi, trend=trend, tips=tips))
+    heldset = {h["asset"] for h in H}
+    liq = [t for t in tk.values() if float(t["quoteVolume"]) >= MIN_VOL]
+    def row(t): 
+        sy = t["symbol"]; return dict(symbol=sy, asset=sy[:-4], price=float(t["lastPrice"]), ch24=float(t["priceChangePercent"]), vol=float(t["quoteVolume"]), held=sy[:-4] in heldset)
+    srt = sorted(liq, key=lambda t: float(t["priceChangePercent"]))
+    d = dict(updated=_dt.datetime.utcnow().strftime("%H:%M:%S UTC"), portfolio_source=source, trade_env=bb.ENV, min_vol=MIN_VOL, n_market=len(liq),
+             cash_usdt=cash, holdings_value=sum(h["value"] for h in H), holdings=H,
+             losers=[row(t) for t in srt[:10]], gainers=[row(t) for t in srt[::-1][:10]])
+    _cache.update(t=time.time(), d=d)
+    return d

@@ -29,7 +29,8 @@ def place(p, cli=None):
     _check_write(); cli = cli or _cli()
     sym = str(p.get("symbol") or bb.SYMBOL).upper()
     import bot_watch
-    if sym != bb.SYMBOL and sym not in bot_watch.WATCH: raise ValueError(f"Mã {sym} không nằm trong danh sách theo dõi")
+    import re
+    if not re.fullmatch(r"[A-Z0-9]{2,15}USDT", sym): raise ValueError("Mã phải có dạng XXXUSDT")
     cli.symbol = sym; base = sym[:-4]
     side, typ = str(p.get("side", "")).upper(), str(p.get("type", "MARKET")).upper()
     if side not in ("BUY", "SELL") or typ not in ("MARKET", "LIMIT"): raise ValueError("side/type không hợp lệ")
