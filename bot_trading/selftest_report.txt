@@ -1,0 +1,10 @@
+HTTP 200
+Thoi gian (UTC): 2026-11-29 11:02:39
+1. Khóa API hợp lệ. Số dư testnet: 10,000.00 USDT, 1.000000 BTC
+2. [selftest v3] Giá BTC trên testnet: 58,724.97. Bước lot=0.00001000, tick=0.01000000, tối thiểu=5.0 USDT | giới hạn giá của sàn: {'bidMultiplierUp': '1.2', 'bidMultiplierDown': '0.5', 'askMultiplierUp': '2', 'askMultiplierDown': '0.8'}
+3. MUA thử 15.00 USDT: khớp giá 58,715.85, nhận 0.00025000 BTC
+4. Đặt DỪNG LỖ thử OK (stop 52852.47000000, limit 52588.2000000 = 89.5% giá): trạng thái NEW
+5. Hủy lệnh dừng lỗ: OK
+6. BÁN lại 0.00025000 BTC: khớp giá 58,715.84
+7. Số dư cuối: 10,000.00 USDT, 1.000000 BTC
+KẾT LUẬN: ĐƯỜNG ĐẶT LỆNH HOẠT ĐỘNG TỐT (mua, dừng lỗ, hủy, bán).
