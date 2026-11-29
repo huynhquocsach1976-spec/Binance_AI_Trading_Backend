@@ -9,14 +9,13 @@ Khóa API chỉ lấy từ biến môi trường BINANCE_API_KEY / BINANCE_API_S
 import os, json, hmac, hashlib, time, urllib.request, urllib.parse, urllib.error
 from decimal import Decimal, ROUND_DOWN
 import pandas as pd
-from paper_trader import indicators, STOP_ATR, RISK
+from paper_trader import indicators, fetch_daily, STOP_ATR, RISK
 
 SYMBOL = os.environ.get("SYMBOL", "BTCUSDT"); BASE_ASSET, QUOTE = "BTC", "USDT"
 ENV = os.environ.get("BINANCE_ENV", "testnet").strip().lower()
 MAX_USDT = float(os.environ.get("MAX_USDT", "50"))
 BOT_ENABLED = os.environ.get("BOT_ENABLED", "1") != "0"
 ORDER_BASE = {"testnet": "https://testnet.binance.vision", "live": "https://api.binance.com"}
-DATA_BASE = "https://data-api.binance.vision"      # dữ liệu giá công khai (không cần khóa)
 DIR = "bot_trading"; STATE = f"{DIR}/state_{ENV}.json"
 
 class Binance:
@@ -30,17 +29,13 @@ class Binance:
         req = urllib.request.Request(base + path + ("?" + q if q else ""), method=method, headers={"X-MBX-APIKEY": s.key, "User-Agent": "Mozilla/5.0"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
-        except urllib.error.HTTPError as e: raise RuntimeError(f"Binance {e.code}: {e.read().decode()[:300]}")
+        except urllib.error.HTTPError as e: raise RuntimeError(f"Binance {e.code} tại {base}{path}: {e.read().decode()[:300]}")
     # --- dữ liệu công khai
     def klines(s, limit=400):
-        k = s._req(DATA_BASE, "GET", "/api/v3/klines", dict(symbol=SYMBOL, interval="1d", limit=limit))
-        now = int(time.time() * 1000)
-        k = [x for x in k if x[6] < now]                                   # chỉ nến đã đóng
-        df = pd.DataFrame(k).iloc[:, :6]; df.columns = ["t", "open", "high", "low", "close", "v"]
-        for c in ["open", "high", "low", "close"]: df[c] = df[c].astype(float)
-        df["date"] = pd.to_datetime(df.t, unit="ms").dt.strftime("%Y-%m-%d")
-        return df[["date", "open", "high", "low", "close"]].reset_index(drop=True)
-    def price(s): return float(s._req(DATA_BASE, "GET", "/api/v3/ticker/price", dict(symbol=SYMBOL))["price"])
+        df = fetch_daily()                                              # Kraken XBTUSD 1d (giống paper trading)
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        return df[df.date < today].reset_index(drop=True)               # chỉ nến đã đóng
+    def price(s): return float(s._req(ORDER_BASE[ENV], "GET", "/api/v3/ticker/price", dict(symbol=SYMBOL))["price"])   # giá của chính sàn đặt lệnh
     # --- tài khoản + lệnh (testnet hoặc live)
     def filters(s):
         info = s._req(ORDER_BASE[ENV], "GET", "/api/v3/exchangeInfo", dict(symbol=SYMBOL))["symbols"][0]["filters"]
