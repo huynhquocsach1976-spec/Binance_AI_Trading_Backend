@@ -26,3 +26,12 @@ def bot_run(payload: dict = Body(default={}), x_bot_token: str = Header(default=
     try: state, events, summary = binance_bot.run(payload.get("state"))
     except Exception as e: raise HTTPException(status_code=500, detail=str(e)[:600])
     return {"state": state, "events": events, "summary": summary}
+
+@router.post("/bot/selftest")
+def bot_selftest(x_bot_token: str = Header(default="")):
+    """Thử toàn bộ đường đặt lệnh trên TESTNET (tiền giả). Cần X-Bot-Token."""
+    expected = os.environ.get("BOT_TOKEN", "")
+    if not expected or not hmac.compare_digest(x_bot_token, expected): raise HTTPException(status_code=403, detail="forbidden")
+    import binance_bot
+    try: return {"ok": True, "report": binance_bot.selftest()}
+    except Exception as e: raise HTTPException(status_code=500, detail=str(e)[:1500])

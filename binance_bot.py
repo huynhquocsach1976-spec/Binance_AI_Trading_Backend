@@ -110,6 +110,39 @@ def step(cli, state, events):
     state["last_date"] = last.date
     return state, d
 
+def selftest(cli=None):
+    """Kiểm tra toàn bộ đường đặt lệnh BẰNG TIỀN GIẢ: đọc số dư -> mua nhỏ -> đặt dừng lỗ xa -> hủy -> bán lại. CHỈ chạy trên testnet."""
+    if ENV != "testnet": raise RuntimeError("selftest chỉ chạy khi BINANCE_ENV=testnet (không bao giờ chạy trên tiền thật).")
+    if cli is None:
+        key, sec = os.environ.get("BINANCE_API_KEY", "").strip(), os.environ.get("BINANCE_API_SECRET", "").strip()
+        if not key or not sec: raise RuntimeError("Thiếu BINANCE_API_KEY / BINANCE_API_SECRET trên Render.")
+        cli = Binance(key, sec)
+    rep = []; qty = None
+    try:
+        flt = cli.filters(); step_sz = flt["LOT_SIZE"]["stepSize"]; tick = flt["PRICE_FILTER"]["tickSize"]
+        min_notional = float(flt.get("NOTIONAL", flt.get("MIN_NOTIONAL", {})).get("minNotional", 10))
+        usdt, btc = cli.free(QUOTE), cli.free(BASE_ASSET); rep.append(f"1. Khóa API hợp lệ. Số dư testnet: {usdt:,.2f} USDT, {btc:.6f} BTC")
+        px = cli.price(); quote = max(15.0, min_notional * 1.5)
+        if usdt < quote: raise RuntimeError(f"Số dư USDT testnet ({usdt:.2f}) không đủ để thử ({quote:.2f}).")
+        rep.append(f"2. Giá BTC trên testnet: {px:,.2f}. Bước lot={step_sz}, tick={tick}, tối thiểu={min_notional} USDT")
+        o = cli.market_buy(quote); ep, qty_net = avg_fill(o); qty = floor_to(qty_net, step_sz)
+        rep.append(f"3. MUA thử {quote:.2f} USDT: khớp giá {ep:,.2f}, nhận {qty} BTC")
+        stop = floor_to(px * 0.80, tick); limit = floor_to(float(stop) * 0.995, tick)
+        so = cli.stop_order(qty, stop, limit); st = cli.get_order(so["orderId"])["status"]
+        rep.append(f"4. Đặt DỪNG LỖ thử (xa, giá {stop}): trạng thái {st}")
+        cli.cancel(so["orderId"]); rep.append("5. Hủy lệnh dừng lỗ: OK")
+        sold = floor_to(min(float(qty), cli.free(BASE_ASSET)), step_sz)
+        o2 = cli.market_sell(sold); q = sum(float(f["qty"]) for f in o2["fills"]); xp = sum(float(f["price"]) * float(f["qty"]) for f in o2["fills"]) / q
+        rep.append(f"6. BÁN lại {sold} BTC: khớp giá {xp:,.2f}"); qty = None
+        rep.append(f"7. Số dư cuối: {cli.free(QUOTE):,.2f} USDT, {cli.free(BASE_ASSET):.6f} BTC")
+        rep.append("KẾT LUẬN: ĐƯỜNG ĐẶT LỆNH HOẠT ĐỘNG TỐT (mua, dừng lỗ, hủy, bán).")
+    except Exception as e:
+        if qty is not None:
+            try: cli.market_sell(qty); rep.append("(đã bán lại BTC thử để dọn dẹp)")
+            except Exception as e2: rep.append(f"(không bán lại được: {e2})")
+        rep.append(f"LỖI: {e}"); raise RuntimeError("\n".join(rep))
+    return rep
+
 def run(state=None, cli=None):
     """Chạy 1 lần, KHÔNG đọc/ghi file. Trả về (state mới, danh sách sự kiện, nội dung tóm tắt)."""
     if ENV not in ORDER_BASE: raise RuntimeError("BINANCE_ENV phải là testnet hoặc live")
