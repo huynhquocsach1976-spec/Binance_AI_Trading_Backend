@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bảng điều khiển Bot BTC</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e5e7eb;--g:#0f9d58;--r:#d93025;--b:#1a73e8}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--tx:#e8eaed;--mut:#9aa0a6;--bd:#2d333b}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:12px;max-width:900px;margin:auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
+h1{font-size:19px;margin:6px 0}h2{font-size:16px;margin:0 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:120px}
+input,select,button{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+button{cursor:pointer;background:var(--b);color:#fff;border:0}button.buy{background:var(--g)}button.sell{background:var(--r)}button.gray{background:#6b7280}button.small{padding:5px 9px;font-size:13px}
+.badge{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}.test{background:#fef3c7;color:#92400e}.live{background:#fee2e2;color:#991b1b}
+.big{font-size:22px;font-weight:700}.mut{color:var(--mut);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.wrap{overflow-x:auto}#msg{padding:10px;border-radius:8px;margin:8px 0;display:none}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
+.pos{color:var(--g);font-weight:600}.neg{color:var(--r);font-weight:600}.tip{font-size:12px;margin-top:3px}.tdip{color:#0b6b3a}.tsell{color:#9a3412}.twarn{color:var(--r)}.warnbox{background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:8px;font-size:13px;margin-bottom:8px}</style></head><body>
+<h1>Bảng điều khiển Bot BTC <span id="env" class="badge"></span></h1>
+<div class="card" id="login"><h2>Đăng nhập</h2><div class="row"><input id="tok" type="password" class="grow" placeholder="Nhập BOT_TOKEN"><button onclick="saveTok()">Vào</button></div>
+<div class="mut">Mật khẩu chỉ lưu trong tab trình duyệt này, đóng tab là mất.</div></div>
+<div id="msg"></div>
+<div id="main" style="display:none">
+<div class="card"><div class="row"><div class="grow"><div class="mut">Giá BTC</div><div class="big" id="px">-</div></div>
+<div class="grow"><div class="mut">USDT rảnh</div><div class="big" id="usdt">-</div></div>
+<div class="grow"><div class="mut">BTC rảnh</div><div class="big" id="btc">-</div></div></div>
+<div class="mut" id="note"></div></div>
+<div class="card"><h2>Theo dõi nhiều mã</h2>
+<div class="warnbox">Đây chỉ là gợi ý tham khảo, CHƯA được kiểm chứng bằng backtest. Mua mã đang giảm có thể tiếp tục lỗ nếu xu hướng giảm vẫn tiếp diễn.</div>
+<div class="wrap"><table id="watch"></table></div><div class="mut" id="wnote"></div></div>
+<div class="card"><h2>Đặt lệnh <span id="symlab" class="mut"></span></h2><div class="row">
+<select id="sym" onchange="fmt()"></select>
+<select id="side" onchange="fmt()"><option value="BUY">MUA</option><option value="SELL">BÁN</option></select>
+<select id="type" onchange="fmt()"><option value="MARKET">Thị trường (khớp ngay)</option><option value="LIMIT">Giới hạn (chờ giá)</option></select>
+<input id="amt" class="grow" type="number" step="any" placeholder="Số USDT">
+<input id="price" class="grow" type="number" step="any" placeholder="Giá" style="display:none">
+<button id="go" class="buy" onclick="order()">Đặt lệnh</button></div>
+<div class="mut" id="hint"></div></div>
+<div class="card"><div class="row"><h2 class="grow">Lệnh đang chờ</h2><button class="gray small" onclick="cancelAll()">Hủy tất cả</button></div>
+<div class="wrap"><table id="open"></table></div></div>
+<div class="card"><h2>Lệnh gần đây</h2><div class="wrap"><table id="recent"></table></div></div>
+<div class="mut">Tự cập nhật mỗi 15 giây. Trạng thái bot và tín hiệu hằng ngày: xem <b>bot_trading/SUMMARY.md</b> trong repo GitHub.</div>
+</div>
+<script>
+let T=sessionStorage.getItem('tok')||'',S=null,timer=null;
+const $=id=>document.getElementById(id);
+function msg(t,ok){const m=$('msg');m.textContent=t;m.className=ok?'ok':'err';m.style.display='block';setTimeout(()=>m.style.display='none',9000)}
+function saveTok(){T=$('tok').value.trim();sessionStorage.setItem('tok',T);load()}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'X-Bot-Token':T,'Content-Type':'application/json'}});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||('Lỗi '+r.status));return j}
+function fmt(){const b=$('side').value==='BUY',l=$('type').value==='LIMIT';
+ $('amt').placeholder=b?'Số USDT muốn mua':'Số BTC muốn bán (hoặc "all")';$('amt').type=b?'number':'text';
+ $('price').style.display=l?'block':'none';$('go').className=b?'buy':'sell';$('go').textContent=b?'MUA':'BÁN';
+ $('hint').textContent=b?('Tối đa '+(S?S.max_usdt:'')+' USDT mỗi lệnh.'):'Gõ all để bán hết BTC rảnh. BTC đang bị lệnh dừng lỗ giữ thì hủy lệnh đó trước.'}
+function tbl(el,rows,cancel){const h='<tr><th>ID</th><th>Giờ (UTC)</th><th>Mua/Bán</th><th>Loại</th><th>Trạng thái</th><th>Giá</th><th>Dừng</th><th>SL</th><th>Khớp</th>'+(cancel?'<th></th>':'')+'</tr>';
+ el.innerHTML=h;rows.forEach(o=>{const tr=el.insertRow();[o.id,o.time,o.side,o.type,o.status,+o.price||'-',+o.stop||'-',o.qty,o.done].forEach(v=>{tr.insertCell().textContent=v});
+ if(cancel){const c=tr.insertCell(),b=document.createElement('button');b.textContent='Hủy';b.className='gray small';b.onclick=()=>cancelOne(o.id);c.appendChild(b)}});
+ if(!rows.length){const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không có';c.className='mut'}}
+async function load(){try{S=await api('/bot/api/status');$('login').style.display='none';$('main').style.display='block';
+ $('env').textContent=S.env==='live'?'TIỀN THẬT':'TESTNET (tiền giả)';$('env').className='badge '+(S.env==='live'?'live':'test');
+ $('px').textContent=S.price.toLocaleString('en-US',{maximumFractionDigits:2});$('usdt').textContent=S.usdt.toLocaleString('en-US',{maximumFractionDigits:2});$('btc').textContent=S.btc.toFixed(6);
+ $('note').textContent=S.manual_allowed?'':'Lệnh tay đang KHÓA trên tiền thật (cần MANUAL_TRADING=1 trên Render).';
+ tbl($('open'),S.open_orders,true);tbl($('recent'),S.recent,false);fmt();loadWatch();
+ if(!timer)timer=setInterval(load,15000)}catch(e){$('login').style.display='block';$('main').style.display='none';msg(e.message,false)}}
+async function order(){const side=$('side').value,type=$('type').value,a=$('amt').value.trim(),p=$('price').value;
+ const body={side,type,price:p,symbol:$('sym').value};if(side==='BUY')body.usdt=a;else body.qty=a;
+ if(!a)return msg('Nhập số lượng',false);if(type==='LIMIT'&&!p)return msg('Nhập giá',false);
+ if(!confirm($('sym').value+': '+(side==='BUY'?'MUA ':'BÁN ')+a+(side==='BUY'?' USDT':' '+$('sym').value.replace('USDT',''))+' ('+type+') trên '+(S.env==='live'?'TIỀN THẬT':'TESTNET')+'?'))return;
+ try{const r=await api('/bot/api/order',{method:'POST',body:JSON.stringify(body)});msg('Đã đặt lệnh #'+r.id+' - '+r.status,true);load()}catch(e){msg(e.message,false)}}
+async function cancelOne(id){if(!confirm('Hủy lệnh #'+id+'?'))return;try{await api('/bot/api/cancel',{method:'POST',body:JSON.stringify({orderId:id})});msg('Đã hủy #'+id,true);load()}catch(e){msg(e.message,false)}}
+async function cancelAll(){if(!confirm('Hủy TẤT CẢ lệnh đang chờ (kể cả dừng lỗ của bot)?'))return;try{await api('/bot/api/cancel',{method:'POST',body:JSON.stringify({all:true})});msg('Đã hủy tất cả',true);load()}catch(e){msg(e.message,false)}}
+
+function pct(v){if(v==null)return '-';const c=v>=0?'pos':'neg';return '<span class="'+c+'">'+(v>=0?'+':'')+v.toFixed(1)+'%</span>'}
+function pick(sym,side){$('sym').value=sym;$('side').value=side;fmt();$('amt').focus();window.scrollTo({top:document.getElementById('go').offsetTop-200,behavior:'smooth'})}
+async function loadWatch(){try{const W=await api('/bot/api/watch');const t=$('watch');
+ t.innerHTML='<tr><th>Mã</th><th>Giá</th><th>24h</th><th>7 ngày</th><th>Từ đỉnh 30d</th><th>RSI</th><th>Xu hướng</th><th>Đang giữ</th><th>Gợi ý</th><th></th></tr>';
+ const sel=$('sym');const cur=sel.value;sel.innerHTML='';
+ W.rows.forEach(r=>{const o=document.createElement('option');o.value=r.symbol;o.textContent=r.symbol;sel.appendChild(o);
+  const tr=t.insertRow();const c=[];
+  tr.insertCell().textContent=r.symbol.replace('USDT','');
+  tr.insertCell().textContent=r.price.toLocaleString('en-US',{maximumFractionDigits:r.price<10?4:2});
+  tr.insertCell().innerHTML=pct(r.ch24);tr.insertCell().innerHTML=pct(r.ch7);tr.insertCell().innerHTML=pct(r.from_high);
+  tr.insertCell().textContent=r.rsi.toFixed(0);tr.insertCell().textContent=r.trend;
+  const h=tr.insertCell();h.innerHTML=r.qty?(r.qty.toPrecision(4)+' ('+r.value.toFixed(0)+'$)<br>vốn '+(r.cost?r.cost.toLocaleString('en-US',{maximumFractionDigits:r.cost<10?4:2}):'?')+' '+(r.pnl!=null?pct(r.pnl):'')):'-';
+  const g=tr.insertCell();r.tips.forEach(x=>{const d=document.createElement('div');d.className='tip t'+x.kind;d.textContent=x.text;g.appendChild(d)});
+  const a=tr.insertCell();[['Mua','BUY','buy'],['Bán','SELL','sell']].forEach(([n,s,k])=>{const b=document.createElement('button');b.textContent=n;b.className='small '+k;b.style.margin='1px';b.onclick=()=>pick(r.symbol,s);a.appendChild(b)})});
+ if(cur)sel.value=cur;$('wnote').textContent='Ngưỡng: giảm từ đỉnh >= '+W.dip_from_high+'% + RSI<=40 => gợi ý mua; lãi >= '+W.take_profit+'% hoặc RSI>=70 => gợi ý chốt lời; lỗ >= '+W.cut_loss+'% => cảnh báo. Giá vốn là ước tính từ lịch sử khớp lệnh.'}catch(e){$('wnote').textContent='Không tải được danh sách theo dõi: '+e.message}}
+if(T)load();
+</script></body></html>

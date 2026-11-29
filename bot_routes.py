@@ -4,6 +4,7 @@
 Khóa Binance chỉ nằm trong biến môi trường của Render, không nằm trong code."""
 import os, hmac, urllib.request, urllib.error
 from fastapi import APIRouter, Body, Header, HTTPException
+from fastapi.responses import HTMLResponse
 
 router = APIRouter()
 
@@ -35,3 +36,38 @@ def bot_selftest(x_bot_token: str = Header(default="")):
     import binance_bot
     try: return {"ok": True, "report": binance_bot.selftest()}
     except Exception as e: raise HTTPException(status_code=500, detail=str(e)[:1500])
+
+
+# ---------------- Bảng điều khiển ----------------
+_PANEL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "panel.html")
+
+def _auth(tok):
+    expected = os.environ.get("BOT_TOKEN", "")
+    if not expected or not hmac.compare_digest(tok, expected): raise HTTPException(status_code=403, detail="Sai BOT_TOKEN")
+
+def _call(fn, *a):
+    try: return fn(*a)
+    except HTTPException: raise
+    except PermissionError as e: raise HTTPException(status_code=403, detail=str(e))
+    except (ValueError, KeyError) as e: raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e: raise HTTPException(status_code=500, detail=str(e)[:600])
+
+@router.get("/bot/panel", response_class=HTMLResponse)
+def bot_panel_page():
+    return open(_PANEL, encoding="utf-8").read()
+
+@router.get("/bot/api/status")
+def api_status(x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_panel; return _call(bot_panel.status)
+
+@router.post("/bot/api/order")
+def api_order(payload: dict = Body(default={}), x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_panel; return _call(bot_panel.place, payload)
+
+@router.post("/bot/api/cancel")
+def api_cancel(payload: dict = Body(default={}), x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_panel; return _call(bot_panel.cancel, payload)
+
+@router.get("/bot/api/watch")
+def api_watch(x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_watch; return _call(bot_watch.analyze)
