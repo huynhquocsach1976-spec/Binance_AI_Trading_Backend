@@ -6,7 +6,7 @@ from email.message import EmailMessage
 events = open("notify.txt").read().strip() if os.path.exists("notify.txt") else ""
 if not events:
     print("Không có sự kiện mới -> không gửi email."); raise SystemExit(0)
-summary = open("paper_trading/SUMMARY.md").read() if os.path.exists("paper_trading/SUMMARY.md") else ""
+summary = open(os.environ.get("SUMMARY_FILE","paper_trading/SUMMARY.md")).read() if os.path.exists(os.environ.get("SUMMARY_FILE","paper_trading/SUMMARY.md")) else ""
 body = "Paper trading BTC (LỆNH GIẢ - không phải tiền thật)\n\nSự kiện mới:\n" + events + "\n\n----\n" + summary
 user, pw, to = (os.environ.get(k, "").strip() for k in ("EMAIL_USER", "EMAIL_APP_PASSWORD", "EMAIL_TO"))
 if os.environ.get("DRY_RUN") or not (user and pw and to):

@@ -1,0 +1,138 @@
+"""BOT BTC khung ngày trên Binance SPOT: mua khi EMA5 cắt lên EMA30, thoát khi cắt xuống hoặc chạm dừng lỗ 3 ATR.
+AN TOÀN MẶC ĐỊNH:
+  - Mặc định chạy trên TESTNET (tiền giả). Muốn tiền thật phải đặt BINANCE_ENV=live VÀ CONFIRM_LIVE=YES_I_ACCEPT_LOSS.
+  - Chỉ spot, không đòn bẩy, không rút tiền. Mỗi lệnh tối đa MAX_USDT (mặc định 50 USDT).
+  - Rủi ro 1% vốn/lệnh. Dừng lỗ được đặt NGAY trên sàn sau khi mua.
+  - Công tắc tắt: BOT_ENABLED=0 -> không mở lệnh mới (vẫn quản lý lệnh đang có).
+Khóa API chỉ lấy từ biến môi trường BINANCE_API_KEY / BINANCE_API_SECRET (GitHub Secrets), KHÔNG ghi vào code.
+"""
+import os, json, hmac, hashlib, time, urllib.request, urllib.parse, urllib.error
+from decimal import Decimal, ROUND_DOWN
+import pandas as pd
+from paper_trader import indicators, STOP_ATR, RISK
+
+SYMBOL = os.environ.get("SYMBOL", "BTCUSDT"); BASE_ASSET, QUOTE = "BTC", "USDT"
+ENV = os.environ.get("BINANCE_ENV", "testnet").strip().lower()
+MAX_USDT = float(os.environ.get("MAX_USDT", "50"))
+BOT_ENABLED = os.environ.get("BOT_ENABLED", "1") != "0"
+ORDER_BASE = {"testnet": "https://testnet.binance.vision", "live": "https://api.binance.com"}
+DATA_BASE = "https://data-api.binance.vision"      # dữ liệu giá công khai (không cần khóa)
+DIR = "bot_trading"; STATE = f"{DIR}/state_{ENV}.json"
+
+class Binance:
+    def __init__(s, key="", secret=""): s.key, s.secret = key, secret
+    def _req(s, base, method, path, params=None, signed=False):
+        p = dict(params or {})
+        if signed:
+            p["timestamp"] = int(time.time() * 1000); p["recvWindow"] = 10000
+            q = urllib.parse.urlencode(p); q += "&signature=" + hmac.new(s.secret.encode(), q.encode(), hashlib.sha256).hexdigest()
+        else: q = urllib.parse.urlencode(p)
+        req = urllib.request.Request(base + path + ("?" + q if q else ""), method=method, headers={"X-MBX-APIKEY": s.key, "User-Agent": "Mozilla/5.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
+        except urllib.error.HTTPError as e: raise RuntimeError(f"Binance {e.code}: {e.read().decode()[:300]}")
+    # --- dữ liệu công khai
+    def klines(s, limit=400):
+        k = s._req(DATA_BASE, "GET", "/api/v3/klines", dict(symbol=SYMBOL, interval="1d", limit=limit))
+        now = int(time.time() * 1000)
+        k = [x for x in k if x[6] < now]                                   # chỉ nến đã đóng
+        df = pd.DataFrame(k).iloc[:, :6]; df.columns = ["t", "open", "high", "low", "close", "v"]
+        for c in ["open", "high", "low", "close"]: df[c] = df[c].astype(float)
+        df["date"] = pd.to_datetime(df.t, unit="ms").dt.strftime("%Y-%m-%d")
+        return df[["date", "open", "high", "low", "close"]].reset_index(drop=True)
+    def price(s): return float(s._req(DATA_BASE, "GET", "/api/v3/ticker/price", dict(symbol=SYMBOL))["price"])
+    # --- tài khoản + lệnh (testnet hoặc live)
+    def filters(s):
+        info = s._req(ORDER_BASE[ENV], "GET", "/api/v3/exchangeInfo", dict(symbol=SYMBOL))["symbols"][0]["filters"]
+        return {f["filterType"]: f for f in info}
+    def free(s, asset):
+        for b in s._req(ORDER_BASE[ENV], "GET", "/api/v3/account", signed=True)["balances"]:
+            if b["asset"] == asset: return float(b["free"])
+        return 0.0
+    def market_buy(s, quote_usdt): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=SYMBOL, side="BUY", type="MARKET", quoteOrderQty=f"{quote_usdt:.2f}", newOrderRespType="FULL"), True)
+    def market_sell(s, qty): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=SYMBOL, side="SELL", type="MARKET", quantity=qty, newOrderRespType="FULL"), True)
+    def stop_order(s, qty, stop, limit): return s._req(ORDER_BASE[ENV], "POST", "/api/v3/order", dict(symbol=SYMBOL, side="SELL", type="STOP_LOSS_LIMIT", timeInForce="GTC", quantity=qty, stopPrice=stop, price=limit), True)
+    def get_order(s, oid): return s._req(ORDER_BASE[ENV], "GET", "/api/v3/order", dict(symbol=SYMBOL, orderId=oid), True)
+    def cancel(s, oid): return s._req(ORDER_BASE[ENV], "DELETE", "/api/v3/order", dict(symbol=SYMBOL, orderId=oid), True)
+
+def floor_to(x, step):
+    st = Decimal(str(step)); return format((Decimal(str(x)) / st).to_integral_value(rounding=ROUND_DOWN) * st, "f")
+def avg_fill(o):
+    q = sum(float(f["qty"]) for f in o["fills"]); c = sum(float(f["price"]) * float(f["qty"]) for f in o["fills"])
+    fee_base = sum(float(f["commission"]) for f in o["fills"] if f["commissionAsset"] == BASE_ASSET)
+    return c / q, q - fee_base
+def log(row):
+    os.makedirs(DIR, exist_ok=True); new = not os.path.exists(f"{DIR}/log.csv")
+    with open(f"{DIR}/log.csv", "a") as f:
+        if new: f.write("time_utc,env,event,detail\n")
+        f.write(f"{time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())},{ENV},{row[0]},{row[1]}\n")
+
+def step(cli, state, events):
+    d = indicators(cli.klines()); last, prev = d.iloc[-1], d.iloc[-2]
+    if state.get("last_date") == last.date:
+        events_note = f"Ngày {last.date} đã xử lý rồi -> bỏ qua (chống chạy trùng)."; print(events_note); return state, d
+    flt = cli.filters(); step_sz = flt["LOT_SIZE"]["stepSize"]; tick = flt["PRICE_FILTER"]["tickSize"]
+    min_notional = float(flt.get("NOTIONAL", flt.get("MIN_NOTIONAL", {})).get("minNotional", 10))
+    # 1) vị thế đang có: dừng lỗ đã khớp trên sàn chưa?
+    if state["pos"] and state.get("stop_id"):
+        o = cli.get_order(state["stop_id"])
+        if o["status"] == "FILLED":
+            xp = float(o["cummulativeQuoteQty"]) / float(o["executedQty"])
+            pnl = (xp / state["entry"] - 1) * 100
+            events.append(f"[{last.date}] DỪNG LỖ ĐÃ KHỚP trên sàn: bán giá {xp:,.0f} ({pnl:+.2f}%)"); log(("STOP_FILLED", f"{xp:.2f} {pnl:+.2f}%"))
+            state.update(pos=0, qty=0, stop_id=None)
+        elif o["status"] in ("CANCELED", "EXPIRED", "REJECTED"):
+            events.append(f"[{last.date}] CẢNH BÁO: lệnh dừng lỗ trạng thái {o['status']} -> vị thế KHÔNG có dừng lỗ, hãy kiểm tra tay!"); log(("STOP_LOST", o["status"]))
+    # 2) thoát theo tín hiệu
+    if state["pos"] and last.ef < last.es:
+        try: cli.cancel(state["stop_id"])
+        except Exception as e: print("hủy dừng lỗ:", e)
+        qty = floor_to(min(state["qty"], cli.free(BASE_ASSET)), step_sz)
+        o = cli.market_sell(qty); q = sum(float(f["qty"]) for f in o["fills"]); xp = sum(float(f["price"]) * float(f["qty"]) for f in o["fills"]) / q
+        pnl = (xp / state["entry"] - 1) * 100
+        events.append(f"[{last.date}] ĐÃ BÁN theo tín hiệu (EMA cắt xuống): giá {xp:,.0f} ({pnl:+.2f}%)"); log(("SELL", f"{xp:.2f} {pnl:+.2f}%"))
+        state.update(pos=0, qty=0, stop_id=None)
+    # 3) vào lệnh theo tín hiệu
+    elif not state["pos"] and last.ef > last.es and prev.ef <= prev.es:
+        if not BOT_ENABLED: events.append(f"[{last.date}] Có tín hiệu MUA nhưng BOT_ENABLED=0 -> không mua."); log(("SKIP", "bot tắt"))
+        elif ENV == "live" and cli.free(BASE_ASSET) * cli.price() > 20:
+            events.append(f"[{last.date}] Có tín hiệu MUA nhưng ví đã có BTC (>20 USDT) mà bot không ghi vị thế -> KHÔNG mua thêm, hãy kiểm tra tay."); log(("SKIP", "ví có sẵn BTC"))
+        else:
+            px = cli.price(); stop = px - STOP_ATR * float(last.atr)
+            frac = min(1.0, RISK / ((px - stop) / px)); usdt = cli.free(QUOTE)
+            quote = min(usdt * frac, MAX_USDT, usdt * 0.99)
+            if quote < min_notional: events.append(f"[{last.date}] Tín hiệu MUA nhưng số tiền {quote:.2f} USDT < tối thiểu {min_notional} -> bỏ qua."); log(("SKIP", "quá nhỏ"))
+            else:
+                o = cli.market_buy(quote); ep, qty_net = avg_fill(o); qty = floor_to(qty_net, step_sz)
+                stop = float(floor_to(ep - STOP_ATR * float(last.atr), tick)); limit = float(floor_to(stop * 0.995, tick))
+                try:
+                    so = cli.stop_order(qty, floor_to(stop, tick), floor_to(limit, tick))
+                    state.update(pos=1, qty=float(qty), entry=ep, stop=stop, stop_id=so["orderId"], entry_date=last.date)
+                    events.append(f"[{last.date}] ĐÃ MUA {qty} BTC giá {ep:,.0f} ({quote:.2f} USDT) | dừng lỗ trên sàn tại {stop:,.0f}"); log(("BUY", f"{ep:.2f} qty={qty} stop={stop:.2f}"))
+                except Exception as e:
+                    cli.market_sell(qty)   # không đặt được dừng lỗ -> không giữ vị thế trần
+                    events.append(f"[{last.date}] Mua xong nhưng KHÔNG đặt được dừng lỗ ({e}) -> đã BÁN LẠI ngay để an toàn."); log(("ABORT", str(e)[:100]))
+    state["last_date"] = last.date
+    return state, d
+
+def main():
+    if ENV not in ORDER_BASE: raise SystemExit("BINANCE_ENV phải là testnet hoặc live")
+    if ENV == "live" and os.environ.get("CONFIRM_LIVE") != "YES_I_ACCEPT_LOSS":
+        raise SystemExit("DỪNG: chạy tiền thật cần CONFIRM_LIVE=YES_I_ACCEPT_LOSS. Mặc định dùng testnet.")
+    key, sec = os.environ.get("BINANCE_API_KEY", "").strip(), os.environ.get("BINANCE_API_SECRET", "").strip()
+    if not key or not sec: raise SystemExit("Thiếu BINANCE_API_KEY / BINANCE_API_SECRET (đặt trong GitHub Secrets).")
+    os.makedirs(DIR, exist_ok=True)
+    state = json.load(open(STATE)) if os.path.exists(STATE) else dict(pos=0, qty=0, entry=0, stop=0, stop_id=None, last_date="")
+    events = []; cli = Binance(key, sec)
+    state, d = step(cli, state, events)
+    json.dump(state, open(STATE, "w"), indent=1)
+    last = d.iloc[-1]
+    mode = "TIỀN THẬT" if ENV == "live" else "tiền giả"
+    if state["pos"]: vt = "ĐANG GIỮ %s BTC, vào %.0f, dừng lỗ %.0f" % (state["qty"], state["entry"], state["stop"])
+    else: vt = "KHÔNG CÓ (tiền mặt)"
+    bot = "BẬT" if BOT_ENABLED else "TẮT (không mở lệnh mới)"
+    txt = "# Bot Binance (%s - %s)\nNgày dữ liệu: %s | giá %.0f | EMA5=%.0f EMA30=%.0f\n- Vị thế: %s\n- Bot: %s | tối đa %.0f USDT/lệnh\n" % (ENV.upper(), mode, last.date, last.close, last.ef, last.es, vt, bot, MAX_USDT)
+    open(f"{DIR}/SUMMARY.md", "w").write(txt); print(txt)
+    open("notify.txt", "w").write("\n".join(events)); print("\n".join(events) or "Không có sự kiện mới.")
+
+if __name__ == "__main__": main()
