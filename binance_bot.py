@@ -6,7 +6,7 @@ AN TOÀN MẶC ĐỊNH:
   - Công tắc tắt: BOT_ENABLED=0 -> không mở lệnh mới (vẫn quản lý lệnh đang có).
 Khóa API chỉ lấy từ biến môi trường BINANCE_API_KEY / BINANCE_API_SECRET (GitHub Secrets), KHÔNG ghi vào code.
 """
-import os, json, hmac, hashlib, time, urllib.request, urllib.parse, urllib.error
+import os, re, json, hmac, hashlib, time, urllib.request, urllib.parse, urllib.error
 from decimal import Decimal, ROUND_DOWN
 import pandas as pd
 from paper_trader import indicators, fetch_daily, STOP_ATR, RISK
@@ -19,9 +19,21 @@ DATA_BASE = "https://data-api.binance.vision"      # dữ liệu thị trường
 ORDER_BASE = {"testnet": "https://testnet.binance.vision", "live": "https://api.binance.com"}
 DIR = "bot_trading"; STATE = f"{DIR}/state_{ENV}.json"
 
+BAN_UNTIL = 0.0   # Binance báo khóa IP đến thời điểm này (giây) -> ngừng gọi cho tới khi hết khóa
+class BinanceBan(RuntimeError):
+    def __init__(self, until):
+        self.until = until
+        super().__init__("Binance đang tạm chặn IP của máy chủ đến %s (giờ Việt Nam) vì gọi quá nhiều. Hãy đợi, không bấm làm mới liên tục." % time.strftime("%H:%M:%S %d/%m", time.gmtime(until + 7 * 3600)))
+def _set_ban(e, body):
+    global BAN_UNTIL
+    m = re.search(r"banned until (\d+)", body)
+    until = int(m.group(1)) / 1000 if m else time.time() + float(e.headers.get("Retry-After", 60) or 60)
+    BAN_UNTIL = max(BAN_UNTIL, until); raise BinanceBan(BAN_UNTIL)
+
 class Binance:
     def __init__(s, key="", secret="", symbol=None, base=None): s.key, s.secret, s.symbol, s.base = key, secret, symbol or SYMBOL, base or ORDER_BASE[ENV]
     def _req(s, base, method, path, params=None, signed=False):
+        if time.time() < BAN_UNTIL: raise BinanceBan(BAN_UNTIL)
         p = dict(params or {})
         if signed:
             p["timestamp"] = int(time.time() * 1000); p["recvWindow"] = 10000
@@ -30,7 +42,10 @@ class Binance:
         req = urllib.request.Request(base + path + ("?" + q if q else ""), method=method, headers={"X-MBX-APIKEY": s.key, "User-Agent": "Mozilla/5.0"})
         try:
             with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
-        except urllib.error.HTTPError as e: raise RuntimeError(f"Binance {e.code} tại {base}{path}: {e.read().decode()[:300]}")
+        except urllib.error.HTTPError as e:
+            body = e.read().decode()[:400]
+            if e.code in (418, 429): _set_ban(e, body)
+            raise RuntimeError(f"Binance {e.code} tại {base}{path}: {body[:300]}")
     # --- dữ liệu công khai
     def klines(s, limit=400):
         df = fetch_daily()                                              # Kraken XBTUSD 1d (giống paper trading)

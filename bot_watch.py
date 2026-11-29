@@ -66,6 +66,11 @@ LEV = ("UP", "DOWN", "BULL", "BEAR")
 MIN_VOL = float(os.environ.get("MIN_VOLUME_USDT", "10000000"))     # chỉ liệt kê mã có khối lượng 24h >= 10 triệu USDT (loại mã rác)
 DUST = float(os.environ.get("DUST_USD", "1"))
 _cache = {}
+_slow = {}   # cache cho dữ liệu chậm đổi: giá vốn, RSI/xu hướng (10 phút)
+def _memo(key, ttl, fn):
+    v = _slow.get(key)
+    if v and v[0] > time.time() - ttl: return v[1]
+    r = fn(); _slow[key] = (time.time(), r); return r
 
 # ----- Tên đầy đủ của coin (CoinGecko, có bảng dự phòng khi không tải được) -----
 _STATIC_NAMES = dict(BTC="Bitcoin", ETH="Ethereum", BNB="BNB", SOL="Solana", XRP="XRP", ADA="Cardano", DOGE="Dogecoin", AVAX="Avalanche", TRX="TRON", DOT="Polkadot",
@@ -100,7 +105,7 @@ def _read_client():
     if k and sec: return bb.Binance(k, sec, base="https://api.binance.com"), "THẬT (khóa chỉ-đọc)"
     return bb.Binance(os.environ["BINANCE_API_KEY"].strip(), os.environ["BINANCE_API_SECRET"].strip()), "TESTNET (chưa cài READ_API_KEY)"
 
-def market(cli=None, rcli=None, source=None, ttl=5, top=10, min_vol=None):
+def market(cli=None, rcli=None, source=None, ttl=15, top=10, min_vol=None):
     top = max(5, min(int(top), 100)); mv = MIN_VOL if min_vol is None else float(min_vol); key = (top, mv)
     if not cli and _cache.get("k") == key and _cache.get("t", 0) > time.time() - ttl: return _cache["d"]
     if rcli is None: rcli, source = _read_client()
@@ -114,7 +119,7 @@ def market(cli=None, rcli=None, source=None, ttl=5, top=10, min_vol=None):
         tk[sy] = t
     # --- danh mục đã mua
     held = {}
-    for b in rcli.balances():
+    for b in _memo("bal", 15, rcli.balances):
         q = float(b["free"]) + float(b["locked"])
         if q > 0: held[b["asset"]] = q
     cash = held.get("USDT", 0.0); hold_rows = []
@@ -126,14 +131,14 @@ def market(cli=None, rcli=None, source=None, ttl=5, top=10, min_vol=None):
         if val < DUST: continue
         hold_rows.append((val, asset, sym, q, px, t))
     hold_rows.sort(reverse=True); H = []
-    for val, asset, sym, q, px, t in hold_rows[:15]:
+    for val, asset, sym, q, px, t in hold_rows[:10]:
         cost = pnl = None
-        try: cost = avg_cost(rcli.my_trades(sym))
+        try: cost = _memo(("cost", sym), 600, lambda: avg_cost(rcli.my_trades(sym)))
         except Exception: pass
         if cost: pnl = (px / cost - 1) * 100
         rsi = trend = None
         try:
-            c = cli.daily(sym, 60).close.values; rsi = rsi14(c); trend = "TĂNG" if ema(list(c), 5) > ema(list(c), 30) else "GIẢM"
+            rsi, trend = _memo(("rsi", sym), 600, lambda: (lambda c: (rsi14(c), "TĂNG" if ema(list(c), 5) > ema(list(c), 30) else "GIẢM"))(cli.daily(sym, 60).close.values))
         except Exception: pass
         ch24 = float(t["priceChangePercent"]); tips = []
         if pnl is not None and pnl >= TAKE_PROFIT: tips.append(dict(kind="sell", text=f"Đang lãi {pnl:+.1f}% (>= {TAKE_PROFIT:.0f}%): có thể cân nhắc chốt lời một phần"))

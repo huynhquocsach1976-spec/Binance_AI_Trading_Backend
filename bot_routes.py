@@ -46,8 +46,10 @@ def _auth(tok):
     if not expected or not hmac.compare_digest(tok, expected): raise HTTPException(status_code=403, detail="Sai BOT_TOKEN")
 
 def _call(fn, *a):
+    import binance_bot as _bb
     try: return fn(*a)
     except HTTPException: raise
+    except _bb.BinanceBan as e: raise HTTPException(status_code=429, detail=str(e))
     except PermissionError as e: raise HTTPException(status_code=403, detail=str(e))
     except (ValueError, KeyError) as e: raise HTTPException(status_code=400, detail=str(e))
     except Exception as e: raise HTTPException(status_code=500, detail=str(e)[:600])

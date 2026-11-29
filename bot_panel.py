@@ -13,12 +13,15 @@ def _order(o):
     return dict(id=o["orderId"], time=t, side=o["side"], type=o["type"], status=o["status"], price=o.get("price"), stop=o.get("stopPrice"),
                 qty=o.get("origQty"), done=o.get("executedQty"), quote=o.get("cummulativeQuoteQty"))
 
+_st = {}
 def status(cli=None):
     cli = cli or _cli()
-    op = cli.open_orders(); rc = cli.recent_orders(15)
-    return dict(env=bb.ENV, symbol=bb.SYMBOL, max_usdt=bb.MAX_USDT, manual_allowed=(bb.ENV != "live" or os.environ.get("MANUAL_TRADING") == "1"),
-                price=cli.price(), usdt=cli.free(bb.QUOTE), btc=cli.free(bb.BASE_ASSET),
-                open_orders=[_order(o) for o in op], recent=[_order(o) for o in sorted(rc, key=lambda x: -x["time"])])
+    if cli is not None and _st.get("t", 0) > time.time() - 10 and _st.get("sym") == cli.symbol: return _st["d"]   # tránh gọi sàn dồn dập
+    op = cli.open_orders(); rc = cli.recent_orders(15); bal = {b["asset"]: float(b["free"]) for b in cli.balances()}
+    d = dict(env=bb.ENV, symbol=bb.SYMBOL, max_usdt=bb.MAX_USDT, manual_allowed=(bb.ENV != "live" or os.environ.get("MANUAL_TRADING") == "1"),
+             price=cli.price(), usdt=bal.get(bb.QUOTE, 0.0), btc=bal.get(bb.BASE_ASSET, 0.0),
+             open_orders=[_order(o) for o in op], recent=[_order(o) for o in sorted(rc, key=lambda x: -x["time"])])
+    _st.update(t=time.time(), sym=cli.symbol, d=d); return d
 
 def _check_write():
     if bb.ENV == "live" and os.environ.get("MANUAL_TRADING") != "1":
@@ -55,9 +58,10 @@ def place(p, cli=None):
         if qty_f > free + 1e-12 and str(q).lower() != "all": raise ValueError(f"Chỉ có {free} BTC rảnh (phần còn lại có thể đang bị lệnh dừng lỗ giữ)")
         o = cli.market_sell(qty) if typ == "MARKET" else cli.limit_order("SELL", qty, bb.floor_to(float(p["price"]), tick))
     print(f"[PANEL] {sym} {side} {typ} {p} -> order {o.get('orderId')} {o.get('status')}", flush=True)
+    _st.clear()
     return dict(id=o.get("orderId"), status=o.get("status"), side=side, type=typ, symbol=sym)
 
 def cancel(p, cli=None):
-    _check_write(); cli = cli or _cli()
+    _check_write(); cli = cli or _cli(); _st.clear()
     if p.get("all"): cli.cancel_all(); print("[PANEL] hủy TẤT CẢ lệnh", flush=True); return dict(cancelled="all")
     cli.cancel(int(p["orderId"])); print(f"[PANEL] hủy lệnh {p['orderId']}", flush=True); return dict(cancelled=int(p["orderId"]))
