@@ -3,12 +3,18 @@ name: Bot Self Test (testnet - tien gia)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   selftest:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Wake up Render
         env:
           BOT_URL: ${{ secrets.BOT_URL }}
@@ -20,13 +26,27 @@ jobs:
           BOT_URL: ${{ secrets.BOT_URL }}
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
         run: |
+          mkdir -p bot_trading
           code=$(curl -sS --max-time 120 -X POST "$BOT_URL/bot/selftest" \
             -H "X-Bot-Token: $BOT_TOKEN" -o resp.json -w "%{http_code}")
-          echo "HTTP $code"
-          python3 -c "
+          {
+            echo "HTTP $code"
+            echo "Thoi gian (UTC): $(date -u +%F' '%T)"
+            python3 -c "
           import json
           r = json.load(open('resp.json'))
           d = r.get('report') or r.get('detail') or r
           print(d if isinstance(d, str) else '\n'.join(d))
           "
+          } | tee bot_trading/selftest_report.txt
           [ "$code" = "200" ]
+
+      - name: Save report to repo
+        if: always()
+        run: |
+          git config user.name "binance-bot"
+          git config user.email "binance-bot@users.noreply.github.com"
+          git add bot_trading/selftest_report.txt
+          git diff --cached --quiet || git commit -m "Selftest report $(date -u +%F)"
+          git pull --rebase origin main || true
+          git push
