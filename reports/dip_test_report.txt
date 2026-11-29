@@ -1,0 +1,36 @@
+BTCUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 279%
+ETHUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 43%
+BNBUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 116%
+SOLUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 193%
+XRPUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 170%
+ADAUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ -52%
+DOGEUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ -40%
+LTCUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 1%
+LINKUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ 49%
+AVAXUSDT: 1461 ngày 2022-11-01 -> 2026-10-31  mua-giữ -56%
+
+--- WALK-FORWARD (tham số chung cho mọi mã) ---
+2024-05-24..2024-11-19 train PF=2.98 n=58 (10, 30, 25, None, 60) -> TEST n=26 avg=6.21%/lệnh PF=1.83 | trung bình mỗi mã: chiến lược 15.9% vs mua-giữ 34.5%
+2024-11-20..2025-05-18 train PF=2.39 n=58 (15, 30, 25, None, 60) -> TEST n=23 avg=0.08%/lệnh PF=1.01 | trung bình mỗi mã: chiến lược -7.2% vs mua-giữ 5.0%
+2025-05-19..2025-11-14 train PF=2.81 n=59 (30, 30, 8, None, 15) -> TEST n=18 avg=4.5%/lệnh PF=3.96 | trung bình mỗi mã: chiến lược 8.6% vs mua-giữ -9.1%
+2025-11-15..2026-05-13 train PF=3.35 n=67 (30, 30, 8, None, 15) -> TEST n=19 avg=-1.0%/lệnh PF=0.79 | trung bình mỗi mã: chiến lược -2.1% vs mua-giữ -32.0%
+
+================ TỔNG KẾT (chỉ dữ liệu chưa thấy) ================
+BTCUSDT   n=  5 avg=  7.58%/lệnh thắng=60% PF=6.37 cộng dồn=40.6% dd=2.1%
+ETHUSDT   n=  6 avg= -8.07%/lệnh thắng=33% PF=0.38 cộng dồn=-45.4% dd=38.5%
+BNBUSDT   n=  6 avg= -1.57%/lệnh thắng=33% PF=0.63 cộng dồn=-10.5% dd=8.3%
+SOLUSDT   n=  9 avg= -3.15%/lệnh thắng=44% PF=0.68 cộng dồn=-40.6% dd=46.4%
+XRPUSDT   n=  8 avg= 14.28%/lệnh thắng=75% PF=4.34 cộng dồn=156.9% dd=24.2%
+ADAUSDT   n= 11 avg=  3.46%/lệnh thắng=64% PF=1.62 cộng dồn=22.0% dd=32.4%
+DOGEUSDT  n= 12 avg=  4.28%/lệnh thắng=83% PF=1.67 cộng dồn=19.0% dd=50.4%
+LTCUSDT   n=  6 avg= -1.94%/lệnh thắng=50% PF=0.78 cộng dồn=-18.8% dd=20.8%
+LINKUSDT  n=  9 avg=  1.16%/lệnh thắng=56% PF=1.13 cộng dồn=-12.3% dd=34.0%
+AVAXUSDT  n= 14 avg=  5.08%/lệnh thắng=71% PF=1.78 cộng dồn=48.6% dd=33.2%
+TẤT CẢ    n=86 avg=2.62%/lệnh thắng=60% PF=1.38 | lượt test có PF>=1: 3/4
+
+SO SÁNH: không dừng lỗ (cố gắng giữ đến khi hồi) trên cùng tham số tốt nhất toàn kỳ:
+  dip20 RSI<=35 TP15 hold30 SL=None: n=189 avg=-0.01% PF=1.0 dd=95.6%
+  dip20 RSI<=35 TP15 hold30 SL=8: n=408 avg=-0.0% PF=1.0 dd=94.9%
+  dip20 RSI<=35 TP15 hold30 SL=15: n=301 avg=-1.0% PF=0.86 dd=99.8%
+
+KẾT LUẬN: KHÔNG đạt tiêu chuẩn (>=100 lệnh, PF>=1.3, lãi trung bình>0, đa số lượt dương) -> không nên giao dịch tiền thật theo quy tắc này
