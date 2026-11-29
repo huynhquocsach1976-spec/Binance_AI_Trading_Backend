@@ -16,7 +16,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;b
 .wrap{overflow-x:auto}#msg{padding:10px;border-radius:8px;margin:8px 0;display:none}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
 .pos{color:var(--g);font-weight:600}.neg{color:var(--r);font-weight:600}.tip{font-size:12px;margin-top:3px}.tdip{color:#0b6b3a}.tsell{color:#9a3412}.twarn{color:var(--r)}
 .warnbox{background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:760px){.two{grid-template-columns:1fr}}
-.held{background:rgba(26,115,232,.12)}
+.held{background:rgba(26,115,232,.12)}.scroll{max-height:460px;overflow:auto}.nm{color:var(--mut);font-size:12px}
 </style></head><body>
 <h1>Bảng điều khiển Binance <span id="env" class="badge"></span></h1>
 <div class="card" id="login"><h2>Đăng nhập</h2><div class="row"><input id="tok" type="password" class="grow" placeholder="Nhập BOT_TOKEN"><button onclick="saveTok()">Vào</button></div>
@@ -32,9 +32,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;b
 <div class="row"><div class="grow"><div class="mut">Tổng giá trị coin</div><div class="big" id="hv">-</div></div><div class="grow"><div class="mut">USDT (tiền mặt)</div><div class="big" id="cash">-</div></div></div>
 <div class="wrap"><table id="hold"></table></div></div>
 
+<div class="card"><div class="row"><b>Danh sách thị trường:</b>
+<label class="mut">Số mã <select id="topn" onchange="refreshAll()"><option>10</option><option>20</option><option selected>50</option><option>100</option></select></label>
+<label class="mut">Khối lượng 24h tối thiểu <select id="minv" onchange="refreshAll()"><option value="0">Tất cả</option><option value="1000000">1 triệu $</option><option value="10000000" selected>10 triệu $</option><option value="50000000">50 triệu $</option></select></label>
+<input id="flt" class="grow" placeholder="Lọc theo tên hoặc mã..." oninput="applyFilter()"></div></div>
 <div class="two">
-<div class="card"><h2>🔻 Giảm mạnh nhất 24h</h2><div class="wrap"><table id="losers"></table></div></div>
-<div class="card"><h2>🔺 Tăng mạnh nhất 24h</h2><div class="wrap"><table id="gainers"></table></div></div></div>
+<div class="card"><h2>🔻 Giảm mạnh nhất 24h</h2><div class="wrap scroll"><table id="losers"></table></div></div>
+<div class="card"><h2>🔺 Tăng mạnh nhất 24h</h2><div class="wrap scroll"><table id="gainers"></table></div></div></div>
 <div class="mut" id="mnote"></div>
 <div class="warnbox">Gợi ý chỉ để tham khảo, CHƯA được kiểm chứng là có lời. Mã giảm mạnh có thể tiếp tục giảm; mã tăng mạnh có thể tiếp tục tăng.</div>
 
@@ -66,12 +70,12 @@ function fmt(){const b=$('side').value==='BUY',l=$('type').value==='LIMIT',base=
  $('amt').placeholder=b?'Số USDT muốn mua':('Số '+base+' muốn bán (hoặc all)');$('amt').type=b?'number':'text';
  $('price').style.display=l?'block':'none';$('go').className=b?'buy':'sell';$('go').textContent=b?'MUA':'BÁN';
  $('hint').textContent=(b?('Tối đa '+(S?S.max_usdt:'')+' USDT mỗi lệnh. '):'Gõ all để bán hết số rảnh. Số đang bị lệnh dừng lỗ giữ thì hủy lệnh đó trước. ')+'Lệnh đi vào: '+(S&&S.env==='live'?'TIỀN THẬT':'TESTNET (tiền giả)')}
-function mini(el,rows){el.innerHTML='<tr><th>Mã</th><th>Giá</th><th>24h</th><th>KL 24h</th><th></th></tr>';
- rows.forEach(r=>{const tr=el.insertRow();if(r.held)tr.className='held';tr.insertCell().textContent=r.asset+(r.held?' ★':'');tr.insertCell().textContent=px(r.price);tr.insertCell().innerHTML=pct(r.ch24);
+function mini(el,rows){el.innerHTML='<tr><th>#</th><th>Mã / Tên</th><th>Giá</th><th>24h</th><th>KL 24h</th><th></th></tr>';
+ rows.forEach((r,i)=>{const tr=el.insertRow();tr.dataset.k=(r.asset+' '+(r.name||'')).toLowerCase();if(r.held)tr.className='held';tr.insertCell().textContent=i+1;const nc=tr.insertCell();nc.innerHTML='<b></b><div class="nm"></div>';nc.firstChild.textContent=r.asset+(r.held?' ★':'');nc.lastChild.textContent=r.name||'';tr.insertCell().textContent=px(r.price);tr.insertCell().innerHTML=pct(r.ch24);
  tr.insertCell().textContent=nf(r.vol/1e6,1)+'M$';const a=tr.insertCell();
  [['Mua','BUY','buy'],['Bán','SELL','sell']].forEach(([n,s,k])=>{const b=document.createElement('button');b.textContent=n;b.className='small '+k;b.style.margin='1px';b.onclick=()=>pick(r.symbol,s);a.appendChild(b)})})}
 function holdTbl(rows){const t=$('hold');t.innerHTML='<tr><th>Mã</th><th>Số lượng</th><th>Giá</th><th>Giá trị</th><th>Giá vốn</th><th>Lãi/lỗ</th><th>24h</th><th>RSI/xu hướng</th><th>Gợi ý</th><th></th></tr>';
- rows.forEach(r=>{const tr=t.insertRow();tr.insertCell().textContent=r.asset;tr.insertCell().textContent=Number(r.qty).toPrecision(5);tr.insertCell().textContent=px(r.price);
+ rows.forEach(r=>{const tr=t.insertRow();tr.insertCell().textContent=r.asset+(r.name?' - '+r.name:'');tr.insertCell().textContent=Number(r.qty).toPrecision(5);tr.insertCell().textContent=px(r.price);
  tr.insertCell().textContent=nf(r.value,2)+'$';tr.insertCell().textContent=r.cost?px(r.cost):'?';tr.insertCell().innerHTML=pct(r.pnl);tr.insertCell().innerHTML=pct(r.ch24);
  tr.insertCell().textContent=(r.rsi!=null?r.rsi.toFixed(0):'-')+' / '+(r.trend||'-');const g=tr.insertCell();r.tips.forEach(x=>{const d=document.createElement('div');d.className='tip t'+x.kind;d.textContent=x.text;g.appendChild(d)});
  const a=tr.insertCell();[['Mua','BUY','buy'],['Bán','SELL','sell']].forEach(([n,s,k])=>{const b=document.createElement('button');b.textContent=n;b.className='small '+k;b.style.margin='1px';b.onclick=()=>pick(r.symbol,s);a.appendChild(b)})});
@@ -84,14 +88,15 @@ async function loadStatus(){S=await api('/bot/api/status');$('login').style.disp
  $('env').textContent=S.env==='live'?'ĐẶT LỆNH: TIỀN THẬT':'ĐẶT LỆNH: TESTNET (tiền giả)';$('env').className='badge '+(S.env==='live'?'live':'test');
  $('px').textContent=nf(S.price);$('usdt').textContent=nf(S.usdt);$('btc').textContent=S.btc.toFixed(6);
  tbl($('open'),S.open_orders,true);tbl($('recent'),S.recent,false);fmt()}
-async function loadMarket(){M=await api('/bot/api/market');
+async function loadMarket(){M=await api('/bot/api/market?top='+$('topn').value+'&min_vol='+$('minv').value);
  $('psrc').textContent=M.portfolio_source;$('psrc').className='badge '+(M.portfolio_source.startsWith('THẬT')?'real':'test');
- $('hv').textContent=nf(M.holdings_value)+' $';$('cash').textContent=nf(M.cash_usdt)+' $';holdTbl(M.holdings);mini($('losers'),M.losers);mini($('gainers'),M.gainers);
+ $('hv').textContent=nf(M.holdings_value)+' $';$('cash').textContent=nf(M.cash_usdt)+' $';holdTbl(M.holdings);mini($('losers'),M.losers);mini($('gainers'),M.gainers);applyFilter();
  $('upd').textContent='Cập nhật lúc '+M.updated;
- $('mnote').textContent='Dữ liệu giá THẬT của sàn Binance, chỉ tính các mã USDT có khối lượng 24h >= '+nf(M.min_vol/1e6,0)+'M$ ('+M.n_market+' mã). ★ = mã bạn đang giữ.';
+ $('mnote').textContent='Dữ liệu giá THẬT của sàn Binance, '+M.n_market+' mã USDT thỏa bộ lọc (khối lượng 24h >= '+nf(M.min_vol/1e6,1)+'M$), đang hiện '+M.top+' mã mỗi bên. Mã khối lượng thấp biến động rất mạnh và khó mua bán, hãy cẩn thận. ★ = mã bạn đang giữ.';
  $('envnote').textContent='Danh mục và giá: '+M.portfolio_source+'. Lệnh đặt từ trang này đi vào: '+(M.trade_env==='live'?'TIỀN THẬT':'TESTNET (tiền giả, KHÔNG phải tài khoản thật của bạn)')+'.';
- const dl=$('syms');dl.innerHTML='';[...M.losers,...M.gainers].forEach(r=>{const o=document.createElement('option');o.value=r.symbol;dl.appendChild(o)})}
+ const dl=$('syms');dl.innerHTML='';[...M.losers,...M.gainers].forEach(r=>{const o=document.createElement('option');o.value=r.symbol;o.label=r.name||'';dl.appendChild(o)})}
 async function refreshAll(){try{await loadStatus();await loadMarket();if(!timer&&$('auto').checked)setAuto()}catch(e){if(!S){$('login').style.display='block';$('main').style.display='none'}msg(e.message,false)}}
+function applyFilter(){const q=$('flt').value.trim().toLowerCase();['losers','gainers'].forEach(id=>[...$(id).rows].forEach((tr,i)=>{if(i===0)return;tr.style.display=(!q||(tr.dataset.k||'').includes(q))?'':'none'}))}
 function setAuto(){if(timer){clearInterval(timer);timer=null}if($('auto').checked)timer=setInterval(()=>{if(document.visibilityState==='visible')refreshAll()},10000)}
 async function order(){const side=$('side').value,type=$('type').value,a=$('amt').value.trim(),p=$('price').value,sym=$('sym').value.trim().toUpperCase();
  const body={side,type,price:p,symbol:sym};if(side==='BUY')body.usdt=a;else body.qty=a;
