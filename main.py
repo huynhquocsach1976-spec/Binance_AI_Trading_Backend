@@ -1004,3 +1004,5 @@ def backtest_diagnostic_v16(
             "status": "error",
             "message": str(exc),
         }
+from bot_routes import router as bot_router
+app.include_router(bot_router)
