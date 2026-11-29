@@ -110,23 +110,32 @@ def step(cli, state, events):
     state["last_date"] = last.date
     return state, d
 
-def main():
-    if ENV not in ORDER_BASE: raise SystemExit("BINANCE_ENV phải là testnet hoặc live")
+def run(state=None, cli=None):
+    """Chạy 1 lần, KHÔNG đọc/ghi file. Trả về (state mới, danh sách sự kiện, nội dung tóm tắt)."""
+    if ENV not in ORDER_BASE: raise RuntimeError("BINANCE_ENV phải là testnet hoặc live")
     if ENV == "live" and os.environ.get("CONFIRM_LIVE") != "YES_I_ACCEPT_LOSS":
-        raise SystemExit("DỪNG: chạy tiền thật cần CONFIRM_LIVE=YES_I_ACCEPT_LOSS. Mặc định dùng testnet.")
-    key, sec = os.environ.get("BINANCE_API_KEY", "").strip(), os.environ.get("BINANCE_API_SECRET", "").strip()
-    if not key or not sec: raise SystemExit("Thiếu BINANCE_API_KEY / BINANCE_API_SECRET (đặt trong GitHub Secrets).")
-    os.makedirs(DIR, exist_ok=True)
-    state = json.load(open(STATE)) if os.path.exists(STATE) else dict(pos=0, qty=0, entry=0, stop=0, stop_id=None, last_date="")
-    events = []; cli = Binance(key, sec)
+        raise RuntimeError("DỪNG: chạy tiền thật cần CONFIRM_LIVE=YES_I_ACCEPT_LOSS. Mặc định dùng testnet.")
+    if cli is None:
+        key, sec = os.environ.get("BINANCE_API_KEY", "").strip(), os.environ.get("BINANCE_API_SECRET", "").strip()
+        if not key or not sec: raise RuntimeError("Thiếu BINANCE_API_KEY / BINANCE_API_SECRET.")
+        cli = Binance(key, sec)
+    state = state or dict(pos=0, qty=0, entry=0, stop=0, stop_id=None, last_date="")
+    events = []
     state, d = step(cli, state, events)
-    json.dump(state, open(STATE, "w"), indent=1)
     last = d.iloc[-1]
     mode = "TIỀN THẬT" if ENV == "live" else "tiền giả"
     if state["pos"]: vt = "ĐANG GIỮ %s BTC, vào %.0f, dừng lỗ %.0f" % (state["qty"], state["entry"], state["stop"])
     else: vt = "KHÔNG CÓ (tiền mặt)"
     bot = "BẬT" if BOT_ENABLED else "TẮT (không mở lệnh mới)"
     txt = "# Bot Binance (%s - %s)\nNgày dữ liệu: %s | giá %.0f | EMA5=%.0f EMA30=%.0f\n- Vị thế: %s\n- Bot: %s | tối đa %.0f USDT/lệnh\n" % (ENV.upper(), mode, last.date, last.close, last.ef, last.es, vt, bot, MAX_USDT)
+    return state, events, txt
+
+def main():   # chạy kiểu cũ (đọc/ghi file) - chỉ dùng khi chạy trực tiếp trên máy ở khu vực Binance cho phép
+    os.makedirs(DIR, exist_ok=True)
+    state = json.load(open(STATE)) if os.path.exists(STATE) else None
+    try: state, events, txt = run(state)
+    except RuntimeError as e: raise SystemExit(str(e))
+    json.dump(state, open(STATE, "w"), indent=1)
     open(f"{DIR}/SUMMARY.md", "w").write(txt); print(txt)
     open("notify.txt", "w").write("\n".join(events)); print("\n".join(events) or "Không có sự kiện mới.")
 
