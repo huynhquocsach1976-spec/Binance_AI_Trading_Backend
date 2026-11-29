@@ -52,6 +52,16 @@ class Binance:
 
 def floor_to(x, step):
     st = Decimal(str(step)); return format((Decimal(str(x)) / st).to_integral_value(rounding=ROUND_DOWN) * st, "f")
+def clamp_stop(flt, px, stop, limit, tick):
+    """Sàn chỉ nhận lệnh bán có giá >= (giá TB x hệ số ask-down). Nếu dừng lỗ nằm quá xa thì kéo lại trong giới hạn."""
+    f = flt.get("PERCENT_PRICE_BY_SIDE") or flt.get("PERCENT_PRICE") or {}
+    mult = float(f.get("askMultiplierDown", f.get("multiplierDown", 0)) or 0)
+    lo = px * mult * 1.02
+    if lo and limit < lo:
+        limit = lo; stop = max(stop, limit / 0.995)
+        return float(floor_to(stop, tick)), float(floor_to(limit, tick)), True
+    return stop, limit, False
+
 def avg_fill(o):
     q = sum(float(f["qty"]) for f in o["fills"]); c = sum(float(f["price"]) * float(f["qty"]) for f in o["fills"])
     fee_base = sum(float(f["commission"]) for f in o["fills"] if f["commissionAsset"] == BASE_ASSET)
@@ -100,6 +110,8 @@ def step(cli, state, events):
             else:
                 o = cli.market_buy(quote); ep, qty_net = avg_fill(o); qty = floor_to(qty_net, step_sz)
                 stop = float(floor_to(ep - STOP_ATR * float(last.atr), tick)); limit = float(floor_to(stop * 0.995, tick))
+                stop, limit, moved = clamp_stop(flt, ep, stop, limit, tick)
+                if moved: log(("STOP_ADJUSTED", f"dừng lỗ kéo gần lại {stop:.2f} do giới hạn giá của sàn"))
                 try:
                     so = cli.stop_order(qty, floor_to(stop, tick), floor_to(limit, tick))
                     state.update(pos=1, qty=float(qty), entry=ep, stop=stop, stop_id=so["orderId"], entry_date=last.date)
@@ -127,9 +139,10 @@ def selftest(cli=None):
         rep.append(f"2. Giá BTC trên testnet: {px:,.2f}. Bước lot={step_sz}, tick={tick}, tối thiểu={min_notional} USDT")
         o = cli.market_buy(quote); ep, qty_net = avg_fill(o); qty = floor_to(qty_net, step_sz)
         rep.append(f"3. MUA thử {quote:.2f} USDT: khớp giá {ep:,.2f}, nhận {qty} BTC")
-        stop = floor_to(px * 0.80, tick); limit = floor_to(float(stop) * 0.995, tick)
+        stop0 = float(floor_to(px * 0.90, tick)); limit0 = float(floor_to(stop0 * 0.995, tick))
+        stop_f, limit_f, _ = clamp_stop(flt, ep, stop0, limit0, tick); stop = floor_to(stop_f, tick); limit = floor_to(limit_f, tick)
         so = cli.stop_order(qty, stop, limit); st = cli.get_order(so["orderId"])["status"]
-        rep.append(f"4. Đặt DỪNG LỖ thử (xa, giá {stop}): trạng thái {st}")
+        rep.append(f"4. Đặt DỪNG LỖ thử (giá {stop}, limit {limit}): trạng thái {st}")
         cli.cancel(so["orderId"]); rep.append("5. Hủy lệnh dừng lỗ: OK")
         sold = floor_to(min(float(qty), cli.free(BASE_ASSET)), step_sz)
         o2 = cli.market_sell(sold); q = sum(float(f["qty"]) for f in o2["fills"]); xp = sum(float(f["price"]) * float(f["qty"]) for f in o2["fills"]) / q
