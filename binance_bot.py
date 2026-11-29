@@ -136,13 +136,22 @@ def selftest(cli=None):
         usdt, btc = cli.free(QUOTE), cli.free(BASE_ASSET); rep.append(f"1. Khóa API hợp lệ. Số dư testnet: {usdt:,.2f} USDT, {btc:.6f} BTC")
         px = cli.price(); quote = max(15.0, min_notional * 1.5)
         if usdt < quote: raise RuntimeError(f"Số dư USDT testnet ({usdt:.2f}) không đủ để thử ({quote:.2f}).")
-        rep.append(f"2. Giá BTC trên testnet: {px:,.2f}. Bước lot={step_sz}, tick={tick}, tối thiểu={min_notional} USDT")
+        pf = {k: v for k, v in (flt.get("PERCENT_PRICE_BY_SIDE") or flt.get("PERCENT_PRICE") or {}).items() if "ultiplier" in k}
+        rep.append(f"2. [selftest v3] Giá BTC trên testnet: {px:,.2f}. Bước lot={step_sz}, tick={tick}, tối thiểu={min_notional} USDT | giới hạn giá của sàn: {pf}")
         o = cli.market_buy(quote); ep, qty_net = avg_fill(o); qty = floor_to(qty_net, step_sz)
         rep.append(f"3. MUA thử {quote:.2f} USDT: khớp giá {ep:,.2f}, nhận {qty} BTC")
-        stop0 = float(floor_to(px * 0.90, tick)); limit0 = float(floor_to(stop0 * 0.995, tick))
-        stop_f, limit_f, _ = clamp_stop(flt, ep, stop0, limit0, tick); stop = floor_to(stop_f, tick); limit = floor_to(limit_f, tick)
-        so = cli.stop_order(qty, stop, limit); st = cli.get_order(so["orderId"])["status"]
-        rep.append(f"4. Đặt DỪNG LỖ thử (giá {stop}, limit {limit}): trạng thái {st}")
+        so = None; tried = []
+        for fac in (0.90, 0.95, 0.98, 0.995):          # thử từ xa đến gần, ghi lại mức nào sàn chấp nhận
+            stop0 = float(floor_to(px * fac, tick)); limit0 = float(floor_to(stop0 * 0.995, tick))
+            stop_f, limit_f, _ = clamp_stop(flt, px, stop0, limit0, tick); stop = floor_to(stop_f, tick); limit = floor_to(limit_f, tick)
+            try:
+                so = cli.stop_order(qty, stop, limit); break
+            except Exception as e:
+                tried.append(f"   - thử {fac*100:.1f}% giá (stop {stop}, limit {limit}): bị từ chối ({str(e)[-90:]})")
+        rep.extend(tried)
+        if so is None: raise RuntimeError("Sàn từ chối mọi mức dừng lỗ đã thử.")
+        st = cli.get_order(so["orderId"])["status"]
+        rep.append(f"4. Đặt DỪNG LỖ thử OK (stop {stop}, limit {limit} = {float(limit)/px*100:.1f}% giá): trạng thái {st}")
         cli.cancel(so["orderId"]); rep.append("5. Hủy lệnh dừng lỗ: OK")
         sold = floor_to(min(float(qty), cli.free(BASE_ASSET)), step_sz)
         o2 = cli.market_sell(sold); q = sum(float(f["qty"]) for f in o2["fills"]); xp = sum(float(f["price"]) * float(f["qty"]) for f in o2["fills"]) / q
