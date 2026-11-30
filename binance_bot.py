@@ -202,6 +202,8 @@ def selftest(cli=None):
 def run(state=None, cli=None):
     """Chạy 1 lần, KHÔNG đọc/ghi file. Trả về (state mới, danh sách sự kiện, nội dung tóm tắt)."""
     if ENV not in ORDER_BASE: raise RuntimeError("BINANCE_ENV phải là testnet hoặc live")
+    if ENV == "live" and os.environ.get("AUTO_TRADING") != "1":     # tiền thật: tự động mặc định TẮT, chỉ giao dịch tay
+        return (state or dict(pos=0, qty=0, entry=0, stop=0, stop_id=None, last_date="")), [], "# Bot tự động: TẮT (tiền thật chỉ giao dịch tay)\nĐể bật tự động cần AUTO_TRADING=1 trên Render.\n"
     if ENV == "live" and os.environ.get("CONFIRM_LIVE") != "YES_I_ACCEPT_LOSS":
         raise RuntimeError("DỪNG: chạy tiền thật cần CONFIRM_LIVE=YES_I_ACCEPT_LOSS. Mặc định dùng testnet.")
     if cli is None:

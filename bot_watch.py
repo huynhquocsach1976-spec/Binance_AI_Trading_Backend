@@ -103,7 +103,7 @@ def _read_client():
     """Danh mục THẬT: dùng khóa CHỈ-ĐỌC (READ_API_KEY/READ_API_SECRET) gọi api.binance.com. Không có thì dùng khóa đang dùng (testnet)."""
     k, sec = os.environ.get("READ_API_KEY", "").strip(), os.environ.get("READ_API_SECRET", "").strip()
     if k and sec: return bb.Binance(k, sec, base="https://api.binance.com"), "THẬT (khóa chỉ-đọc)"
-    return bb.Binance(os.environ["BINANCE_API_KEY"].strip(), os.environ["BINANCE_API_SECRET"].strip()), "TESTNET (chưa cài READ_API_KEY)"
+    return bb.Binance(os.environ["BINANCE_API_KEY"].strip(), os.environ["BINANCE_API_SECRET"].strip()), ("THẬT (khóa giao dịch)" if bb.ENV == "live" else "TESTNET (chưa cài READ_API_KEY)")
 
 def market(cli=None, rcli=None, source=None, ttl=15, top=10, min_vol=None):
     top = max(5, min(int(top), 100)); mv = MIN_VOL if min_vol is None else float(min_vol); key = (top, mv)
