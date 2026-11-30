@@ -23,8 +23,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;b
 <div class="mut">Mật khẩu chỉ lưu trong tab trình duyệt này, đóng tab là mất.</div></div>
 <div id="msg"></div>
 <div id="main" style="display:none">
-<div class="card"><div class="row"><div class="grow"><button onclick="refreshAll()">⟳ Làm mới ngay</button></div>
-<label class="grow mut"><input type="checkbox" id="auto" checked onchange="setAuto()"> Tự cập nhật 30 giây</label>
+<div class="card"><div class="row"><div class="grow"><button id="rf" onclick="manualRefresh()">⟳ Làm mới ngay</button></div>
+<label class="grow mut"><input type="checkbox" id="auto" onchange="setAuto()"> Tự cập nhật 60 giây</label>
 <div class="grow mut" id="upd">-</div></div>
 <div class="warnbox" id="envnote"></div></div>
 
@@ -95,6 +95,7 @@ async function loadMarket(){M=await api('/bot/api/market?top='+$('topn').value+'
  $('mnote').textContent='Dữ liệu giá THẬT của sàn Binance, '+M.n_market+' mã USDT thỏa bộ lọc (khối lượng 24h >= '+nf(M.min_vol/1e6,1)+'M$), đang hiện '+M.top+' mã mỗi bên. Mã khối lượng thấp biến động rất mạnh và khó mua bán, hãy cẩn thận. ★ = mã bạn đang giữ.';
  $('envnote').textContent='Danh mục và giá: '+M.portfolio_source+'. Lệnh đặt từ trang này đi vào: '+(M.trade_env==='live'?'TIỀN THẬT':'TESTNET (tiền giả, KHÔNG phải tài khoản thật của bạn)')+'.';
  const dl=$('syms');dl.innerHTML='';[...M.losers,...M.gainers].forEach(r=>{const o=document.createElement('option');o.value=r.symbol;o.label=r.name||'';dl.appendChild(o)})}
+let lastRf=0;function manualRefresh(){const w=20000-(Date.now()-lastRf);if(w>0)return msg('Vui lòng đợi '+Math.ceil(w/1000)+' giây rồi bấm lại (tránh bị Binance chặn IP).',false);lastRf=Date.now();refreshAll()}
 function handleBan(e){if(/tạm chặn/.test(e.message)){$('auto').checked=false;setAuto()}}
 function showMarketErr(t){['losers','gainers','hold'].forEach(id=>{const el=$(id);el.innerHTML='';const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không tải được dữ liệu thị trường: '+t;c.className='neg'});$('mnote').textContent=''}
 async function refreshAll(){
@@ -102,7 +103,7 @@ async function refreshAll(){
  try{await loadMarket()}catch(e){showMarketErr(e.message);handleBan(e)}
  if(!timer&&$('auto').checked)setAuto()}
 function applyFilter(){const q=$('flt').value.trim().toLowerCase();['losers','gainers'].forEach(id=>[...$(id).rows].forEach((tr,i)=>{if(i===0)return;tr.style.display=(!q||(tr.dataset.k||'').includes(q))?'':'none'}))}
-function setAuto(){if(timer){clearInterval(timer);timer=null}if($('auto').checked)timer=setInterval(()=>{if(document.visibilityState==='visible')refreshAll()},30000)}
+function setAuto(){if(timer){clearInterval(timer);timer=null}if($('auto').checked)timer=setInterval(()=>{if(document.visibilityState==='visible')refreshAll()},60000)}
 async function order(){const side=$('side').value,type=$('type').value,a=$('amt').value.trim(),p=$('price').value,sym=$('sym').value.trim().toUpperCase();
  const body={side,type,price:p,symbol:sym};if(side==='BUY')body.usdt=a;else body.qty=a;
  if(!a)return msg('Nhập số lượng',false);if(type==='LIMIT'&&!p)return msg('Nhập giá',false);

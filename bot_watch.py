@@ -105,7 +105,7 @@ def _read_client():
     if k and sec: return bb.Binance(k, sec, base="https://api.binance.com"), "THẬT (khóa chỉ-đọc)"
     return bb.Binance(os.environ["BINANCE_API_KEY"].strip(), os.environ["BINANCE_API_SECRET"].strip()), ("THẬT (khóa giao dịch)" if bb.ENV == "live" else "TESTNET (chưa cài READ_API_KEY)")
 
-def market(cli=None, rcli=None, source=None, ttl=15, top=10, min_vol=None):
+def market(cli=None, rcli=None, source=None, ttl=30, top=10, min_vol=None):
     top = max(5, min(int(top), 100)); mv = MIN_VOL if min_vol is None else float(min_vol); key = (top, mv)
     if not cli and _cache.get("k") == key and _cache.get("t", 0) > time.time() - ttl: return _cache["d"]
     if rcli is None: rcli, source = _read_client()
