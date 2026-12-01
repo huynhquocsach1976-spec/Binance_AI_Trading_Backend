@@ -1,126 +1,1928 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
 <title>Bảng điều khiển Binance</title>
+
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mut:#6b7280;--bd:#e5e7eb;--g:#0f9d58;--r:#d93025;--b:#1a73e8}
-@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b2027;--tx:#e8eaed;--mut:#9aa0a6;--bd:#2d333b}}
-*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:12px;max-width:1000px;margin:auto}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:10px 0}
-h1{font-size:19px;margin:6px 0}h2{font-size:16px;margin:0 0 8px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:110px}
-input,select,button{font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-button{cursor:pointer;background:var(--b);color:#fff;border:0}button.buy{background:var(--g)}button.sell{background:var(--r)}button.gray{background:#6b7280}button.small{padding:5px 9px;font-size:13px}
-.badge{padding:3px 9px;border-radius:99px;font-size:12px;font-weight:600}.test{background:#fef3c7;color:#92400e}.live{background:#fee2e2;color:#991b1b}.real{background:#dcfce7;color:#166534}
-.big{font-size:21px;font-weight:700}.mut{color:var(--mut);font-size:13px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
-.wrap{overflow-x:auto}#msg{padding:10px;border-radius:8px;margin:8px 0;display:none}.ok{background:#dcfce7;color:#166534}.err{background:#fee2e2;color:#991b1b}
-.pos{color:var(--g);font-weight:600}.neg{color:var(--r);font-weight:600}.tip{font-size:12px;margin-top:3px}.tdip{color:#0b6b3a}.tsell{color:#9a3412}.twarn{color:var(--r)}
-.warnbox{background:#fef3c7;color:#92400e;padding:8px 10px;border-radius:8px;font-size:13px;margin:6px 0}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:760px){.two{grid-template-columns:1fr}}
-.held{background:rgba(26,115,232,.12)}.scroll{max-height:460px;overflow:auto}.nm{color:var(--mut);font-size:12px}
-</style></head><body>
-<h1>Bảng điều khiển Binance <span id="env" class="badge"></span></h1>
-<div class="card" id="login"><h2>Đăng nhập</h2><div class="row"><input id="tok" type="password" class="grow" placeholder="Nhập BOT_TOKEN"><button onclick="saveTok()">Vào</button></div>
-<div class="mut">Mật khẩu chỉ lưu trong tab trình duyệt này, đóng tab là mất.</div></div>
-<div id="msg"></div>
-<div id="main" style="display:none">
-<div class="card"><div class="row"><div class="grow"><button id="rf" onclick="manualRefresh()">⟳ Làm mới ngay</button></div>
-<label class="grow mut"><input type="checkbox" id="auto" onchange="setAuto()"> Tự cập nhật 60 giây</label>
-<div class="grow mut" id="upd">-</div></div>
-<div class="warnbox" id="envnote"></div></div>
+:root{
+  --bg:#f6f7f9;
+  --card:#fff;
+  --tx:#1b1f24;
+  --mut:#6b7280;
+  --bd:#e5e7eb;
+  --g:#0f9d58;
+  --r:#d93025;
+  --b:#1a73e8
+}
 
-<div class="card"><h2>Danh mục của tôi <span id="psrc" class="badge"></span></h2>
-<div class="row"><div class="grow"><div class="mut">Tổng giá trị coin</div><div class="big" id="hv">-</div></div><div class="grow"><div class="mut">USDT (tiền mặt)</div><div class="big" id="cash">-</div></div></div>
-<div class="wrap"><table id="hold"></table></div></div>
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#111418;
+    --card:#1b2027;
+    --tx:#e8eaed;
+    --mut:#9aa0a6;
+    --bd:#2d333b
+  }
+}
 
-<div class="card"><div class="row"><b>Danh sách thị trường:</b>
-<label class="mut">Số mã <select id="topn" onchange="refreshAll()"><option>10</option><option>20</option><option selected>50</option><option>100</option></select></label>
-<label class="mut">Khối lượng 24h tối thiểu <select id="minv" onchange="refreshAll()"><option value="0">Tất cả</option><option value="1000000">1 triệu $</option><option value="10000000" selected>10 triệu $</option><option value="50000000">50 triệu $</option></select></label>
-<input id="flt" class="grow" placeholder="Lọc theo tên hoặc mã..." oninput="applyFilter()"></div></div>
-<div class="two">
-<div class="card"><h2>🔻 Giảm mạnh nhất 24h</h2><div class="wrap scroll"><table id="losers"></table></div></div>
-<div class="card"><h2>🔺 Tăng mạnh nhất 24h</h2><div class="wrap scroll"><table id="gainers"></table></div></div></div>
-<div class="mut" id="mnote"></div>
-<div class="warnbox">Gợi ý chỉ để tham khảo, CHƯA được kiểm chứng là có lời. Mã giảm mạnh có thể tiếp tục giảm; mã tăng mạnh có thể tiếp tục tăng.</div>
+*{box-sizing:border-box}
 
-<div class="card"><h2>Đặt lệnh <span id="symlab" class="mut"></span></h2><div class="row">
-<input id="sym" list="syms" class="grow" value="BTCUSDT" placeholder="Mã, ví dụ BTCUSDT" onchange="fmt()"><datalist id="syms"></datalist>
-<select id="side" onchange="fmt()"><option value="BUY">MUA</option><option value="SELL">BÁN</option></select>
-<select id="type" onchange="fmt()"><option value="MARKET">Thị trường (khớp ngay)</option><option value="LIMIT">Giới hạn (chờ giá)</option></select>
-<input id="amt" class="grow" type="number" step="any" placeholder="Số USDT">
-<input id="price" class="grow" type="number" step="any" placeholder="Giá" style="display:none">
-<button id="go" class="buy" onclick="order()">Đặt lệnh</button></div><div class="mut" id="hint"></div></div>
+body{
+  margin:0;
+  font:15px/1.45 system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--tx);
+  padding:12px;
+  max-width:1000px;
+  margin:auto
+}
 
-<div class="card"><div class="row"><h2 class="grow">Lệnh đang chờ (BTCUSDT)</h2><button class="gray small" onclick="cancelAll()">Hủy tất cả</button></div>
-<div class="row"><div class="grow"><div class="mut">Giá BTC (sàn đặt lệnh)</div><div class="big" id="px">-</div></div><div class="grow"><div class="mut">USDT rảnh</div><div class="big" id="usdt">-</div></div><div class="grow"><div class="mut">BTC rảnh</div><div class="big" id="btc">-</div></div></div>
-<div class="wrap"><table id="open"></table></div></div>
-<div class="card"><h2>Lệnh gần đây (BTCUSDT)</h2><div class="wrap"><table id="recent"></table></div></div>
+.card{
+  background:var(--card);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:14px;
+  margin:10px 0
+}
+
+h1{
+  font-size:19px;
+  margin:6px 0
+}
+
+h2{
+  font-size:16px;
+  margin:0 0 8px
+}
+
+.row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center
+}
+
+.grow{
+  flex:1;
+  min-width:110px
+}
+
+input,select,button{
+  font:inherit;
+  padding:9px 10px;
+  border-radius:8px;
+  border:1px solid var(--bd);
+  background:var(--card);
+  color:var(--tx)
+}
+
+button{
+  cursor:pointer;
+  background:var(--b);
+  color:#fff;
+  border:0
+}
+
+button.buy{
+  background:var(--g)
+}
+
+button.sell{
+  background:var(--r)
+}
+
+button.gray{
+  background:#6b7280
+}
+
+button.small{
+  padding:5px 9px;
+  font-size:13px
+}
+
+.badge{
+  padding:3px 9px;
+  border-radius:99px;
+  font-size:12px;
+  font-weight:600
+}
+
+.test{
+  background:#fef3c7;
+  color:#92400e
+}
+
+.live{
+  background:#fee2e2;
+  color:#991b1b
+}
+
+.real{
+  background:#dcfce7;
+  color:#166534
+}
+
+.big{
+  font-size:21px;
+  font-weight:700
+}
+
+.mut{
+  color:var(--mut);
+  font-size:13px
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px
+}
+
+th,td{
+  padding:6px 4px;
+  border-bottom:1px solid var(--bd);
+  text-align:left
+}
+
+.wrap{
+  overflow-x:auto
+}
+
+#msg{
+  padding:10px;
+  border-radius:8px;
+  margin:8px 0;
+  display:none
+}
+
+.ok{
+  background:#dcfce7;
+  color:#166534
+}
+
+.err{
+  background:#fee2e2;
+  color:#991b1b
+}
+
+.pos{
+  color:var(--g);
+  font-weight:600
+}
+
+.neg{
+  color:var(--r);
+  font-weight:600
+}
+
+.tip{
+  font-size:12px;
+  margin-top:3px
+}
+
+.tdip{
+  color:#0b6b3a
+}
+
+.tsell{
+  color:#9a3412
+}
+
+.twarn{
+  color:var(--r)
+}
+
+.warnbox{
+  background:#fef3c7;
+  color:#92400e;
+  padding:8px 10px;
+  border-radius:8px;
+  font-size:13px;
+  margin:6px 0
+}
+
+.two{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px
+}
+
+@media(max-width:760px){
+  .two{
+    grid-template-columns:1fr
+  }
+}
+
+.held{
+  background:rgba(26,115,232,.12)
+}
+
+.scroll{
+  max-height:460px;
+  overflow:auto
+}
+
+.nm{
+  color:var(--mut);
+  font-size:12px
+}
+</style>
+</head>
+
+<body>
+
+<h1>
+  Bảng điều khiển Binance
+  <span id="env" class="badge"></span>
+</h1>
+
+<div class="card" id="login">
+  <h2>Đăng nhập</h2>
+
+  <div class="row">
+    <input
+      id="tok"
+      type="password"
+      class="grow"
+      placeholder="Nhập BOT_TOKEN"
+    >
+
+    <button onclick="saveTok()">Vào</button>
+  </div>
+
+  <div class="mut">
+    Mật khẩu chỉ lưu trong tab trình duyệt này, đóng tab là mất.
+  </div>
 </div>
+
+<div id="msg"></div>
+
+<div id="main" style="display:none">
+
+  <!-- ===================================================== -->
+  <!-- REFRESH -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <div class="row">
+
+      <div class="grow">
+        <button id="rf" onclick="refreshAll()">
+          ⟳ Làm mới ngay
+        </button>
+      </div>
+
+      <div class="grow mut" id="upd">
+        -
+      </div>
+
+    </div>
+
+    <div class="warnbox" id="envnote"></div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- PORTFOLIO -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <h2>
+      Danh mục của tôi
+      <span id="psrc" class="badge"></span>
+    </h2>
+
+    <div class="row">
+
+      <div class="grow">
+        <div class="mut">Tổng giá trị coin</div>
+        <div class="big" id="hv">-</div>
+      </div>
+
+      <div class="grow">
+        <div class="mut">USDT (tiền mặt)</div>
+        <div class="big" id="cash">-</div>
+      </div>
+
+    </div>
+
+    <div class="wrap">
+      <table id="hold"></table>
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- MARKET FILTER -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <div class="row">
+
+      <b>Danh sách thị trường:</b>
+
+      <label class="mut">
+        Số mã
+
+        <select id="topn" onchange="refreshAll()">
+          <option>10</option>
+          <option>20</option>
+          <option selected>50</option>
+          <option>100</option>
+        </select>
+
+      </label>
+
+      <label class="mut">
+
+        Khối lượng 24h tối thiểu
+
+        <select id="minv" onchange="refreshAll()">
+
+          <option value="0">
+            Tất cả
+          </option>
+
+          <option value="1000000">
+            1 triệu $
+          </option>
+
+          <option value="10000000" selected>
+            10 triệu $
+          </option>
+
+          <option value="50000000">
+            50 triệu $
+          </option>
+
+        </select>
+
+      </label>
+
+      <input
+        id="flt"
+        class="grow"
+        placeholder="Lọc theo tên hoặc mã..."
+        oninput="applyFilter()"
+      >
+
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- MOVERS -->
+  <!-- ===================================================== -->
+
+  <div class="two">
+
+    <div class="card">
+
+      <h2>
+        🔻 Giảm mạnh nhất 24h
+      </h2>
+
+      <div class="wrap scroll">
+        <table id="losers"></table>
+      </div>
+
+    </div>
+
+
+    <div class="card">
+
+      <h2>
+        🔺 Tăng mạnh nhất 24h
+      </h2>
+
+      <div class="wrap scroll">
+        <table id="gainers"></table>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div class="mut" id="mnote"></div>
+
+  <div class="warnbox">
+    Gợi ý chỉ để tham khảo, CHƯA được kiểm chứng là có lời.
+    Mã giảm mạnh có thể tiếp tục giảm; mã tăng mạnh có thể tiếp tục tăng.
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- ORDER -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <h2>
+      Đặt lệnh
+      <span id="symlab" class="mut"></span>
+    </h2>
+
+    <div class="row">
+
+      <input
+        id="sym"
+        list="syms"
+        class="grow"
+        value="BTCUSDT"
+        placeholder="Mã, ví dụ BTCUSDT"
+        onchange="fmt()"
+      >
+
+      <datalist id="syms"></datalist>
+
+      <select id="side" onchange="fmt()">
+        <option value="BUY">MUA</option>
+        <option value="SELL">BÁN</option>
+      </select>
+
+      <select id="type" onchange="fmt()">
+        <option value="MARKET">
+          Thị trường (khớp ngay)
+        </option>
+
+        <option value="LIMIT">
+          Giới hạn (chờ giá)
+        </option>
+      </select>
+
+      <input
+        id="amt"
+        class="grow"
+        type="number"
+        step="any"
+        placeholder="Số USDT"
+      >
+
+      <input
+        id="price"
+        class="grow"
+        type="number"
+        step="any"
+        placeholder="Giá"
+        style="display:none"
+      >
+
+      <button
+        id="go"
+        class="buy"
+        onclick="order()"
+      >
+        Đặt lệnh
+      </button>
+
+    </div>
+
+    <div class="mut" id="hint"></div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- OPEN ORDERS -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <div class="row">
+
+      <h2 class="grow">
+        Lệnh đang chờ (BTCUSDT)
+      </h2>
+
+      <button
+        class="gray small"
+        onclick="cancelAll()"
+      >
+        Hủy tất cả
+      </button>
+
+    </div>
+
+    <div class="row">
+
+      <div class="grow">
+        <div class="mut">
+          Giá BTC (sàn đặt lệnh)
+        </div>
+
+        <div class="big" id="px">
+          -
+        </div>
+      </div>
+
+      <div class="grow">
+        <div class="mut">
+          USDT rảnh
+        </div>
+
+        <div class="big" id="usdt">
+          -
+        </div>
+      </div>
+
+      <div class="grow">
+        <div class="mut">
+          BTC rảnh
+        </div>
+
+        <div class="big" id="btc">
+          -
+        </div>
+      </div>
+
+    </div>
+
+    <div class="wrap">
+      <table id="open"></table>
+    </div>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- RECENT ORDERS -->
+  <!-- ===================================================== -->
+
+  <div class="card">
+
+    <h2>
+      Lệnh gần đây (BTCUSDT)
+    </h2>
+
+    <div class="wrap">
+      <table id="recent"></table>
+    </div>
+
+  </div>
+
+</div>
+
+
 <script>
-let T=sessionStorage.getItem('tok')||'',S=null,M=null,timer=null;
-const $=id=>document.getElementById(id);
-const nf=(v,d=2)=>v==null?'-':Number(v).toLocaleString('en-US',{maximumFractionDigits:d});
-const px=v=>nf(v,v<1?6:v<10?4:2);
-function msg(t,ok){const m=$('msg');m.textContent=t;m.className=ok?'ok':'err';m.style.display='block';setTimeout(()=>m.style.display='none',9000)}
-function saveTok(){T=$('tok').value.trim();sessionStorage.setItem('tok',T);refreshAll()}
-async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'X-Bot-Token':T,'Content-Type':'application/json'}});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||('Lỗi '+r.status));return j}
-function pct(v){if(v==null)return '-';return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+':'')+v.toFixed(1)+'%</span>'}
-function pick(sym,side){$('sym').value=sym;$('side').value=side;fmt();$('amt').focus();$('go').scrollIntoView({behavior:'smooth',block:'center'})}
-function fmt(){const b=$('side').value==='BUY',l=$('type').value==='LIMIT',base=$('sym').value.replace('USDT','');
- $('amt').placeholder=b?'Số USDT muốn mua':('Số '+base+' muốn bán (hoặc all)');$('amt').type=b?'number':'text';
- $('price').style.display=l?'block':'none';$('go').className=b?'buy':'sell';$('go').textContent=b?'MUA':'BÁN';
- $('hint').textContent=(b?('Tối đa '+(S?S.max_usdt:'')+' USDT mỗi lệnh. '):'Gõ all để bán hết số rảnh. Số đang bị lệnh dừng lỗ giữ thì hủy lệnh đó trước. ')+'Lệnh đi vào: '+(S&&S.env==='live'?'TIỀN THẬT':'TESTNET (tiền giả)')}
-function mini(el,rows){el.innerHTML='<tr><th>#</th><th>Mã / Tên</th><th>Giá</th><th>24h</th><th>KL 24h</th><th></th></tr>';
- rows.forEach((r,i)=>{const tr=el.insertRow();tr.dataset.k=(r.asset+' '+(r.name||'')).toLowerCase();if(r.held)tr.className='held';tr.insertCell().textContent=i+1;const nc=tr.insertCell();nc.innerHTML='<b></b><div class="nm"></div>';nc.firstChild.textContent=r.asset+(r.held?' ★':'');nc.lastChild.textContent=r.name||'';tr.insertCell().textContent=px(r.price);tr.insertCell().innerHTML=pct(r.ch24);
- tr.insertCell().textContent=nf(r.vol/1e6,1)+'M$';const a=tr.insertCell();
- [['Mua','BUY','buy'],['Bán','SELL','sell']].forEach(([n,s,k])=>{const b=document.createElement('button');b.textContent=n;b.className='small '+k;b.style.margin='1px';b.onclick=()=>pick(r.symbol,s);a.appendChild(b)})})}
-function holdTbl(rows){const t=$('hold');t.innerHTML='<tr><th>Mã</th><th>Số lượng</th><th>Giá</th><th>Giá trị</th><th>Giá vốn</th><th>Lãi/lỗ</th><th>24h</th><th>RSI/xu hướng</th><th>Gợi ý</th><th></th></tr>';
- rows.forEach(r=>{const tr=t.insertRow();tr.insertCell().textContent=r.asset+(r.name?' - '+r.name:'');tr.insertCell().textContent=Number(r.qty).toPrecision(5);tr.insertCell().textContent=px(r.price);
- tr.insertCell().textContent=nf(r.value,2)+'$';tr.insertCell().textContent=r.cost?px(r.cost):'?';tr.insertCell().innerHTML=pct(r.pnl);tr.insertCell().innerHTML=pct(r.ch24);
- tr.insertCell().textContent=(r.rsi!=null?r.rsi.toFixed(0):'-')+' / '+(r.trend||'-');const g=tr.insertCell();r.tips.forEach(x=>{const d=document.createElement('div');d.className='tip t'+x.kind;d.textContent=x.text;g.appendChild(d)});
- const a=tr.insertCell();[['Mua','BUY','buy'],['Bán','SELL','sell']].forEach(([n,s,k])=>{const b=document.createElement('button');b.textContent=n;b.className='small '+k;b.style.margin='1px';b.onclick=()=>pick(r.symbol,s);a.appendChild(b)})});
- if(!rows.length){const tr=t.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không có coin nào trong danh mục (hoặc chưa cài khóa chỉ-đọc).';c.className='mut'}}
-function tbl(el,rows,cancel){const h='<tr><th>ID</th><th>Giờ (UTC)</th><th>Mua/Bán</th><th>Loại</th><th>Trạng thái</th><th>Giá</th><th>Dừng</th><th>SL</th><th>Khớp</th>'+(cancel?'<th></th>':'')+'</tr>';
- el.innerHTML=h;rows.forEach(o=>{const tr=el.insertRow();[o.id,o.time,o.side,o.type,o.status,+o.price||'-',+o.stop||'-',o.qty,o.done].forEach(v=>{tr.insertCell().textContent=v});
- if(cancel){const c=tr.insertCell(),b=document.createElement('button');b.textContent='Hủy';b.className='gray small';b.onclick=()=>cancelOne(o.id);c.appendChild(b)}});
- if(!rows.length){const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không có';c.className='mut'}}
-async function loadStatus(){S=await api('/bot/api/status');$('login').style.display='none';$('main').style.display='block';
- $('env').textContent=S.env==='live'?'ĐẶT LỆNH: TIỀN THẬT':'ĐẶT LỆNH: TESTNET (tiền giả)';$('env').className='badge '+(S.env==='live'?'live':'test');
- $('px').textContent=nf(S.price);$('usdt').textContent=nf(S.usdt);$('btc').textContent=S.btc.toFixed(6);
- tbl($('open'),S.open_orders,true);tbl($('recent'),S.recent,false);fmt()}
-const NAMES={"BTC": "Bitcoin", "ETH": "Ethereum", "BNB": "BNB", "SOL": "Solana", "XRP": "XRP", "ADA": "Cardano", "DOGE": "Dogecoin", "AVAX": "Avalanche", "TRX": "TRON", "DOT": "Polkadot", "LINK": "Chainlink", "MATIC": "Polygon", "POL": "Polygon Ecosystem Token", "LTC": "Litecoin", "BCH": "Bitcoin Cash", "SHIB": "Shiba Inu", "UNI": "Uniswap", "ATOM": "Cosmos", "XLM": "Stellar", "ETC": "Ethereum Classic", "FIL": "Filecoin", "NEAR": "NEAR Protocol", "APT": "Aptos", "ARB": "Arbitrum", "OP": "Optimism", "INJ": "Injective", "SUI": "Sui", "TON": "Toncoin", "PEPE": "Pepe", "WIF": "dogwifhat", "BONK": "Bonk", "FET": "Fetch.ai", "RENDER": "Render", "RNDR": "Render", "AAVE": "Aave", "MKR": "Maker", "ALGO": "Algorand", "VET": "VeChain", "ICP": "Internet Computer", "HBAR": "Hedera", "SAND": "The Sandbox", "MANA": "Decentraland", "AXS": "Axie Infinity", "GRT": "The Graph", "EOS": "EOS", "XTZ": "Tezos", "THETA": "Theta Network", "FTM": "Fantom", "S": "Sonic", "CRV": "Curve DAO", "LDO": "Lido DAO", "SNX": "Synthetix", "COMP": "Compound", "SUSHI": "SushiSwap", "CAKE": "PancakeSwap", "GALA": "Gala", "ENJ": "Enjin Coin", "CHZ": "Chiliz", "KAVA": "Kava", "ZEC": "Zcash", "DASH": "Dash", "IOTA": "IOTA", "NEO": "Neo", "QTUM": "Qtum", "ZIL": "Zilliqa", "ENS": "Ethereum Name Service", "DYDX": "dYdX", "IMX": "Immutable", "STX": "Stacks", "TIA": "Celestia", "SEI": "Sei", "JUP": "Jupiter", "PYTH": "Pyth Network", "WLD": "Worldcoin", "ORDI": "ORDI", "FLOKI": "FLOKI", "ENA": "Ethena", "TAO": "Bittensor", "RUNE": "THORChain", "GMT": "GMT (STEPN)", "APE": "ApeCoin", "LUNC": "Terra Luna Classic", "LUNA": "Terra", "TRB": "Tellor", "WOO": "WOO", "AR": "Arweave", "KSM": "Kusama", "EGLD": "MultiversX", "FLOW": "Flow", "MINA": "Mina", "CELO": "Celo", "BAT": "Basic Attention Token", "ZRX": "0x Protocol", "YFI": "yearn.finance", "BAL": "Balancer", "LRC": "Loopring", "ANKR": "Ankr", "OM": "MANTRA", "PENDLE": "Pendle", "JTO": "Jito", "W": "Wormhole", "STRK": "Starknet", "ONDO": "Ondo", "NOT": "Notcoin", "TURBO": "Turbo", "NEIRO": "Neiro", "PNUT": "Peanut the Squirrel", "HYPE": "Hyperliquid", "TRUMP": "Official Trump", "VIRTUAL": "Virtuals Protocol", "AEVO": "Aevo", "ETHFI": "Ether.fi", "EIGEN": "EigenLayer", "PEOPLE": "ConstitutionDAO", "GLM": "Golem", "CFX": "Conflux", "ROSE": "Oasis Network", "ONE": "Harmony"};
-const STABLE=new Set(['USDT','USDC','FDUSD','TUSD','BUSD','DAI','USDP','USDD','PYUSD','EUR','TRY','BRL','GBP','AUD','UST','XUSD','USD1','AEUR']);
-let HELD=new Set(),CG=null;
-function buildMovers(tk,minv,top,held){const rows=tk.filter(t=>t.symbol.endsWith('USDT')&&!STABLE.has(t.symbol.slice(0,-4))&&+t.quoteVolume>=minv).map(t=>{const a=t.symbol.slice(0,-4);return{symbol:t.symbol,asset:a,name:NAMES[a]||(CG&&CG[a])||'',price:+t.lastPrice,ch24:+t.priceChangePercent,vol:+t.quoteVolume,held:held.has(a)}});
- rows.sort((x,y)=>x.ch24-y.ch24);return{n:rows.length,losers:rows.slice(0,top),gainers:rows.slice(-top).reverse()}}
-async function fetchTickers(){for(const u of['https://data-api.binance.vision/api/v3/ticker/24hr','https://api.binance.com/api/v3/ticker/24hr']){try{const r=await fetch(u);if(r.ok)return await r.json();if(r.status===418||r.status===429)throw new Error('Binance đang chặn IP của BẠN (mạng nhà) tạm thời, hãy đợi vài phút')}catch(e){if(/chặn IP/.test(e.message))throw e}}throw new Error('Không kết nối được Binance từ trình duyệt (kiểm tra mạng/VPN)')}
-async function loadCG(){if(CG)return;try{const c=sessionStorage.getItem('cg');if(c){CG=JSON.parse(c);return}CG={};for(const p of[1,2]){const r=await fetch('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page='+p);if(!r.ok)break;(await r.json()).forEach(c=>{const s=c.symbol.toUpperCase();if(!CG[s])CG[s]=c.name});}sessionStorage.setItem('cg',JSON.stringify(CG))}catch(e){CG=CG||{}}}
-async function loadMovers(){await loadCG();const tk=await fetchTickers();M=buildMovers(tk,+$('minv').value,+$('topn').value,HELD);
- mini($('losers'),M.losers);mini($('gainers'),M.gainers);applyFilter();$('upd').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
- const dl=$('syms');dl.innerHTML='';[...M.losers,...M.gainers].forEach(r=>{const o=document.createElement('option');o.value=r.symbol;o.label=r.name||'';dl.appendChild(o)});
- $('mnote').textContent='Giá THẬT lấy trực tiếp từ Binance bằng trình duyệt của bạn: '+M.n+' mã USDT thỏa bộ lọc (khối lượng 24h >= '+nf(+$('minv').value/1e6,1)+'M$), hiện '+$('topn').value+' mã mỗi bên. ★ = mã bạn đang giữ. Mã khối lượng thấp biến động rất mạnh và khó mua bán.'}
-async function loadPortfolio(){const P=await api('/bot/api/portfolio');HELD=new Set(P.holdings.map(h=>h.asset));
- $('psrc').textContent=P.portfolio_source;$('psrc').className='badge '+(P.portfolio_source.startsWith('THẬT')?'real':'test');
- $('hv').textContent=nf(P.holdings_value)+' $';$('cash').textContent=nf(P.cash_usdt)+' $';holdTbl(P.holdings);
- $('envnote').textContent='Danh mục: '+P.portfolio_source+'. Lệnh đặt từ trang này đi vào: '+(P.trade_env==='live'?'TIỀN THẬT':'TESTNET (tiền giả, KHÔNG phải tài khoản thật của bạn)')+'.'}
-function showHoldErr(t){const el=$('hold');el.innerHTML='';const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không tải được danh mục: '+t;c.className='neg'}
-function showMoversErr(t){['losers','gainers'].forEach(id=>{const el=$(id);el.innerHTML='';const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không tải được: '+t;c.className='neg'})}
-function handleBan(e){if(/tạm chặn/.test(e.message)){$('auto').checked=false;setAuto()}}
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+let T = sessionStorage.getItem('tok') || '';
+let S = null;
+let M = null;
+
+
+/* =========================================================
+   HELPERS
+========================================================= */
+
+const $ = id => document.getElementById(id);
+
+const nf = (v,d=2) =>
+  v == null
+    ? '-'
+    : Number(v).toLocaleString(
+        'en-US',
+        {maximumFractionDigits:d}
+      );
+
+const px = v =>
+  nf(
+    v,
+    v < 1 ? 6 : v < 10 ? 4 : 2
+  );
+
+
+function msg(t,ok){
+
+  const m = $('msg');
+
+  m.textContent = t;
+
+  m.className = ok
+    ? 'ok'
+    : 'err';
+
+  m.style.display = 'block';
+
+  setTimeout(
+    () => m.style.display = 'none',
+    9000
+  );
+}
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+function saveTok(){
+
+  T = $('tok').value.trim();
+
+  sessionStorage.setItem(
+    'tok',
+    T
+  );
+
+  refreshAll();
+}
+
+
+/* =========================================================
+   API RENDER
+========================================================= */
+
+async function api(path,opt={}){
+
+  const r = await fetch(
+    path,
+    {
+      ...opt,
+      headers:{
+        'X-Bot-Token':T,
+        'Content-Type':'application/json'
+      }
+    }
+  );
+
+  const j =
+    await r.json().catch(
+      () => ({})
+    );
+
+  if(!r.ok){
+
+    throw new Error(
+      j.detail ||
+      ('Lỗi '+r.status)
+    );
+
+  }
+
+  return j;
+}
+
+
+/* =========================================================
+   FORMAT
+========================================================= */
+
+function pct(v){
+
+  if(v == null)
+    return '-';
+
+  return '<span class="' +
+    (v >= 0 ? 'pos' : 'neg') +
+    '">' +
+    (v >= 0 ? '+' : '') +
+    v.toFixed(1) +
+    '%' +
+    '</span>';
+}
+
+
+/* =========================================================
+   PICK COIN
+========================================================= */
+
+function pick(sym,side){
+
+  $('sym').value = sym;
+
+  $('side').value = side;
+
+  fmt();
+
+  $('amt').focus();
+
+  $('go').scrollIntoView({
+    behavior:'smooth',
+    block:'center'
+  });
+}
+
+
+/* =========================================================
+   ORDER FORM
+========================================================= */
+
+function fmt(){
+
+  const b =
+    $('side').value === 'BUY';
+
+  const l =
+    $('type').value === 'LIMIT';
+
+  const base =
+    $('sym').value.replace(
+      'USDT',
+      ''
+    );
+
+  $('amt').placeholder =
+    b
+      ? 'Số USDT muốn mua'
+      : 'Số '+base+' muốn bán (hoặc all)';
+
+  $('amt').type =
+    b
+      ? 'number'
+      : 'text';
+
+  $('price').style.display =
+    l ? 'block' : 'none';
+
+  $('go').className =
+    b ? 'buy' : 'sell';
+
+  $('go').textContent =
+    b ? 'MUA' : 'BÁN';
+
+  $('hint').textContent =
+    (
+      b
+        ? 'Tối đa '+(S ? S.max_usdt : '')+' USDT mỗi lệnh. '
+        : 'Gõ all để bán hết số rảnh. Số đang bị lệnh dừng lỗ giữ thì hủy lệnh đó trước. '
+    ) +
+    'Lệnh đi vào: ' +
+    (
+      S && S.env === 'live'
+        ? 'TIỀN THẬT'
+        : 'TESTNET (tiền giả)'
+    );
+
+}
+
+
+/* =========================================================
+   MARKET TABLE
+========================================================= */
+
+function mini(el,rows){
+
+  el.innerHTML =
+    '<tr>' +
+    '<th>#</th>' +
+    '<th>Mã / Tên</th>' +
+    '<th>Giá</th>' +
+    '<th>24h</th>' +
+    '<th>KL 24h</th>' +
+    '<th></th>' +
+    '</tr>';
+
+  rows.forEach((r,i)=>{
+
+    const tr =
+      el.insertRow();
+
+    tr.dataset.k =
+      (
+        r.asset +
+        ' ' +
+        (r.name || '')
+      ).toLowerCase();
+
+    if(r.held)
+      tr.className = 'held';
+
+    tr.insertCell()
+      .textContent = i+1;
+
+    const nc =
+      tr.insertCell();
+
+    nc.innerHTML =
+      '<b></b><div class="nm"></div>';
+
+    nc.firstChild.textContent =
+      r.asset +
+      (r.held ? ' ★' : '');
+
+    nc.lastChild.textContent =
+      r.name || '';
+
+    tr.insertCell()
+      .textContent =
+      px(r.price);
+
+    tr.insertCell()
+      .innerHTML =
+      pct(r.ch24);
+
+    tr.insertCell()
+      .textContent =
+      nf(r.vol / 1e6,1) +
+      'M$';
+
+    const a =
+      tr.insertCell();
+
+    [
+      ['Mua','BUY','buy'],
+      ['Bán','SELL','sell']
+    ].forEach(
+      ([n,s,k])=>{
+
+        const b =
+          document.createElement(
+            'button'
+          );
+
+        b.textContent = n;
+
+        b.className =
+          'small ' + k;
+
+        b.style.margin = '1px';
+
+        b.onclick =
+          () => pick(
+            r.symbol,
+            s
+          );
+
+        a.appendChild(b);
+
+      }
+    );
+
+  });
+
+}
+
+
+/* =========================================================
+   HOLDINGS TABLE
+========================================================= */
+
+function holdTbl(rows){
+
+  const t = $('hold');
+
+  t.innerHTML =
+    '<tr>' +
+    '<th>Mã</th>' +
+    '<th>Số lượng</th>' +
+    '<th>Giá</th>' +
+    '<th>Giá trị</th>' +
+    '<th>Giá vốn</th>' +
+    '<th>Lãi/lỗ</th>' +
+    '<th>24h</th>' +
+    '<th>RSI/xu hướng</th>' +
+    '<th>Gợi ý</th>' +
+    '<th></th>' +
+    '</tr>';
+
+  rows.forEach(r=>{
+
+    const tr =
+      t.insertRow();
+
+    tr.insertCell()
+      .textContent =
+      r.asset +
+      (r.name
+        ? ' - '+r.name
+        : '');
+
+    tr.insertCell()
+      .textContent =
+      Number(r.qty)
+        .toPrecision(5);
+
+    tr.insertCell()
+      .textContent =
+      px(r.price);
+
+    tr.insertCell()
+      .textContent =
+      nf(r.value,2) +
+      '$';
+
+    tr.insertCell()
+      .textContent =
+      r.cost
+        ? px(r.cost)
+        : '?';
+
+    tr.insertCell()
+      .innerHTML =
+      pct(r.pnl);
+
+    tr.insertCell()
+      .innerHTML =
+      pct(r.ch24);
+
+    tr.insertCell()
+      .textContent =
+      (
+        r.rsi != null
+          ? r.rsi.toFixed(0)
+          : '-'
+      ) +
+      ' / ' +
+      (r.trend || '-');
+
+    const g =
+      tr.insertCell();
+
+    r.tips.forEach(x=>{
+
+      const d =
+        document.createElement(
+          'div'
+        );
+
+      d.className =
+        'tip t'+x.kind;
+
+      d.textContent =
+        x.text;
+
+      g.appendChild(d);
+
+    });
+
+    const a =
+      tr.insertCell();
+
+    [
+      ['Mua','BUY','buy'],
+      ['Bán','SELL','sell']
+    ].forEach(
+      ([n,s,k])=>{
+
+        const b =
+          document.createElement(
+            'button'
+          );
+
+        b.textContent = n;
+
+        b.className =
+          'small '+k;
+
+        b.style.margin = '1px';
+
+        b.onclick =
+          () => pick(
+            r.symbol,
+            s
+          );
+
+        a.appendChild(b);
+
+      }
+    );
+
+  });
+
+
+  if(!rows.length){
+
+    const tr =
+      t.insertRow();
+
+    const c =
+      tr.insertCell();
+
+    c.colSpan = 10;
+
+    c.textContent =
+      'Không có coin nào trong danh mục (hoặc chưa cài khóa chỉ-đọc).';
+
+    c.className = 'mut';
+
+  }
+
+}
+
+
+/* =========================================================
+   ORDERS TABLE
+========================================================= */
+
+function tbl(el,rows,cancel){
+
+  const h =
+    '<tr>' +
+    '<th>ID</th>' +
+    '<th>Giờ (UTC)</th>' +
+    '<th>Mua/Bán</th>' +
+    '<th>Loại</th>' +
+    '<th>Trạng thái</th>' +
+    '<th>Giá</th>' +
+    '<th>Dừng</th>' +
+    '<th>SL</th>' +
+    '<th>Khớp</th>' +
+    (cancel ? '<th></th>' : '') +
+    '</tr>';
+
+  el.innerHTML = h;
+
+  rows.forEach(o=>{
+
+    const tr =
+      el.insertRow();
+
+    [
+      o.id,
+      o.time,
+      o.side,
+      o.type,
+      o.status,
+      +o.price || '-',
+      +o.stop || '-',
+      o.qty,
+      o.done
+    ].forEach(v=>{
+
+      tr.insertCell()
+        .textContent = v;
+
+    });
+
+    if(cancel){
+
+      const c =
+        tr.insertCell();
+
+      const b =
+        document.createElement(
+          'button'
+        );
+
+      b.textContent = 'Hủy';
+
+      b.className =
+        'gray small';
+
+      b.onclick =
+        () => cancelOne(o.id);
+
+      c.appendChild(b);
+
+    }
+
+  });
+
+
+  if(!rows.length){
+
+    const tr =
+      el.insertRow();
+
+    const c =
+      tr.insertCell();
+
+    c.colSpan = 10;
+
+    c.textContent =
+      'Không có';
+
+    c.className = 'mut';
+
+  }
+
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+async function loadStatus(){
+
+  S =
+    await api(
+      '/bot/api/status'
+    );
+
+  $('login').style.display =
+    'none';
+
+  $('main').style.display =
+    'block';
+
+
+  $('env').textContent =
+    S.env === 'live'
+      ? 'ĐẶT LỆNH: TIỀN THẬT'
+      : 'ĐẶT LỆNH: TESTNET (tiền giả)';
+
+  $('env').className =
+    'badge ' +
+    (
+      S.env === 'live'
+        ? 'live'
+        : 'test'
+    );
+
+
+  $('px').textContent =
+    nf(S.price);
+
+  $('usdt').textContent =
+    nf(S.usdt);
+
+  $('btc').textContent =
+    S.btc.toFixed(6);
+
+
+  tbl(
+    $('open'),
+    S.open_orders,
+    true
+  );
+
+  tbl(
+    $('recent'),
+    S.recent,
+    false
+  );
+
+
+  fmt();
+
+}
+
+
+/* =========================================================
+   STATIC COIN NAMES
+========================================================= */
+
+const NAMES = {
+
+  "BTC":"Bitcoin",
+  "ETH":"Ethereum",
+  "BNB":"BNB",
+  "SOL":"Solana",
+  "XRP":"XRP",
+  "ADA":"Cardano",
+  "DOGE":"Dogecoin",
+  "AVAX":"Avalanche",
+  "TRX":"TRON",
+  "DOT":"Polkadot",
+  "LINK":"Chainlink",
+  "MATIC":"Polygon",
+  "POL":"Polygon Ecosystem Token",
+  "LTC":"Litecoin",
+  "BCH":"Bitcoin Cash",
+  "SHIB":"Shiba Inu",
+  "UNI":"Uniswap",
+  "ATOM":"Cosmos",
+  "XLM":"Stellar",
+  "ETC":"Ethereum Classic",
+  "FIL":"Filecoin",
+  "NEAR":"NEAR Protocol",
+  "APT":"Aptos",
+  "ARB":"Arbitrum",
+  "OP":"Optimism",
+  "INJ":"Injective",
+  "SUI":"Sui",
+  "TON":"Toncoin",
+  "PEPE":"Pepe",
+  "WIF":"dogwifhat",
+  "BONK":"Bonk",
+  "FET":"Fetch.ai",
+  "RENDER":"Render",
+  "RNDR":"Render",
+  "AAVE":"Aave",
+  "MKR":"Maker",
+  "ALGO":"Algorand",
+  "VET":"VeChain",
+  "ICP":"Internet Computer",
+  "HBAR":"Hedera",
+  "SAND":"The Sandbox",
+  "MANA":"Decentraland",
+  "AXS":"Axie Infinity",
+  "GRT":"The Graph",
+  "EOS":"EOS",
+  "XTZ":"Tezos",
+  "THETA":"Theta Network",
+  "FTM":"Fantom",
+  "S":"Sonic",
+  "CRV":"Curve DAO",
+  "LDO":"Lido DAO",
+  "SNX":"Synthetix",
+  "COMP":"Compound",
+  "SUSHI":"SushiSwap",
+  "CAKE":"PancakeSwap",
+  "GALA":"Gala",
+  "ENJ":"Enjin Coin",
+  "CHZ":"Chiliz",
+  "KAVA":"Kava",
+  "ZEC":"Zcash",
+  "DASH":"Dash",
+  "IOTA":"IOTA",
+  "NEO":"Neo",
+  "QTUM":"Qtum",
+  "ZIL":"Zilliqa",
+  "ENS":"Ethereum Name Service",
+  "DYDX":"dYdX",
+  "IMX":"Immutable",
+  "STX":"Stacks",
+  "TIA":"Celestia",
+  "SEI":"Sei",
+  "JUP":"Jupiter",
+  "PYTH":"Pyth Network",
+  "WLD":"Worldcoin",
+  "ORDI":"ORDI",
+  "FLOKI":"FLOKI",
+  "ENA":"Ethena",
+  "TAO":"Bittensor",
+  "RUNE":"THORChain",
+  "GMT":"GMT (STEPN)",
+  "APE":"ApeCoin",
+  "LUNC":"Terra Luna Classic",
+  "LUNA":"Terra",
+  "TRB":"Tellor",
+  "WOO":"WOO",
+  "AR":"Arweave",
+  "KSM":"Kusama",
+  "EGLD":"MultiversX",
+  "FLOW":"Flow",
+  "MINA":"Mina",
+  "CELO":"Celo",
+  "BAT":"Basic Attention Token",
+  "ZRX":"0x Protocol",
+  "YFI":"yearn.finance",
+  "BAL":"Balancer",
+  "LRC":"Loopring",
+  "ANKR":"Ankr",
+  "OM":"MANTRA",
+  "PENDLE":"Pendle",
+  "JTO":"Jito",
+  "W":"Wormhole",
+  "STRK":"Starknet",
+  "ONDO":"Ondo",
+  "NOT":"Notcoin",
+  "TURBO":"Turbo",
+  "NEIRO":"Neiro",
+  "PNUT":"Peanut the Squirrel",
+  "HYPE":"Hyperliquid",
+  "TRUMP":"Official Trump",
+  "VIRTUAL":"Virtuals Protocol",
+  "AEVO":"Aevo",
+  "ETHFI":"Ether.fi",
+  "EIGEN":"EigenLayer",
+  "PEOPLE":"ConstitutionDAO",
+  "GLM":"Golem",
+  "CFX":"Conflux",
+  "ROSE":"Oasis Network",
+  "ONE":"Harmony"
+
+};
+
+
+const STABLE =
+  new Set([
+    'USDT',
+    'USDC',
+    'FDUSD',
+    'TUSD',
+    'BUSD',
+    'DAI',
+    'USDP',
+    'USDD',
+    'PYUSD',
+    'EUR',
+    'TRY',
+    'BRL',
+    'GBP',
+    'AUD',
+    'UST',
+    'XUSD',
+    'USD1',
+    'AEUR'
+  ]);
+
+
+/* =========================================================
+   HELD COINS
+========================================================= */
+
+let HELD = new Set();
+
+
+/* =========================================================
+   MARKET DATA
+   QUAN TRỌNG:
+   KHÔNG GỌI BINANCE TRỰC TIẾP TỪ TRÌNH DUYỆT
+   ========================================================= */
+
+async function loadMovers(){
+
+  const top =
+    encodeURIComponent(
+      $('topn').value
+    );
+
+  const minv =
+    encodeURIComponent(
+      $('minv').value
+    );
+
+
+  /*
+    Gọi backend Render:
+
+    /bot/api/market
+
+    Backend sẽ gọi Binance.
+    Frontend không còn gọi:
+      - data-api.binance.vision
+      - api.binance.com
+      - CoinGecko
+  */
+
+  const data =
+    await api(
+      '/bot/api/market?top=' +
+      top +
+      '&min_vol=' +
+      minv
+    );
+
+
+  M = data;
+
+
+  mini(
+    $('losers'),
+    M.losers
+  );
+
+  mini(
+    $('gainers'),
+    M.gainers
+  );
+
+
+  applyFilter();
+
+
+  $('upd').textContent =
+    'Cập nhật lúc ' +
+    new Date().toLocaleTimeString(
+      'vi-VN'
+    );
+
+
+  /*
+    Cập nhật danh sách coin cho ô đặt lệnh
+  */
+
+  const dl =
+    $('syms');
+
+  dl.innerHTML = '';
+
+
+  [
+    ...M.losers,
+    ...M.gainers
+  ].forEach(r=>{
+
+    const o =
+      document.createElement(
+        'option'
+      );
+
+    o.value =
+      r.symbol;
+
+    o.label =
+      r.name || '';
+
+    dl.appendChild(o);
+
+  });
+
+
+  $('mnote').textContent =
+    'Dữ liệu thị trường lấy qua Render → Binance: ' +
+    M.n_market +
+    ' mã USDT thỏa bộ lọc (khối lượng 24h >= ' +
+    nf(
+      +$('minv').value / 1e6,
+      1
+    ) +
+    'M$), hiện ' +
+    $('topn').value +
+    ' mã mỗi bên. ★ = mã bạn đang giữ.';
+
+}
+
+
+/* =========================================================
+   PORTFOLIO
+========================================================= */
+
+async function loadPortfolio(){
+
+  const P =
+    await api(
+      '/bot/api/portfolio'
+    );
+
+
+  HELD =
+    new Set(
+      P.holdings.map(
+        h => h.asset
+      )
+    );
+
+
+  $('psrc').textContent =
+    P.portfolio_source;
+
+  $('psrc').className =
+    'badge ' +
+    (
+      P.portfolio_source.startsWith(
+        'THẬT'
+      )
+        ? 'real'
+        : 'test'
+    );
+
+
+  $('hv').textContent =
+    nf(P.holdings_value) +
+    ' $';
+
+  $('cash').textContent =
+    nf(P.cash_usdt) +
+    ' $';
+
+
+  holdTbl(
+    P.holdings
+  );
+
+
+  $('envnote').textContent =
+    'Danh mục: ' +
+    P.portfolio_source +
+    '. Lệnh đặt từ trang này đi vào: ' +
+    (
+      P.trade_env === 'live'
+        ? 'TIỀN THẬT'
+        : 'TESTNET (tiền giả, KHÔNG phải tài khoản thật của bạn)'
+    ) +
+    '.';
+
+}
+
+
+/* =========================================================
+   ERRORS
+========================================================= */
+
+function showHoldErr(t){
+
+  const el =
+    $('hold');
+
+  el.innerHTML = '';
+
+  const tr =
+    el.insertRow();
+
+  const c =
+    tr.insertCell();
+
+  c.colSpan = 10;
+
+  c.textContent =
+    'Không tải được danh mục: ' +
+    t;
+
+  c.className = 'neg';
+
+}
+
+
+function showMoversErr(t){
+
+  [
+    'losers',
+    'gainers'
+  ].forEach(id=>{
+
+    const el =
+      $(id);
+
+    el.innerHTML = '';
+
+    const tr =
+      el.insertRow();
+
+    const c =
+      tr.insertCell();
+
+    c.colSpan = 10;
+
+    c.textContent =
+      'Không tải được: ' +
+      t;
+
+    c.className = 'neg';
+
+  });
+
+}
+
+
+/* =========================================================
+   REFRESH ALL
+   KHÔNG CÒN AUTO REFRESH
+========================================================= */
+
 async function refreshAll(){
- try{await loadStatus()}catch(e){
-  if(/Sai BOT_TOKEN|forbidden/.test(e.message)){$('login').style.display='block';$('main').style.display='none';msg(e.message,false);return}
-  $('login').style.display='none';$('main').style.display='block';msg('Phần tài khoản đặt lệnh lỗi: '+e.message,false);handleBan(e)}
- try{await loadPortfolio()}catch(e){showHoldErr(e.message);handleBan(e)}
- try{await loadMovers()}catch(e){showMoversErr(e.message)}
- if(!timer&&$('auto').checked)setAuto()}
-function applyFilter(){const q=$('flt').value.trim().toLowerCase();['losers','gainers'].forEach(id=>[...$(id).rows].forEach((tr,i)=>{if(i===0)return;tr.style.display=(!q||(tr.dataset.k||'').includes(q))?'':'none'}))}
-function setAuto(){if(timer){clearInterval(timer);timer=null}if($('auto').checked)timer=setInterval(()=>{if(document.visibilityState==='visible')refreshAll()},60000)}
-async function order(){const side=$('side').value,type=$('type').value,a=$('amt').value.trim(),p=$('price').value,sym=$('sym').value.trim().toUpperCase();
- const body={side,type,price:p,symbol:sym};if(side==='BUY')body.usdt=a;else body.qty=a;
- if(!a)return msg('Nhập số lượng',false);if(type==='LIMIT'&&!p)return msg('Nhập giá',false);
- if(!confirm(sym+': '+(side==='BUY'?'MUA ':'BÁN ')+a+(side==='BUY'?' USDT':' '+sym.replace('USDT',''))+' ('+type+') trên '+(S.env==='live'?'TIỀN THẬT':'TESTNET (tiền giả)')+'?'))return;
- try{const r=await api('/bot/api/order',{method:'POST',body:JSON.stringify(body)});msg('Đã đặt lệnh #'+r.id+' - '+r.status,true);refreshAll()}catch(e){msg(e.message,false)}}
-async function cancelOne(id){if(!confirm('Hủy lệnh #'+id+'?'))return;try{await api('/bot/api/cancel',{method:'POST',body:JSON.stringify({orderId:id})});msg('Đã hủy #'+id,true);refreshAll()}catch(e){msg(e.message,false)}}
-async function cancelAll(){if(!confirm('Hủy TẤT CẢ lệnh đang chờ (kể cả dừng lỗ của bot)?'))return;try{await api('/bot/api/cancel',{method:'POST',body:JSON.stringify({all:true})});msg('Đã hủy tất cả',true);refreshAll()}catch(e){msg(e.message,false)}}
-if(T)refreshAll();
-</script></body></html>
+
+  /*
+    1. Tài khoản / lệnh
+  */
+
+  try{
+
+    await loadStatus();
+
+  }catch(e){
+
+    if(
+      /Sai BOT_TOKEN|forbidden/.test(
+        e.message
+      )
+    ){
+
+      $('login').style.display =
+        'block';
+
+      $('main').style.display =
+        'none';
+
+      msg(
+        e.message,
+        false
+      );
+
+      return;
+
+    }
+
+
+    $('login').style.display =
+      'none';
+
+    $('main').style.display =
+      'block';
+
+    msg(
+      'Phần tài khoản đặt lệnh lỗi: ' +
+      e.message,
+      false
+    );
+
+  }
+
+
+  /*
+    2. Danh mục
+  */
+
+  try{
+
+    await loadPortfolio();
+
+  }catch(e){
+
+    showHoldErr(
+      e.message
+    );
+
+  }
+
+
+  /*
+    3. Tăng / giảm thị trường
+  */
+
+  try{
+
+    await loadMovers();
+
+  }catch(e){
+
+    showMoversErr(
+      e.message
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   FILTER TABLE
+========================================================= */
+
+function applyFilter(){
+
+  const q =
+    $('flt').value
+      .trim()
+      .toLowerCase();
+
+
+  [
+    'losers',
+    'gainers'
+  ].forEach(id=>{
+
+    [
+      ...$(id).rows
+    ].forEach(
+      (tr,i)=>{
+
+        if(i === 0)
+          return;
+
+        tr.style.display =
+          (
+            !q ||
+            (tr.dataset.k || '')
+              .includes(q)
+          )
+            ? ''
+            : 'none';
+
+      }
+    );
+
+  });
+
+}
+
+
+/* =========================================================
+   ORDER
+========================================================= */
+
+async function order(){
+
+  const side =
+    $('side').value;
+
+  const type =
+    $('type').value;
+
+  const a =
+    $('amt').value.trim();
+
+  const p =
+    $('price').value;
+
+  const sym =
+    $('sym').value
+      .trim()
+      .toUpperCase();
+
+
+  const body = {
+    side,
+    type,
+    price:p,
+    symbol:sym
+  };
+
+
+  if(side === 'BUY')
+    body.usdt = a;
+  else
+    body.qty = a;
+
+
+  if(!a)
+    return msg(
+      'Nhập số lượng',
+      false
+    );
+
+
+  if(
+    type === 'LIMIT' &&
+    !p
+  )
+    return msg(
+      'Nhập giá',
+      false
+    );
+
+
+  if(
+    !confirm(
+      sym +
+      ': ' +
+      (
+        side === 'BUY'
+          ? 'MUA '
+          : 'BÁN '
+      ) +
+      a +
+      (
+        side === 'BUY'
+          ? ' USDT'
+          : ' ' +
+            sym.replace(
+              'USDT',
+              ''
+            )
+      ) +
+      ' (' +
+      type +
+      ') trên ' +
+      (
+        S.env === 'live'
+          ? 'TIỀN THẬT'
+          : 'TESTNET (tiền giả)'
+      ) +
+      '?'
+    )
+  )
+    return;
+
+
+  try{
+
+    const r =
+      await api(
+        '/bot/api/order',
+        {
+          method:'POST',
+          body:JSON.stringify(
+            body
+          )
+        }
+      );
+
+
+    msg(
+      'Đã đặt lệnh #' +
+      r.id +
+      ' - ' +
+      r.status,
+      true
+    );
+
+
+    /*
+      Sau khi đặt lệnh,
+      người dùng chủ động thực hiện
+      một thao tác nên refresh 1 lần.
+    */
+
+    refreshAll();
+
+
+  }catch(e){
+
+    msg(
+      e.message,
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   CANCEL ONE
+========================================================= */
+
+async function cancelOne(id){
+
+  if(
+    !confirm(
+      'Hủy lệnh #' +
+      id +
+      '?'
+    )
+  )
+    return;
+
+
+  try{
+
+    await api(
+      '/bot/api/cancel',
+      {
+        method:'POST',
+        body:JSON.stringify({
+          orderId:id
+        })
+      }
+    );
+
+
+    msg(
+      'Đã hủy #' +
+      id,
+      true
+    );
+
+
+    refreshAll();
+
+
+  }catch(e){
+
+    msg(
+      e.message,
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   CANCEL ALL
+========================================================= */
+
+async function cancelAll(){
+
+  if(
+    !confirm(
+      'Hủy TẤT CẢ lệnh đang chờ (kể cả dừng lỗ của bot)?'
+    )
+  )
+    return;
+
+
+  try{
+
+    await api(
+      '/bot/api/cancel',
+      {
+        method:'POST',
+        body:JSON.stringify({
+          all:true
+        })
+      }
+    );
+
+
+    msg(
+      'Đã hủy tất cả',
+      true
+    );
+
+
+    refreshAll();
+
+
+  }catch(e){
+
+    msg(
+      e.message,
+      false
+    );
+
+  }
+
+}
+
+
+/* =========================================================
+   INITIAL LOAD
+   CHỈ CHẠY 1 LẦN KHI CÓ TOKEN
+========================================================= */
+
+if(T)
+  refreshAll();
+
+</script>
+
+</body>
+</html>
