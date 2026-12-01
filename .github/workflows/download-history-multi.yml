@@ -1,0 +1,495 @@
+name: Download Multi Coin Historical Data
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    # Chạy mỗi 6 giờ
+    - cron: "17 */6 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  download-history:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests pandas
+
+      - name: Download multi coin history
+        run: |
+          python <<'PY'
+          import os
+          import time
+          import requests
+          import pandas as pd
+
+
+          # ============================================================
+          # CONFIG
+          # ============================================================
+
+          DATA_DIR = "historical"
+          INTERVAL = 60
+          MAX_ROWS = 4000
+
+          os.makedirs(DATA_DIR, exist_ok=True)
+
+          # Các coin muốn theo dõi
+          SYMBOLS = [
+              "BTC",
+              "ETH",
+              "SOL",
+              "XRP",
+              "DOGE",
+              "ADA",
+              "AVAX",
+              "LINK",
+              "DOT",
+              "LTC",
+              "BCH",
+              "ATOM",
+              "UNI",
+              "ETC",
+              "XLM",
+              "NEAR",
+              "APT",
+              "SUI",
+              "SHIB",
+              "TRX",
+          ]
+
+
+          # ============================================================
+          # KRAKEN API
+          # ============================================================
+
+          ASSET_PAIRS_URL = "https://api.kraken.com/0/public/AssetPairs"
+          OHLC_URL = "https://api.kraken.com/0/public/OHLC"
+
+
+          session = requests.Session()
+
+          session.headers.update({
+              "User-Agent": "Binance-AI-Trading-History/1.0"
+          })
+
+
+          # ============================================================
+          # GET KRAKEN PAIRS
+          # ============================================================
+
+          print("==============================================")
+          print("KRAKEN ASSET PAIRS")
+          print("==============================================")
+
+          response = session.get(
+              ASSET_PAIRS_URL,
+              timeout=30
+          )
+
+          response.raise_for_status()
+
+          asset_data = response.json()
+
+          if asset_data.get("error"):
+              raise RuntimeError(
+                  f"Kraken AssetPairs error: {asset_data['error']}"
+              )
+
+          pairs = asset_data.get("result", {})
+
+          print(f"Kraken pairs: {len(pairs)}")
+
+
+          # ============================================================
+          # FIND USD PAIR
+          # ============================================================
+
+          def find_usd_pair(symbol):
+
+              symbol = symbol.upper()
+
+              candidates = []
+
+              for key, info in pairs.items():
+
+                  wsname = str(info.get("wsname", "")).upper()
+
+                  altname = str(
+                      info.get("altname", key)
+                  ).upper()
+
+                  base = str(
+                      info.get("base", "")
+                  ).upper()
+
+                  quote = str(
+                      info.get("quote", "")
+                  ).upper()
+
+                  # Ưu tiên wsname dạng BTC/USD
+                  if wsname == f"{symbol}/USD":
+                      return {
+                          "key": key,
+                          "altname": altname,
+                          "wsname": wsname
+                      }
+
+                  # Một số asset Kraken dùng XXBT/XETH...
+                  if quote in ("ZUSD", "USD"):
+
+                      if base.endswith(symbol):
+                          candidates.append({
+                              "key": key,
+                              "altname": altname,
+                              "wsname": wsname
+                          })
+
+                      elif altname.startswith(symbol):
+                          candidates.append({
+                              "key": key,
+                              "altname": altname,
+                              "wsname": wsname
+                          })
+
+              if candidates:
+                  return candidates[0]
+
+              return None
+
+
+          # ============================================================
+          # DOWNLOAD ONE COIN
+          # ============================================================
+
+          def download_coin(symbol):
+
+              pair = find_usd_pair(symbol)
+
+              if not pair:
+                  print(
+                      f"[SKIP] {symbol}: "
+                      f"khong tim thay cap USD"
+                  )
+                  return False
+
+              pair_name = pair["altname"]
+
+              print("")
+              print("----------------------------------------------")
+              print(f"COIN     : {symbol}")
+              print(f"PAIR     : {pair_name}")
+              print(f"WSNAME   : {pair['wsname']}")
+              print("----------------------------------------------")
+
+              params = {
+                  "pair": pair_name,
+                  "interval": INTERVAL
+              }
+
+              try:
+
+                  r = session.get(
+                      OHLC_URL,
+                      params=params,
+                      timeout=30
+                  )
+
+                  r.raise_for_status()
+
+                  data = r.json()
+
+              except Exception as e:
+
+                  print(
+                      f"[ERROR] {symbol}: request failed: {e}"
+                  )
+
+                  return False
+
+              if data.get("error"):
+
+                  print(
+                      f"[ERROR] {symbol}: "
+                      f"{data['error']}"
+                  )
+
+                  return False
+
+              result = data.get("result", {})
+
+              rows = None
+
+              for key, value in result.items():
+
+                  if key != "last" and isinstance(value, list):
+                      rows = value
+                      break
+
+              if not rows:
+
+                  print(
+                      f"[SKIP] {symbol}: "
+                      f"khong co OHLC data"
+                  )
+
+                  return False
+
+
+              # ========================================================
+              # CONVERT DATA
+              # ========================================================
+
+              records = []
+
+              for row in rows:
+
+                  if len(row) < 8:
+                      continue
+
+                  try:
+
+                      records.append({
+                          "timestamp": int(float(row[0])),
+                          "open": float(row[1]),
+                          "high": float(row[2]),
+                          "low": float(row[3]),
+                          "close": float(row[4]),
+                          "vwap": float(row[5]),
+                          "volume": float(row[6]),
+                          "count": int(float(row[7]))
+                      })
+
+                  except Exception:
+                      continue
+
+
+              if not records:
+
+                  print(
+                      f"[SKIP] {symbol}: "
+                      f"data invalid"
+                  )
+
+                  return False
+
+
+              new_df = pd.DataFrame(records)
+
+
+              # ========================================================
+              # FILE NAME
+              # ========================================================
+
+              filename = os.path.join(
+                  DATA_DIR,
+                  f"{pair_name}_60.csv"
+              )
+
+
+              # ========================================================
+              # READ OLD DATA
+              # ========================================================
+
+              if os.path.exists(filename):
+
+                  try:
+
+                      old_df = pd.read_csv(filename)
+
+                      if "timestamp" in old_df.columns:
+
+                          old_df["timestamp"] = pd.to_numeric(
+                              old_df["timestamp"],
+                              errors="coerce"
+                          )
+
+                          old_df = old_df.dropna(
+                              subset=["timestamp"]
+                          )
+
+                          old_df["timestamp"] = (
+                              old_df["timestamp"]
+                              .astype(int)
+                          )
+
+                      else:
+
+                          old_df = pd.DataFrame()
+
+                  except Exception as e:
+
+                      print(
+                          f"[WARNING] Cannot read "
+                          f"{filename}: {e}"
+                      )
+
+                      old_df = pd.DataFrame()
+
+              else:
+
+                  old_df = pd.DataFrame()
+
+
+              # ========================================================
+              # MERGE
+              # ========================================================
+
+              if not old_df.empty:
+
+                  df = pd.concat(
+                      [old_df, new_df],
+                      ignore_index=True
+                  )
+
+              else:
+
+                  df = new_df
+
+
+              # ========================================================
+              # CLEAN
+              # ========================================================
+
+              df = df.drop_duplicates(
+                  subset=["timestamp"],
+                  keep="last"
+              )
+
+              df = df.sort_values(
+                  "timestamp"
+              )
+
+              # Giữ tối đa 4000 nến
+              if len(df) > MAX_ROWS:
+
+                  df = df.tail(MAX_ROWS)
+
+
+              # ========================================================
+              # SAVE
+              # ========================================================
+
+              df.to_csv(
+                  filename,
+                  index=False
+              )
+
+
+              print(
+                  f"[OK] {symbol}: "
+                  f"{len(df)} candles -> {filename}"
+              )
+
+              return True
+
+
+          # ============================================================
+          # MAIN
+          # ============================================================
+
+          success = 0
+          failed = 0
+
+          print("")
+          print("==============================================")
+          print("DOWNLOAD MULTI COIN HISTORY")
+          print("==============================================")
+
+          for symbol in SYMBOLS:
+
+              try:
+
+                  ok = download_coin(symbol)
+
+                  if ok:
+                      success += 1
+                  else:
+                      failed += 1
+
+              except Exception as e:
+
+                  print(
+                      f"[ERROR] {symbol}: {e}"
+                  )
+
+                  failed += 1
+
+              # Tránh gọi API quá nhanh
+              time.sleep(1)
+
+
+          print("")
+          print("==============================================")
+          print("SUMMARY")
+          print("==============================================")
+          print(f"SUCCESS: {success}")
+          print(f"FAILED : {failed}")
+          print("==============================================")
+
+
+          # ============================================================
+          # LIST FILES
+          # ============================================================
+
+          print("")
+          print("FILES IN historical/")
+
+          for filename in sorted(
+              os.listdir(DATA_DIR)
+          ):
+
+              if filename.endswith(".csv"):
+
+                  path = os.path.join(
+                      DATA_DIR,
+                      filename
+                  )
+
+                  try:
+
+                      df = pd.read_csv(path)
+
+                      print(
+                          f"{filename}: "
+                          f"{len(df)} candles"
+                      )
+
+                  except Exception:
+                      pass
+
+          PY
+
+      - name: Show changed files
+        run: |
+          echo "=============================================="
+          echo "GIT STATUS"
+          echo "=============================================="
+          git status --short
+
+      - name: Commit historical data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add historical/
+
+          if git diff --cached --quiet; then
+            echo "Khong co du lieu moi."
+          else
+            git commit -m "Update multi coin historical data"
+            git push
+          fi
