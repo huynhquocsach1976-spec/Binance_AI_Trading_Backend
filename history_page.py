@@ -18,18 +18,25 @@ HISTORICAL_DIR = BASE_DIR / "historical"
 
 HISTORY_HTML = BASE_DIR / "history.html"
 
+# Dữ liệu 1H
+# 24 giờ = khoảng 24 cây nến
+HOURS_24 = 24
+
 
 # ============================================================
 # SYMBOL MAP
 # ============================================================
 
 SYMBOL_MAP = {
+    # BTC
     "XBTUSD": "BTC",
     "XXBTZUSD": "BTC",
 
+    # ETH
     "ETHUSD": "ETH",
     "XETHZUSD": "ETH",
 
+    # Các coin khác
     "BNBUSD": "BNB",
     "SOLUSD": "SOL",
     "XRPUSD": "XRP",
@@ -49,39 +56,73 @@ SYMBOL_MAP = {
     "APTUSD": "APT",
     "SUIUSD": "SUI",
     "SHIBUSD": "SHIB",
+
+    # Một số tên Kraken có thể gặp
+    "XXRPZUSD": "XRP",
+    "XXLMZUSD": "XLM",
+    "XXMRZUSD": "XMR",
+    "XZECZUSD": "ZEC",
+
+    # BTC dạng khác
+    "TBTCUSD": "TBTC",
 }
 
 
 # ============================================================
-# HELPER
+# SYMBOL FROM FILENAME
 # ============================================================
 
 def get_symbol_from_filename(filename: str) -> str:
     """
     Ví dụ:
 
-    XBTUSD_60.csv -> BTC
-    ETHUSD_60.csv -> ETH
-    SOLUSD_60.csv -> SOL
+    XBTUSD_60.csv  -> BTC
+    ETHUSD_60.csv  -> ETH
+    SOLUSD_60.csv  -> SOL
     """
 
     name = Path(filename).stem
 
-    if name.endswith("_60"):
+    # Bỏ _60
+    if name.upper().endswith("_60"):
         name = name[:-3]
 
-    return SYMBOL_MAP.get(
-        name.upper(),
-        name.upper()
-    )
+    upper_name = name.upper()
 
+    # Có trong danh sách chuẩn
+    if upper_name in SYMBOL_MAP:
+        return SYMBOL_MAP[upper_name]
+
+    # Một số trường hợp Kraken đặt tên dạng Z...
+    if upper_name.endswith("ZUSD"):
+        base = upper_name[:-4]
+
+        if base.startswith("X"):
+            base = base[1:]
+
+        return base
+
+    # Nếu không nhận diện được
+    return upper_name
+
+
+# ============================================================
+# SAFE FLOAT
+# ============================================================
 
 def safe_float(value, default=0.0):
+
     try:
+
         if value is None:
             return float(default)
 
-        value = float(value)
+        text = str(value).strip()
+
+        if text == "":
+            return float(default)
+
+        value = float(text)
 
         if value != value:
             return float(default)
@@ -89,7 +130,23 @@ def safe_float(value, default=0.0):
         return value
 
     except Exception:
+
         return float(default)
+
+
+# ============================================================
+# TIMESTAMP
+# ============================================================
+
+def safe_timestamp(value):
+
+    try:
+
+        return int(float(value))
+
+    except Exception:
+
+        return 0
 
 
 # ============================================================
@@ -97,16 +154,6 @@ def safe_float(value, default=0.0):
 # ============================================================
 
 def normalize_row(row: dict):
-    """
-    Chuẩn hóa dữ liệu CSV về dạng:
-
-    timestamp
-    open
-    high
-    low
-    close
-    volume
-    """
 
     timestamp = (
         row.get("timestamp")
@@ -148,6 +195,7 @@ def normalize_row(row: dict):
 
     return {
         "timestamp": timestamp,
+        "timestamp_int": safe_timestamp(timestamp),
         "open": safe_float(open_price),
         "high": safe_float(high_price),
         "low": safe_float(low_price),
@@ -163,6 +211,7 @@ def normalize_row(row: dict):
 def read_csv_file(path: Path):
 
     if not path.exists():
+
         raise FileNotFoundError(
             f"Không tìm thấy file: {path.name}"
         )
@@ -184,17 +233,192 @@ def read_csv_file(path: Path):
 
             normalized = normalize_row(row)
 
-            # Bỏ dòng không có giá đóng cửa
-            if normalized["close"] == 0:
+            # Không có close thì bỏ
+            if normalized["close"] <= 0:
                 continue
 
+            # Không có timestamp thì vẫn cho phép
+            # nhưng ưu tiên dữ liệu hợp lệ
             rows.append(normalized)
+
+    # Sắp xếp theo thời gian
+    rows.sort(
+        key=lambda x: x["timestamp_int"]
+    )
 
     return rows
 
 
 # ============================================================
-# LIST HISTORY FILES
+# CALCULATE 24H CHANGE
+# ============================================================
+
+def calculate_24h_change(rows):
+
+    if not rows:
+        return 0.0
+
+    if len(rows) < 2:
+        return 0.0
+
+    # Giá hiện tại = close cuối cùng
+    current_close = rows[-1]["close"]
+
+    if current_close <= 0:
+        return 0.0
+
+    # ========================================================
+    # Cách 1:
+    # Nếu có timestamp chuẩn, tìm cây nến gần 24h trước
+    # ========================================================
+
+    last_timestamp = rows[-1]["timestamp_int"]
+
+    target_timestamp = last_timestamp - (
+        24 * 60 * 60
+    )
+
+    reference_row = None
+
+    best_distance = None
+
+    for row in rows:
+
+        ts = row["timestamp_int"]
+
+        if ts <= 0:
+            continue
+
+        distance = abs(
+            ts - target_timestamp
+        )
+
+        if best_distance is None or distance < best_distance:
+
+            best_distance = distance
+
+            reference_row = row
+
+    # ========================================================
+    # Cách 2:
+    # Nếu timestamp không đủ tốt,
+    # lấy khoảng 24 cây nến trước
+    # ========================================================
+
+    if reference_row is None:
+
+        index = max(
+            0,
+            len(rows) - HOURS_24 - 1
+        )
+
+        reference_row = rows[index]
+
+    reference_close = reference_row["close"]
+
+    if reference_close <= 0:
+        return 0.0
+
+    change_pct = (
+        (current_close - reference_close)
+        / reference_close
+        * 100
+    )
+
+    return change_pct
+
+
+# ============================================================
+# GET MAX VOLUME
+# ============================================================
+
+def get_recent_volume(rows):
+
+    if not rows:
+        return 0.0
+
+    recent_rows = rows[-24:]
+
+    return sum(
+        row["volume"]
+        for row in recent_rows
+    )
+
+
+# ============================================================
+# GET FILE INFORMATION
+# ============================================================
+
+def get_file_info(path: Path):
+
+    rows = read_csv_file(path)
+
+    if not rows:
+        return None
+
+    current_close = rows[-1]["close"]
+
+    change_24h = calculate_24h_change(rows)
+
+    volume_24h = get_recent_volume(rows)
+
+    first_close = rows[0]["close"]
+
+    last_close = rows[-1]["close"]
+
+    # Toàn bộ lịch sử chỉ dùng tham khảo
+    # Không dùng để phân loại tăng/giảm
+    if first_close > 0:
+
+        total_change_pct = (
+            (last_close - first_close)
+            / first_close
+            * 100
+        )
+
+    else:
+
+        total_change_pct = 0.0
+
+    return {
+
+        "file": path.name,
+
+        "filename": path.name,
+
+        "symbol": get_symbol_from_filename(
+            path.name
+        ),
+
+        "candles": len(rows),
+
+        "first_close": first_close,
+
+        "last_close": last_close,
+
+        # QUAN TRỌNG:
+        # Đây là % thay đổi 24H
+        "change_pct": change_24h,
+
+        "change_24h": change_24h,
+
+        "volume_24h": volume_24h,
+
+        "max_volume": max(
+            (
+                row["volume"]
+                for row in rows
+            ),
+            default=0.0
+        ),
+
+        "total_change_pct": total_change_pct,
+
+    }
+
+
+# ============================================================
+# API: LIST ALL HISTORY FILES
 # ============================================================
 
 @router.get("/history/api/files")
@@ -215,72 +439,47 @@ def get_history_files():
 
         try:
 
-            rows = read_csv_file(path)
+            info = get_file_info(path)
 
-            if not rows:
+            if info is None:
                 continue
 
-            first_close = rows[0]["close"]
+            result.append(info)
 
-            last_close = rows[-1]["close"]
+        except Exception as e:
 
-            if first_close != 0:
-
-                change_pct = (
-                    (last_close - first_close)
-                    / first_close
-                    * 100
-                )
-
-            else:
-
-                change_pct = 0.0
-
-            max_volume = max(
-                (
-                    row["volume"]
-                    for row in rows
-                ),
-                default=0.0
+            print(
+                f"[HISTORY] Skip {path.name}: {e}"
             )
-
-            result.append({
-
-                "file": path.name,
-
-                "filename": path.name,
-
-                "symbol": get_symbol_from_filename(
-                    path.name
-                ),
-
-                "candles": len(rows),
-
-                "first_close": first_close,
-
-                "last_close": last_close,
-
-                "change_pct": change_pct,
-
-                "max_volume": max_volume,
-
-            })
-
-        except Exception:
-
-            # File lỗi thì bỏ qua
-            # Không làm hỏng toàn bộ trang
 
             continue
 
+    # ========================================================
+    # SORT:
+    # Tăng mạnh nhất trước
+    # Giảm mạnh nhất sau
+    # ========================================================
+
+    result.sort(
+        key=lambda x: x["change_24h"],
+        reverse=True
+    )
+
     return {
+
         "files": result,
-        "count": len(result)
+
+        "count": len(result),
+
+        "period": "24H",
+
+        "interval": "1H",
+
     }
 
 
 # ============================================================
-# GET DATA OF ONE CSV
+# API: GET DATA OF ONE CSV
 # ============================================================
 
 @router.get("/history/api/data")
@@ -298,7 +497,6 @@ def get_history_data(
 
     # ========================================================
     # SECURITY
-    # Không cho truy cập file ngoài historical/
     # ========================================================
 
     filename = Path(file).name
@@ -362,6 +560,20 @@ def get_history_data(
     rows = rows[-limit:]
 
     # ========================================================
+    # 24H CHANGE
+    # ========================================================
+
+    change_24h = calculate_24h_change(rows)
+
+    current_close = (
+        rows[-1]["close"]
+        if rows
+        else 0.0
+    )
+
+    volume_24h = get_recent_volume(rows)
+
+    # ========================================================
     # RESPONSE
     # ========================================================
 
@@ -374,6 +586,12 @@ def get_history_data(
         ),
 
         "count": len(rows),
+
+        "change_24h": change_24h,
+
+        "current_price": current_close,
+
+        "volume_24h": volume_24h,
 
         "data": rows
 
