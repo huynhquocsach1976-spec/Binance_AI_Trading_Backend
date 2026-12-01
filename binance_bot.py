@@ -71,6 +71,7 @@ class Binance:
     def cancel(s, oid): return s._req(s.base, "DELETE", "/api/v3/order", dict(symbol=s.symbol, orderId=oid), True)
     # --- nhiều mã (theo dõi)
     def for_symbol(s, sym): return Binance(s.key, s.secret, sym, s.base)
+    def all_prices(s): return s._req(DATA_BASE, "GET", "/api/v3/ticker/price")
     def all_tickers(s): return s._req(DATA_BASE, "GET", "/api/v3/ticker/24hr")
     def daily(s, sym, limit=60):
         k = s._req(DATA_BASE, "GET", "/api/v3/klines", dict(symbol=sym, interval="1d", limit=limit))

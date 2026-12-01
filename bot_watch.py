@@ -156,3 +156,39 @@ def market(cli=None, rcli=None, source=None, ttl=30, top=10, min_vol=None):
              losers=[row(t) for t in srt[:top]], gainers=[row(t) for t in srt[::-1][:top]])
     _cache.update(t=time.time(), d=d, k=key)
     return d
+
+
+def portfolio(cli=None, rcli=None, source=None, ttl=30):
+    """Danh mục đã mua - gọi sàn RẤT NHẸ (số dư + bảng giá + 24h của vài mã đang giữ). Bảng tăng/giảm mạnh do trình duyệt tự lấy."""
+    if rcli is None:
+        if _cache.get("pk") and _cache["pk"][0] > time.time() - ttl: return _cache["pk"][1]
+        rcli, source = _read_client()
+    cli = cli or rcli
+    held = {}
+    for b in _memo("bal", 15, rcli.balances):
+        q = float(b["free"]) + float(b["locked"])
+        if q > 0: held[b["asset"]] = q
+    cash = held.get("USDT", 0.0)
+    cands = [a for a in held if a not in STABLE]
+    prices = {p["symbol"]: float(p["price"]) for p in rcli.all_prices()} if cands else {}
+    rows = sorted([(held[a] * prices[a + "USDT"], a) for a in cands if a + "USDT" in prices and held[a] * prices[a + "USDT"] >= DUST], reverse=True)[:10]
+    ch = {}
+    if rows:
+        for t in rcli.ticker24([a + "USDT" for _, a in rows]): ch[t["symbol"]] = float(t["priceChangePercent"])
+    H = []
+    for val, asset in rows:
+        sym = asset + "USDT"; px = prices[sym]; q = held[asset]; cost = pnl = None
+        try: cost = _memo(("cost", sym), 600, lambda: avg_cost(rcli.my_trades(sym)))
+        except Exception: pass
+        if cost: pnl = (px / cost - 1) * 100
+        rsi = trend = None
+        try: rsi, trend = _memo(("rsi", sym), 600, lambda: (lambda c: (rsi14(c), "TĂNG" if ema(list(c), 5) > ema(list(c), 30) else "GIẢM"))(cli.daily(sym, 60).close.values))
+        except Exception: pass
+        c24 = ch.get(sym, 0.0); tips = []
+        if pnl is not None and pnl >= TAKE_PROFIT: tips.append(dict(kind="sell", text=f"Đang lãi {pnl:+.1f}% (>= {TAKE_PROFIT:.0f}%): có thể cân nhắc chốt lời một phần"))
+        elif rsi is not None and rsi >= 70 and (pnl is None or pnl > 0): tips.append(dict(kind="sell", text=f"RSI {rsi:.0f} (quá mua): có thể cân nhắc chốt lời"))
+        if pnl is not None and pnl <= -CUT_LOSS: tips.append(dict(kind="warn", text=f"Đang lỗ {pnl:.1f}% (<= -{CUT_LOSS:.0f}%): xem lại kế hoạch/cắt lỗ"))
+        if c24 <= -10: tips.append(dict(kind="dip", text=f"Hôm nay giảm {c24:.1f}%" + (": chỉ nên mua thêm khi xu hướng không còn GIẢM" if trend == "GIẢM" else "")))
+        H.append(dict(asset=asset, name=coin_name(asset), symbol=sym, qty=q, price=px, value=val, cost=cost, pnl=pnl, ch24=c24, rsi=rsi, trend=trend, tips=tips))
+    d = dict(updated=_dt.datetime.utcnow().strftime("%H:%M:%S UTC"), portfolio_source=source, trade_env=bb.ENV, cash_usdt=cash, holdings_value=sum(h["value"] for h in H), holdings=H)
+    _cache["pk"] = (time.time(), d); return d

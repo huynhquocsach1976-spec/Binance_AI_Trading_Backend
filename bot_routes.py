@@ -77,3 +77,7 @@ def api_watch(x_bot_token: str = Header(default="")):
 @router.get("/bot/api/market")
 def api_market(top: int = 10, min_vol: float = None, x_bot_token: str = Header(default="")):
     _auth(x_bot_token); import bot_watch; return _call(lambda: bot_watch.market(top=top, min_vol=min_vol))
+
+@router.get("/bot/api/portfolio")
+def api_portfolio(x_bot_token: str = Header(default="")):
+    _auth(x_bot_token); import bot_watch; return _call(bot_watch.portfolio)
