@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>Binance AI Trading Pro - Lịch sử</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    margin: 0;
+
+    font-family:
+        Arial,
+        sans-serif;
+
+    background:
+        #0f172a;
+
+    color:
+        #e5e7eb;
+}
+
+header {
+
+    padding: 20px;
+
+    background:
+        #111827;
+
+    border-bottom:
+        1px solid #334155;
+}
+
+h1 {
+
+    margin:
+        0 0 8px 0;
+
+    font-size:
+        24px;
+}
+
+.note {
+
+    color:
+        #94a3b8;
+
+    font-size:
+        14px;
+}
+
+.container {
+
+    padding:
+        20px;
+
+    max-width:
+        1500px;
+
+    margin:
+        auto;
+}
+
+.controls {
+
+    display:
+        flex;
+
+    gap:
+        10px;
+
+    flex-wrap:
+        wrap;
+
+    margin-bottom:
+        20px;
+}
+
+select,
+button {
+
+    padding:
+        10px 14px;
+
+    border-radius:
+        8px;
+
+    border:
+        1px solid #475569;
+
+    background:
+        #1e293b;
+
+    color:
+        white;
+
+    cursor:
+        pointer;
+}
+
+button:hover {
+
+    background:
+        #334155;
+}
+
+.cards {
+
+    display:
+        grid;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(180px, 1fr)
+        );
+
+    gap:
+        12px;
+
+    margin-bottom:
+        20px;
+}
+
+.card {
+
+    background:
+        #1e293b;
+
+    border:
+        1px solid #334155;
+
+    border-radius:
+        10px;
+
+    padding:
+        15px;
+}
+
+.card-title {
+
+    color:
+        #94a3b8;
+
+    font-size:
+        13px;
+}
+
+.card-value {
+
+    font-size:
+        20px;
+
+    font-weight:
+        bold;
+
+    margin-top:
+        7px;
+}
+
+.status {
+
+    padding:
+        10px;
+
+    margin-bottom:
+        15px;
+
+    border-radius:
+        8px;
+
+    background:
+        #172033;
+
+    color:
+        #94a3b8;
+}
+
+.ok {
+
+    color:
+        #4ade80;
+}
+
+.error {
+
+    color:
+        #f87171;
+}
+
+.positive {
+
+    color:
+        #4ade80;
+}
+
+.negative {
+
+    color:
+        #f87171;
+}
+
+.chart-box {
+
+    background:
+        #111827;
+
+    border:
+        1px solid #334155;
+
+    border-radius:
+        10px;
+
+    padding:
+        15px;
+
+    margin-bottom:
+        20px;
+}
+
+.chart {
+
+    height:
+        380px;
+
+    position:
+        relative;
+}
+
+.table-wrap {
+
+    overflow-x:
+        auto;
+
+    background:
+        #111827;
+
+    border:
+        1px solid #334155;
+
+    border-radius:
+        10px;
+}
+
+table {
+
+    width:
+        100%;
+
+    border-collapse:
+        collapse;
+}
+
+th,
+td {
+
+    padding:
+        10px;
+
+    border-bottom:
+        1px solid #334155;
+
+    text-align:
+        right;
+
+    white-space:
+        nowrap;
+}
+
+th {
+
+    background:
+        #1e293b;
+
+    color:
+        #cbd5e1;
+}
+
+th:first-child,
+td:first-child {
+
+    text-align:
+        left;
+}
+
+tr:hover {
+
+    background:
+        #1e293b;
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<header>
+
+<h1>
+📊 Binance AI Trading Pro
+</h1>
+
+<div class="note">
+
+TRANG ĐỌC DỮ LIỆU LỊCH SỬ TRONG PROJECT
+|
+KHÔNG GỌI BINANCE
+|
+CHỈ ĐỌC FILE LỊCH SỬ
+
+</div>
+
+</header>
+
+
+<div class="container">
+
+
+<div class="controls">
+
+<select id="fileSelect">
+
+<option>
+Đang đọc danh sách...
+</option>
+
+</select>
+
+
+<select id="limitSelect">
+
+<option value="100">
+100 nến
+</option>
+
+<option value="300">
+300 nến
+</option>
+
+<option value="500" selected>
+500 nến
+</option>
+
+<option value="1000">
+1000 nến
+</option>
+
+<option value="2000">
+2000 nến
+</option>
+
+</select>
+
+
+<button onclick="loadData()">
+📖 Đọc dữ liệu
+</button>
+
+
+<button onclick="loadFiles()">
+🔄 Đọc lại danh sách
+</button>
+
+</div>
+
+
+<div id="status"
+     class="status">
+
+Đang đọc dữ liệu trong project...
+
+</div>
+
+
+<div id="cards"
+     class="cards">
+</div>
+
+
+<div class="chart-box">
+
+<h3>
+📈 Biểu đồ giá đóng cửa
+</h3>
+
+<div class="chart">
+
+<canvas id="priceChart"></canvas>
+
+</div>
+
+</div>
+
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>
+Ngày / giờ
+</th>
+
+<th>
+Open
+</th>
+
+<th>
+High
+</th>
+
+<th>
+Low
+</th>
+
+<th>
+Close
+</th>
+
+<th>
+Volume
+</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="tableBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+<script>
+
+let currentData = [];
+
+let chart = null;
+
+
+/* =====================================================
+   ĐỌC DANH SÁCH FILE
+   ===================================================== */
+
+async function loadFiles() {
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+    status.innerHTML =
+        "Đang đọc danh sách dữ liệu trong project...";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/history/api/files"
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        const select =
+            document.getElementById(
+                "fileSelect"
+            );
+
+
+        select.innerHTML = "";
+
+
+        if (
+            !result.files ||
+            result.files.length === 0
+        ) {
+
+            select.innerHTML =
+                "<option>Chưa có file CSV</option>";
+
+            status.innerHTML =
+                "⚠️ Chưa có dữ liệu trong historical/";
+
+            return;
+        }
+
+
+        result.files.forEach(
+            item => {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+
+                option.value =
+                    item.file;
+
+
+                option.textContent =
+                    item.symbol +
+                    " | " +
+                    item.timeframe +
+                    " | " +
+                    item.rows +
+                    " dòng";
+
+
+                select.appendChild(
+                    option
+                );
+
+            }
+        );
+
+
+        status.innerHTML =
+            "✅ Tìm thấy " +
+            result.count +
+            " file lịch sử. " +
+            "Không gọi Binance.";
+
+
+        await loadData();
+
+    }
+
+    catch (error) {
+
+        status.innerHTML =
+            '<span class="error">' +
+            "❌ Lỗi: " +
+            error.message +
+            "</span>";
+
+    }
+
+}
+
+
+/* =====================================================
+   ĐỌC DỮ LIỆU
+   ===================================================== */
+
+async function loadData() {
+
+    const file =
+        document.getElementById(
+            "fileSelect"
+        ).value;
+
+
+    const limit =
+        document.getElementById(
+            "limitSelect"
+        ).value;
+
+
+    if (!file) {
+        return;
+    }
+
+
+    const status =
+        document.getElementById(
+            "status"
+        );
+
+
+    status.innerHTML =
+        "Đang đọc dữ liệu từ project...";
+
+
+    try {
+
+        const url =
+            "/history/api/data" +
+            "?file=" +
+            encodeURIComponent(file) +
+            "&limit=" +
+            encodeURIComponent(limit);
+
+
+        const response =
+            await fetch(url);
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "HTTP " +
+                response.status
+            );
+
+        }
+
+
+        const result =
+            await response.json();
+
+
+        currentData =
+            result.data || [];
+
+
+        renderTable();
+
+        renderCards();
+
+        renderChart();
+
+
+        status.innerHTML =
+            "✅ Đã đọc " +
+            currentData.length +
+            " nến từ " +
+            "<b>" +
+            file +
+            "</b>" +
+            " | Không gọi Binance.";
+
+    }
+
+    catch (error) {
+
+        status.innerHTML =
+            '<span class="error">' +
+            "❌ " +
+            error.message +
+            "</span>";
+
+    }
+
+}
+
+
+/* =====================================================
+   ĐỊNH DẠNG SỐ
+   ===================================================== */
+
+function formatNumber(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        Number.isNaN(Number(value))
+    ) {
+
+        return "-";
+    }
+
+
+    return Number(value).toLocaleString(
+        "en-US",
+        {
+            maximumFractionDigits: 8
+        }
+    );
+
+}
+
+
+/* =====================================================
+   BẢNG
+   ===================================================== */
+
+function renderTable() {
+
+    const body =
+        document.getElementById(
+            "tableBody"
+        );
+
+
+    body.innerHTML = "";
+
+
+    const rows =
+        [...currentData].reverse();
+
+
+    rows.forEach(row => {
+
+        const tr =
+            document.createElement(
+                "tr"
+            );
+
+
+        tr.innerHTML =
+
+            "<td>" +
+            (row.date || "") +
+            "</td>" +
+
+            "<td>" +
+            formatNumber(row.open) +
+            "</td>" +
+
+            "<td>" +
+            formatNumber(row.high) +
+            "</td>" +
+
+            "<td>" +
+            formatNumber(row.low) +
+            "</td>" +
+
+            "<td>" +
+            formatNumber(row.close) +
+            "</td>" +
+
+            "<td>" +
+            formatNumber(row.volume) +
+            "</td>";
+
+
+        body.appendChild(tr);
+
+    });
+
+}
+
+
+/* =====================================================
+   THỐNG KÊ
+   ===================================================== */
+
+function renderCards() {
+
+    const cards =
+        document.getElementById(
+            "cards"
+        );
+
+
+    if (!currentData.length) {
+
+        cards.innerHTML = "";
+
+        return;
+    }
+
+
+    const closes =
+        currentData
+            .map(x => Number(x.close))
+            .filter(x => x > 0);
+
+
+    const highs =
+        currentData
+            .map(x => Number(x.high))
+            .filter(x => x > 0);
+
+
+    const lows =
+        currentData
+            .map(x => Number(x.low))
+            .filter(x => x > 0);
+
+
+    const volumes =
+        currentData
+            .map(x => Number(x.volume))
+            .filter(x => x >= 0);
+
+
+    const first =
+        closes[0] || 0;
+
+
+    const last =
+        closes[closes.length - 1] || 0;
+
+
+    const highest =
+        highs.length
+            ? Math.max(...highs)
+            : 0;
+
+
+    const lowest =
+        lows.length
+            ? Math.min(...lows)
+            : 0;
+
+
+    const maxVolume =
+        volumes.length
+            ? Math.max(...volumes)
+            : 0;
+
+
+    const change =
+        first > 0
+            ? ((last / first) - 1) * 100
+            : 0;
+
+
+    const cls =
+        change >= 0
+            ? "positive"
+            : "negative";
+
+
+    cards.innerHTML =
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Số nến" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        currentData.length +
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Giá đầu kỳ" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        formatNumber(first) +
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Giá cuối kỳ" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        formatNumber(last) +
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Thay đổi" +
+        "</div>" +
+
+        '<div class="card-value ' +
+        cls +
+        '">' +
+
+        (change >= 0 ? "+" : "") +
+
+        change.toFixed(2) +
+
+        "%" +
+
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Cao nhất" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        formatNumber(highest) +
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Thấp nhất" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        formatNumber(lowest) +
+        "</div>" +
+
+        "</div>" +
+
+
+        '<div class="card">' +
+
+        '<div class="card-title">' +
+        "Volume lớn nhất" +
+        "</div>" +
+
+        '<div class="card-value">' +
+        formatNumber(maxVolume) +
+        "</div>" +
+
+        "</div>";
+
+}
+
+
+/* =====================================================
+   BIỂU ĐỒ
+   ===================================================== */
+
+function renderChart() {
+
+    const canvas =
+        document.getElementById(
+            "priceChart"
+        );
+
+
+    const labels =
+        currentData.map(
+            x => x.date
+        );
+
+
+    const prices =
+        currentData.map(
+            x => x.close
+        );
+
+
+    if (chart) {
+
+        chart.destroy();
+
+    }
+
+
+    chart =
+        new Chart(
+            canvas,
+            {
+
+                type: "line",
+
+                data: {
+
+                    labels: labels,
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                "Close",
+
+                            data:
+                                prices,
+
+                            borderWidth:
+                                2,
+
+                            pointRadius:
+                                0,
+
+                            tension:
+                                0.15
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive:
+                        true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    interaction: {
+
+                        intersect:
+                            false,
+
+                        mode:
+                            "index"
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+
+                                maxTicksLimit:
+                                    12
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+}
+
+
+/* =====================================================
+   KHỞI ĐỘNG
+   ===================================================== */
+
+window.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        loadFiles();
+
+    }
+);
+
+</script>
+
+</body>
+
+</html>
