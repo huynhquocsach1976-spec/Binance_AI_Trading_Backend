@@ -43,7 +43,6 @@
         .container {
             width: 96%;
             max-width: 1600px;
-
             margin: 25px auto;
         }
 
@@ -96,6 +95,7 @@
         }
 
         .controls {
+
             display: grid;
 
             grid-template-columns:
@@ -141,11 +141,15 @@
 
         select:focus,
         button:focus {
+
             border-color: #64748b;
+
         }
 
         button:hover {
+
             background: #172338;
+
         }
 
         .status {
@@ -344,6 +348,8 @@
 
             border-bottom:
                 1px solid #334155;
+
+            z-index: 2;
         }
 
         td {
@@ -362,11 +368,14 @@
         td:first-child {
 
             text-align: left;
+
+            white-space: nowrap;
         }
 
         tr:hover td {
 
             background: #172338;
+
         }
 
         .empty {
@@ -379,18 +388,24 @@
         }
 
         .positive {
+
             color: #4ade80 !important;
+
         }
 
         .negative {
+
             color: #f87171 !important;
+
         }
 
         @media (max-width: 1200px) {
 
             .cards {
+
                 grid-template-columns:
                     repeat(4, 1fr);
+
             }
 
         }
@@ -400,22 +415,26 @@
             .controls {
 
                 grid-template-columns: 1fr;
+
             }
 
             .cards {
 
                 grid-template-columns:
                     repeat(2, 1fr);
+
             }
 
             .chart-container {
 
                 height: 320px;
+
             }
 
             h1 {
 
                 font-size: 22px;
+
             }
 
         }
@@ -429,6 +448,11 @@
 
 <div class="container">
 
+
+    <!-- =====================================================
+         HEADER
+    ====================================================== -->
+
     <div class="header">
 
         <h1>
@@ -436,14 +460,21 @@
         </h1>
 
         <div class="subtitle">
+
             TRANG ĐỌC DỮ LIỆU LỊCH SỬ TRONG PROJECT
-            | NHIỀU MÃ GIAO DỊCH
-            | KHÔNG GỌI BINANCE
-            | CHỈ ĐỌC FILE CSV
+            |
+            NHIỀU MÃ GIAO DỊCH
+            |
+            KHÔNG GỌI BINANCE
+            |
+            CHỈ ĐỌC FILE CSV
+
         </div>
 
         <div class="safe">
+
             🟢 SAFE MODE — KHÔNG ĐẶT LỆNH
+
         </div>
 
     </div>
@@ -456,45 +487,68 @@
     <div class="controls">
 
         <select id="fileSelect">
+
             <option>
+
                 ⏳ Đang đọc danh sách mã...
+
             </option>
+
         </select>
+
 
         <select id="limitSelect">
 
             <option value="100">
+
                 100 nến
+
             </option>
 
             <option value="300">
+
                 300 nến
+
             </option>
 
             <option value="500" selected>
+
                 500 nến
+
             </option>
 
             <option value="1000">
+
                 1000 nến
+
             </option>
 
             <option value="2000">
+
                 2000 nến
+
             </option>
 
             <option value="5000">
+
                 5000 nến
+
             </option>
 
         </select>
 
+
         <button onclick="readData()">
+
             📖 Đọc dữ liệu
+
         </button>
 
+
         <button onclick="loadFiles()">
+
             🔄 Đọc lại danh sách
+
         </button>
 
     </div>
@@ -508,7 +562,9 @@
         id="status"
         class="status"
     >
+
         ⏳ Đang tải danh sách mã...
+
     </div>
 
 
@@ -528,23 +584,31 @@
                 id="coinName"
                 class="coin-name"
             >
+
                 BTC
+
             </div>
+
 
             <div
                 id="pairName"
                 class="pair-name"
             >
+
                 XBTUSD
+
             </div>
 
         </div>
+
 
         <div
             id="coinBadge"
             class="coin-badge"
         >
+
             60 phút
+
         </div>
 
     </div>
@@ -563,14 +627,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Số nến
+
             </div>
 
             <div
                 id="totalRows"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -579,14 +647,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Giá đầu kỳ
+
             </div>
 
             <div
                 id="firstClose"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -595,14 +667,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Giá cuối kỳ
+
             </div>
 
             <div
                 id="lastClose"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -611,14 +687,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Thay đổi
+
             </div>
 
             <div
                 id="changePct"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -627,14 +707,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Cao nhất
+
             </div>
 
             <div
                 id="highest"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -643,14 +727,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Thấp nhất
+
             </div>
 
             <div
                 id="lowest"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -659,14 +747,18 @@
         <div class="card">
 
             <div class="card-title">
+
                 Volume lớn nhất
+
             </div>
 
             <div
                 id="maxVolume"
                 class="card-value"
             >
+
                 -
+
             </div>
 
         </div>
@@ -689,6 +781,7 @@
             📈 Biểu đồ giá đóng cửa
 
         </div>
+
 
         <div class="chart-container">
 
@@ -715,6 +808,7 @@
 
         </div>
 
+
         <div class="table-wrapper">
 
             <table>
@@ -724,7 +818,7 @@
                     <tr>
 
                         <th>
-                            Date
+                            Date / Giờ
                         </th>
 
                         <th>
@@ -751,6 +845,7 @@
 
                 </thead>
 
+
                 <tbody id="tableBody">
 
                 </tbody>
@@ -765,6 +860,11 @@
 
 
 <script>
+
+
+// ============================================================
+// GLOBAL
+// ============================================================
 
 let files = [];
 
@@ -782,8 +882,11 @@ function formatNumber(value) {
         value === undefined ||
         isNaN(Number(value))
     ) {
+
         return "-";
+
     }
+
 
     return Number(value).toLocaleString(
         "en-US",
@@ -791,6 +894,7 @@ function formatNumber(value) {
             maximumFractionDigits: 8
         }
     );
+
 }
 
 
@@ -805,8 +909,11 @@ function formatPrice(value) {
         value === undefined ||
         isNaN(Number(value))
     ) {
+
         return "-";
+
     }
+
 
     return Number(value).toLocaleString(
         "en-US",
@@ -815,6 +922,110 @@ function formatPrice(value) {
             maximumFractionDigits: 8
         }
     );
+
+}
+
+
+// ============================================================
+// FORMAT DATE / TIME
+// ============================================================
+
+function formatDateTime(value) {
+
+    if (
+        value === null ||
+        value === undefined ||
+        value === ""
+    ) {
+
+        return "-";
+
+    }
+
+
+    let date;
+
+
+    // --------------------------------------------------------
+    // Nếu là timestamp
+    // --------------------------------------------------------
+
+    if (!isNaN(Number(value))) {
+
+        let timestamp =
+            Number(value);
+
+
+        // Timestamp Unix dạng giây
+        if (
+            timestamp < 100000000000
+        ) {
+
+            timestamp =
+                timestamp * 1000;
+
+        }
+
+
+        date =
+            new Date(timestamp);
+
+    }
+
+    else {
+
+        // Chuỗi ngày giờ
+        date =
+            new Date(value);
+
+    }
+
+
+    // --------------------------------------------------------
+    // Không đọc được
+    // --------------------------------------------------------
+
+    if (
+        isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return String(value);
+
+    }
+
+
+    // --------------------------------------------------------
+    // Việt Nam
+    // DD/MM/YYYY HH:MM
+    // --------------------------------------------------------
+
+    return date.toLocaleString(
+        "vi-VN",
+        {
+
+            timeZone:
+                "Asia/Ho_Chi_Minh",
+
+            day:
+                "2-digit",
+
+            month:
+                "2-digit",
+
+            year:
+                "numeric",
+
+            hour:
+                "2-digit",
+
+            minute:
+                "2-digit"
+
+        }
+    );
+
 }
 
 
@@ -825,7 +1036,10 @@ function formatPrice(value) {
 async function loadFiles() {
 
     const status =
-        document.getElementById("status");
+        document.getElementById(
+            "status"
+        );
+
 
     status.innerHTML =
         "⏳ Đang đọc danh sách mã trong historical/...";
@@ -838,56 +1052,79 @@ async function loadFiles() {
                 "/history/api/files"
             );
 
+
         if (!response.ok) {
 
             throw new Error(
-                "HTTP " + response.status
+                "HTTP "
+                + response.status
             );
 
         }
 
+
         const data =
             await response.json();
 
-        files = data.files || [];
+
+        files =
+            data.files || [];
+
 
         const select =
             document.getElementById(
                 "fileSelect"
             );
 
-        select.innerHTML = "";
+
+        select.innerHTML =
+            "";
 
 
-        if (files.length === 0) {
+        if (
+            files.length === 0
+        ) {
 
             const option =
                 document.createElement(
                     "option"
                 );
 
+
             option.textContent =
                 "⚠️ Chưa có file CSV lịch sử";
 
-            select.appendChild(option);
+
+            select.appendChild(
+                option
+            );
+
 
             status.innerHTML =
                 "⚠️ Không tìm thấy file CSV trong thư mục historical/";
 
+
             return;
+
         }
 
 
+        // ----------------------------------------------------
+        // Tạo danh sách mã
+        // ----------------------------------------------------
+
         files.forEach(
-            function(item, index) {
+            function(item) {
 
                 const option =
                     document.createElement(
                         "option"
                     );
 
+
                 option.value =
                     item.filename;
+
 
                 option.textContent =
                     item.symbol
@@ -898,6 +1135,7 @@ async function loadFiles() {
                     + " | "
                     + item.rows
                     + " nến";
+
 
                 select.appendChild(
                     option
@@ -910,17 +1148,19 @@ async function loadFiles() {
         status.innerHTML =
             "✅ Đã tìm thấy "
             + files.length
-            + " mã dữ liệu lịch sử. "
-            + "Không gọi Binance.";
+            + " mã dữ liệu lịch sử."
+            + " | Không gọi Binance.";
 
 
         await readData();
 
     }
 
+
     catch (error) {
 
         console.error(error);
+
 
         status.innerHTML =
             "❌ Lỗi đọc danh sách: "
@@ -942,8 +1182,10 @@ async function readData() {
             "fileSelect"
         );
 
+
     const file =
         select.value;
+
 
     const limit =
         document.getElementById(
@@ -962,7 +1204,10 @@ async function readData() {
 
 
     const status =
-        document.getElementById("status");
+        document.getElementById(
+            "status"
+        );
+
 
     status.innerHTML =
         "⏳ Đang đọc "
@@ -986,9 +1231,11 @@ async function readData() {
             const errorData =
                 await response.json();
 
+
             throw new Error(
                 errorData.detail ||
-                "HTTP " + response.status
+                "HTTP "
+                + response.status
             );
 
         }
@@ -1012,9 +1259,11 @@ async function readData() {
 
     }
 
+
     catch (error) {
 
         console.error(error);
+
 
         status.innerHTML =
             "❌ Lỗi đọc dữ liệu: "
@@ -1035,7 +1284,9 @@ function renderData(data) {
         data.rows || [];
 
 
-    if (rows.length === 0) {
+    if (
+        rows.length === 0
+    ) {
 
         return;
 
@@ -1044,26 +1295,30 @@ function renderData(data) {
 
     document.getElementById(
         "coinTitle"
-    ).style.display = "flex";
+    ).style.display =
+        "flex";
 
 
     document.getElementById(
         "cards"
-    ).style.display = "grid";
+    ).style.display =
+        "grid";
 
 
     document.getElementById(
         "chartBox"
-    ).style.display = "block";
+    ).style.display =
+        "block";
 
 
     document.getElementById(
         "tableBox"
-    ).style.display = "block";
+    ).style.display =
+        "block";
 
 
     // ========================================================
-    // TITLE
+    // COIN
     // ========================================================
 
     document.getElementById(
@@ -1088,27 +1343,35 @@ function renderData(data) {
 
 
     // ========================================================
-    // VALUES
+    // FIRST / LAST
     // ========================================================
 
     const first =
         rows[0];
 
+
     const last =
-        rows[rows.length - 1];
+        rows[
+            rows.length - 1
+        ];
 
 
     const firstClose =
-        Number(first.close || 0);
+        Number(
+            first.close || 0
+        );
 
 
     const lastClose =
-        Number(last.close || 0);
+        Number(
+            last.close || 0
+        );
 
 
     let highest = 0;
 
-    let lowest = Number.MAX_VALUE;
+    let lowest =
+        Number.MAX_VALUE;
 
     let maxVolume = 0;
 
@@ -1117,18 +1380,29 @@ function renderData(data) {
         function(row) {
 
             const high =
-                Number(row.high || 0);
+                Number(
+                    row.high || 0
+                );
+
 
             const low =
-                Number(row.low || 0);
+                Number(
+                    row.low || 0
+                );
+
 
             const volume =
-                Number(row.volume || 0);
+                Number(
+                    row.volume || 0
+                );
 
 
-            if (high > highest) {
+            if (
+                high > highest
+            ) {
 
-                highest = high;
+                highest =
+                    high;
 
             }
 
@@ -1138,7 +1412,8 @@ function renderData(data) {
                 low < lowest
             ) {
 
-                lowest = low;
+                lowest =
+                    low;
 
             }
 
@@ -1147,7 +1422,8 @@ function renderData(data) {
                 volume > maxVolume
             ) {
 
-                maxVolume = volume;
+                maxVolume =
+                    volume;
 
             }
 
@@ -1156,7 +1432,8 @@ function renderData(data) {
 
 
     if (
-        lowest === Number.MAX_VALUE
+        lowest ===
+        Number.MAX_VALUE
     ) {
 
         lowest = 0;
@@ -1167,13 +1444,20 @@ function renderData(data) {
     let changePct = 0;
 
 
-    if (firstClose !== 0) {
+    if (
+        firstClose !== 0
+    ) {
 
         changePct =
             (
-                (lastClose - firstClose)
-                / firstClose
-            ) * 100;
+                (
+                    lastClose -
+                    firstClose
+                )
+                /
+                firstClose
+            )
+            * 100;
 
     }
 
@@ -1218,13 +1502,16 @@ function renderData(data) {
             ? "+"
             : ""
         )
-        + changePct.toFixed(2)
-        + "%";
+        +
+        changePct.toFixed(2)
+        +
+        "%";
 
 
     changeElement.className =
         "card-value "
-        + (
+        +
+        (
             changePct >= 0
             ? "positive"
             : "negative"
@@ -1265,65 +1552,158 @@ function renderData(data) {
     );
 
 
-    // ============================================================
-// FORMAT DATE - NGÀY GIỜ DỄ ĐỌC
-// ============================================================
+    // ========================================================
+    // TABLE
+    // ========================================================
 
-function formatDateTime(value) {
+    renderTable(rows);
 
-    if (
-        value === null ||
-        value === undefined ||
-        value === ""
-    ) {
-        return "-";
-    }
-
-    let date;
-
-    // Timestamp dạng số
-    if (!isNaN(Number(value))) {
-
-        let timestamp = Number(value);
-
-        // Unix timestamp giây
-        if (timestamp < 100000000000) {
-            timestamp = timestamp * 1000;
-        }
-
-        date = new Date(timestamp);
-
-    } else {
-
-        // Chuỗi ngày giờ
-        date = new Date(value);
-
-    }
-
-    if (isNaN(date.getTime())) {
-
-        return String(value);
-
-    }
-
-    return date.toLocaleString(
-        "vi-VN",
-        {
-            timeZone: "Asia/Ho_Chi_Minh",
-
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-
-            hour: "2-digit",
-            minute: "2-digit"
-        }
-    );
 }
 
 
 // ============================================================
-// TABLE
+// RENDER CHART
+// ============================================================
+
+function renderChart(
+    rows,
+    symbol
+) {
+
+    const labels =
+        rows.map(
+            function(row) {
+
+                return formatDateTime(
+                    row.date
+                );
+
+            }
+        );
+
+
+    const values =
+        rows.map(
+            function(row) {
+
+                return Number(
+                    row.close || 0
+                );
+
+            }
+        );
+
+
+    const canvas =
+        document.getElementById(
+            "priceChart"
+        );
+
+
+    if (
+        chart !== null
+    ) {
+
+        chart.destroy();
+
+    }
+
+
+    chart =
+        new Chart(
+            canvas,
+            {
+
+                type: "line",
+
+                data: {
+
+                    labels:
+                        labels,
+
+                    datasets: [
+
+                        {
+
+                            label:
+                                symbol
+                                +
+                                " Close",
+
+                            data:
+                                values,
+
+                            borderWidth: 2,
+
+                            pointRadius: 0,
+
+                            tension: 0.15,
+
+                            fill: false
+
+                        }
+
+                    ]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio:
+                        false,
+
+                    interaction: {
+
+                        mode: "index",
+
+                        intersect: false
+
+                    },
+
+                    plugins: {
+
+                        legend: {
+
+                            display: true
+
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+
+                            ticks: {
+
+                                maxTicksLimit:
+                                    12
+
+                            }
+
+                        },
+
+                        y: {
+
+                            beginAtZero:
+                                false
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+}
+
+
+// ============================================================
+// RENDER TABLE
 // ============================================================
 
 function renderTable(rows) {
@@ -1333,12 +1713,16 @@ function renderTable(rows) {
             "tableBody"
         );
 
-    tbody.innerHTML = "";
+
+    tbody.innerHTML =
+        "";
 
 
     // Mới nhất trước
     const displayRows =
-        [...rows].reverse();
+        [
+            ...rows
+        ].reverse();
 
 
     displayRows.forEach(
@@ -1379,206 +1763,9 @@ function renderTable(rows) {
             `;
 
 
-            tbody.appendChild(tr);
-
-        }
-    );
-
-}
-
-}
-
-
-// ============================================================
-// CHART
-// ============================================================
-
-function renderChart(
-    rows,
-    symbol
-) {
-
-    const labels =
-        rows.map(
-            function(row) {
-
-                return row.date;
-
-            }
-        );
-
-
-    const values =
-        rows.map(
-            function(row) {
-
-                return Number(
-                    row.close || 0
-                );
-
-            }
-        );
-
-
-    const canvas =
-        document.getElementById(
-            "priceChart"
-        );
-
-
-    if (chart !== null) {
-
-        chart.destroy();
-
-    }
-
-
-    chart =
-        new Chart(
-            canvas,
-            {
-
-                type: "line",
-
-                data: {
-
-                    labels: labels,
-
-                    datasets: [
-
-                        {
-
-                            label:
-                                symbol
-                                + " Close",
-
-                            data: values,
-
-                            borderWidth: 2,
-
-                            pointRadius: 0,
-
-                            tension: 0.15,
-
-                            fill: false
-
-                        }
-
-                    ]
-
-                },
-
-                options: {
-
-                    responsive: true,
-
-                    maintainAspectRatio: false,
-
-                    interaction: {
-
-                        mode: "index",
-
-                        intersect: false
-
-                    },
-
-                    plugins: {
-
-                        legend: {
-
-                            display: true
-
-                        }
-
-                    },
-
-                    scales: {
-
-                        x: {
-
-                            ticks: {
-
-                                maxTicksLimit: 12
-
-                            }
-
-                        },
-
-                        y: {
-
-                            beginAtZero: false
-
-                        }
-
-                    }
-
-                }
-
-            }
-        );
-
-}
-
-
-// ============================================================
-// TABLE
-// ============================================================
-
-function renderTable(rows) {
-
-    const tbody =
-        document.getElementById(
-            "tableBody"
-        );
-
-
-    tbody.innerHTML = "";
-
-
-    // Hiển thị mới nhất trước
-    const displayRows =
-        [...rows].reverse();
-
-
-    displayRows.forEach(
-        function(row) {
-
-            const tr =
-                document.createElement(
-                    "tr"
-                );
-
-
-            tr.innerHTML = `
-
-                <td>
-                    ${escapeHtml(row.date)}
-                </td>
-
-                <td>
-                    ${formatPrice(row.open)}
-                </td>
-
-                <td>
-                    ${formatPrice(row.high)}
-                </td>
-
-                <td>
-                    ${formatPrice(row.low)}
-                </td>
-
-                <td>
-                    ${formatPrice(row.close)}
-                </td>
-
-                <td>
-                    ${formatNumber(row.volume)}
-                </td>
-
-            `;
-
-
-            tbody.appendChild(tr);
+            tbody.appendChild(
+                tr
+            );
 
         }
     );
@@ -1593,11 +1780,31 @@ function renderTable(rows) {
 function escapeHtml(value) {
 
     return String(value)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
+
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+
+        .replace(
+            /</g,
+            "&lt;"
+        )
+
+        .replace(
+            />/g,
+            "&gt;"
+        )
+
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+
+        .replace(
+            /'/g,
+            "&#039;"
+        );
 
 }
 
