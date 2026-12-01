@@ -1,14 +1,3 @@
-"""
-BINANCE AI TRADING PRO
-TRANG ĐỌC DỮ LIỆU LỊCH SỬ
-
-CHỈ ĐỌC FILE TRONG historical/
-KHÔNG GỌI BINANCE
-KHÔNG ĐẶT LỆNH
-KHÔNG HỦY LỆNH
-KHÔNG ĐỤNG ĐẾN BOT ĐANG CHẠY
-"""
-
 import os
 import csv
 import math
@@ -17,212 +6,248 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 
 
+# ============================================================
+# ROUTER
+# ============================================================
+
 router = APIRouter()
 
 
 # ============================================================
-# ĐƯỜNG DẪN
+# PATH
 # ============================================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-
-HISTORY_DIR = os.path.join(
-    BASE_DIR,
-    "historical"
-)
-
-HTML_FILE = os.path.join(
-    BASE_DIR,
-    "history.html"
-)
+HISTORY_DIR = os.path.join(BASE_DIR, "historical")
+HTML_FILE = os.path.join(BASE_DIR, "history.html")
 
 
 # ============================================================
-# HỖ TRỢ
+# SYMBOL MAP
+# Kraken pair -> tên coin dễ đọc
+# ============================================================
+
+SYMBOL_MAP = {
+    "XBTUSD": "BTC",
+    "BTCUSD": "BTC",
+    "BTCUSDT": "BTC",
+
+    "ETHUSD": "ETH",
+    "ETHUSDT": "ETH",
+
+    "BNBUSD": "BNB",
+    "BNBUSDT": "BNB",
+
+    "SOLUSD": "SOL",
+    "SOLUSDT": "SOL",
+
+    "XRPUSD": "XRP",
+    "XRPUSDT": "XRP",
+
+    "DOGEUSD": "DOGE",
+    "DOGEUSDT": "DOGE",
+
+    "ADAUSD": "ADA",
+    "ADAUSDT": "ADA",
+
+    "AVAXUSD": "AVAX",
+    "AVAXUSDT": "AVAX",
+
+    "LINKUSD": "LINK",
+    "LINKUSDT": "LINK",
+
+    "DOTUSD": "DOT",
+    "DOTUSDT": "DOT",
+
+    "TRXUSD": "TRX",
+    "TRXUSDT": "TRX",
+
+    "LTCUSD": "LTC",
+    "LTCUSDT": "LTC",
+
+    "BCHUSD": "BCH",
+    "BCHUSDT": "BCH",
+
+    "ATOMUSD": "ATOM",
+    "ATOMUSDT": "ATOM",
+
+    "UNIUSD": "UNI",
+    "UNIUSDT": "UNI",
+
+    "ETCUSD": "ETC",
+    "ETCUSDT": "ETC",
+
+    "XLMUSD": "XLM",
+    "XLMUSDT": "XLM",
+
+    "NEARUSD": "NEAR",
+    "NEARUSDT": "NEAR",
+
+    "APTUSD": "APT",
+    "APTUSDT": "APT",
+
+    "SUIUSD": "SUI",
+    "SUIUSDT": "SUI",
+
+    "SHIBUSD": "SHIB",
+    "SHIBUSDT": "SHIB",
+}
+
+
+# ============================================================
+# SAFE FLOAT
 # ============================================================
 
 def safe_float(value, default=0.0):
-
     try:
+        if value is None:
+            return float(default)
 
-        if value is None or value == "":
-            return default
+        value = str(value).strip()
 
-        x = float(value)
+        if value == "":
+            return float(default)
 
-        if not math.isfinite(x):
-            return default
+        result = float(value)
 
-        return x
+        if not math.isfinite(result):
+            return float(default)
+
+        return result
 
     except Exception:
+        return float(default)
 
-        return default
 
+# ============================================================
+# FIND COLUMN
+# ============================================================
 
-def find_column(fieldnames, names):
-
-    if not fieldnames:
+def find_column(row, names):
+    if not row:
         return None
 
-    normalized = {
-        str(x).strip().lower(): x
-        for x in fieldnames
-    }
+    normalized = {}
+
+    for key in row.keys():
+        if key is None:
+            continue
+
+        normalized[str(key).strip().lower()] = key
 
     for name in names:
+        key = normalized.get(name.lower())
 
-        if name.lower() in normalized:
-            return normalized[name.lower()]
+        if key is not None:
+            return key
 
     return None
 
 
-def read_csv_file(filename):
+# ============================================================
+# READ CSV
+# ============================================================
 
-    path = os.path.join(
-        HISTORY_DIR,
-        filename
-    )
-
-    if not os.path.exists(path):
-        raise FileNotFoundError(filename)
-
+def read_csv_file(filepath):
     rows = []
 
-    with open(
-        path,
-        "r",
-        encoding="utf-8-sig",
-        newline=""
-    ) as f:
+    if not os.path.exists(filepath):
+        return rows
 
-        reader = csv.DictReader(f)
+    try:
+        with open(
+            filepath,
+            "r",
+            encoding="utf-8-sig",
+            newline=""
+        ) as f:
 
-        if not reader.fieldnames:
-            return []
+            reader = csv.DictReader(f)
 
-        for row in reader:
+            for row in reader:
+                if row:
+                    rows.append(row)
 
-            clean = {}
-
-            for key, value in row.items():
-
-                if key is None:
-                    continue
-
-                k = str(key).strip()
-
-                clean[k] = (
-                    ""
-                    if value is None
-                    else str(value).strip()
-                )
-
-            rows.append(clean)
+    except Exception:
+        return []
 
     return rows
 
 
+# ============================================================
+# NORMALIZE ROW
+# ============================================================
+
 def normalize_row(row):
-
-    fields = list(row.keys())
-
     date_col = find_column(
-        fields,
+        row,
         [
             "date",
             "datetime",
             "time",
             "timestamp",
             "open_time",
-            "opentime"
+            "opentime",
         ]
     )
 
     open_col = find_column(
-        fields,
-        ["open"]
+        row,
+        ["open", "open_price"]
     )
 
     high_col = find_column(
-        fields,
-        ["high"]
+        row,
+        ["high", "high_price"]
     )
 
     low_col = find_column(
-        fields,
-        ["low"]
+        row,
+        ["low", "low_price"]
     )
 
     close_col = find_column(
-        fields,
-        ["close"]
+        row,
+        ["close", "close_price"]
     )
 
     volume_col = find_column(
-        fields,
-        [
-            "volume",
-            "vol",
-            "v"
-        ]
+        row,
+        ["volume", "vol"]
     )
 
     return {
-
-        "date":
-            row.get(date_col, "")
-            if date_col else "",
-
-        "open":
-            safe_float(row.get(open_col, 0))
-            if open_col else 0,
-
-        "high":
-            safe_float(row.get(high_col, 0))
-            if high_col else 0,
-
-        "low":
-            safe_float(row.get(low_col, 0))
-            if low_col else 0,
-
-        "close":
-            safe_float(row.get(close_col, 0))
-            if close_col else 0,
-
-        "volume":
-            safe_float(row.get(volume_col, 0))
-            if volume_col else 0
+        "date": str(row.get(date_col, "")) if date_col else "",
+        "open": safe_float(row.get(open_col, 0)) if open_col else 0,
+        "high": safe_float(row.get(high_col, 0)) if high_col else 0,
+        "low": safe_float(row.get(low_col, 0)) if low_col else 0,
+        "close": safe_float(row.get(close_col, 0)) if close_col else 0,
+        "volume": safe_float(row.get(volume_col, 0)) if volume_col else 0,
     }
 
 
-def list_history_files():
+# ============================================================
+# SYMBOL FROM FILE NAME
+# ============================================================
 
-    if not os.path.isdir(HISTORY_DIR):
-        return []
-
-    files = []
-
-    for name in os.listdir(HISTORY_DIR):
-
-        if name.lower().endswith(".csv"):
-            files.append(name)
-
-    return sorted(files)
-
-
-def symbol_from_filename(filename):
-
+def pair_from_filename(filename):
     name = os.path.splitext(filename)[0]
 
     parts = name.split("_")
 
-    return parts[0].upper()
+    if len(parts) >= 1:
+        return parts[0].upper()
+
+    return name.upper()
+
+
+def symbol_from_pair(pair):
+    pair = str(pair).upper().strip()
+
+    return SYMBOL_MAP.get(pair, pair)
 
 
 def timeframe_from_filename(filename):
-
     name = os.path.splitext(filename)[0]
 
     parts = name.split("_")
@@ -230,11 +255,79 @@ def timeframe_from_filename(filename):
     if len(parts) >= 2:
         return parts[-1]
 
-    return ""
+    return "60"
 
 
 # ============================================================
-# API: DANH SÁCH FILE
+# LIST CSV FILES
+# ============================================================
+
+def list_history_files():
+
+    if not os.path.exists(HISTORY_DIR):
+        return []
+
+    result = []
+
+    for filename in os.listdir(HISTORY_DIR):
+
+        if not filename.lower().endswith(".csv"):
+            continue
+
+        filepath = os.path.join(HISTORY_DIR, filename)
+
+        if not os.path.isfile(filepath):
+            continue
+
+        pair = pair_from_filename(filename)
+        symbol = symbol_from_pair(pair)
+        timeframe = timeframe_from_filename(filename)
+
+        rows = read_csv_file(filepath)
+
+        first_date = ""
+        last_date = ""
+
+        if rows:
+            first_normalized = normalize_row(rows[0])
+            last_normalized = normalize_row(rows[-1])
+
+            first_date = first_normalized["date"]
+            last_date = last_normalized["date"]
+
+        result.append(
+            {
+                "filename": filename,
+                "pair": pair,
+                "symbol": symbol,
+                "display_name": f"{symbol} / {timeframe} / {len(rows)} nến",
+                "timeframe": timeframe,
+                "rows": len(rows),
+                "first_date": first_date,
+                "last_date": last_date,
+                "size_kb": round(
+                    os.path.getsize(filepath) / 1024,
+                    2
+                ),
+                "source": "PROJECT_LOCAL_HISTORY",
+                "binance_called": False,
+            }
+        )
+
+    # BTC trước, sau đó alphabet
+    result.sort(
+        key=lambda x: (
+            0 if x["symbol"] == "BTC" else 1,
+            x["symbol"],
+            x["timeframe"],
+        )
+    )
+
+    return result
+
+
+# ============================================================
+# API: LIST FILES
 # ============================================================
 
 @router.get("/history/api/files")
@@ -242,101 +335,19 @@ def history_files():
 
     files = list_history_files()
 
-    result = []
-
-    for filename in files:
-
-        path = os.path.join(
-            HISTORY_DIR,
-            filename
-        )
-
-        try:
-
-            rows = read_csv_file(filename)
-
-            first_date = ""
-            last_date = ""
-
-            if rows:
-
-                first_date = normalize_row(
-                    rows[0]
-                )["date"]
-
-                last_date = normalize_row(
-                    rows[-1]
-                )["date"]
-
-            result.append({
-
-                "file": filename,
-
-                "symbol":
-                    symbol_from_filename(filename),
-
-                "timeframe":
-                    timeframe_from_filename(filename),
-
-                "rows":
-                    len(rows),
-
-                "first_date":
-                    first_date,
-
-                "last_date":
-                    last_date,
-
-                "size_kb":
-                    round(
-                        os.path.getsize(path) / 1024,
-                        2
-                    )
-            })
-
-        except Exception as e:
-
-            result.append({
-
-                "file": filename,
-
-                "symbol":
-                    symbol_from_filename(filename),
-
-                "timeframe":
-                    timeframe_from_filename(filename),
-
-                "rows": 0,
-
-                "first_date": "",
-
-                "last_date": "",
-
-                "size_kb": 0,
-
-                "error": str(e)
-            })
-
     return {
-
-        "status": "ok",
-
-        "source":
-            "PROJECT_LOCAL_HISTORY",
-
-        "binance_called":
-            False,
-
-        "count":
-            len(result),
-
-        "files":
-            result
+        "success": True,
+        "count": len(files),
+        "files": files,
+        "history_directory": "historical",
+        "source": "PROJECT_LOCAL_HISTORY",
+        "binance_called": False,
+        "message": "Chỉ đọc file CSV lịch sử trong project.",
     }
 
 
 # ============================================================
-# API: ĐỌC DỮ LIỆU
+# API: READ DATA
 # ============================================================
 
 @router.get("/history/api/data")
@@ -346,90 +357,69 @@ def history_data(
 ):
 
     if not file:
-
         raise HTTPException(
             status_code=400,
-            detail="Thiếu tên file"
+            detail="Thiếu tên file."
         )
 
-    filename = os.path.basename(file)
-
-    if filename != file:
-
+    if "/" in file or "\\" in file or ".." in file:
         raise HTTPException(
             status_code=400,
-            detail="Tên file không hợp lệ"
+            detail="Tên file không hợp lệ."
         )
 
-    if not filename.lower().endswith(".csv"):
-
+    if not file.lower().endswith(".csv"):
         raise HTTPException(
             status_code=400,
-            detail="Chỉ cho phép CSV"
+            detail="Chỉ cho phép file CSV."
         )
 
-    try:
+    if limit < 1:
+        limit = 1
 
-        rows = read_csv_file(
-            filename
-        )
+    if limit > 5000:
+        limit = 5000
 
-    except FileNotFoundError:
+    filepath = os.path.join(
+        HISTORY_DIR,
+        file
+    )
 
+    if not os.path.exists(filepath):
         raise HTTPException(
             status_code=404,
-            detail=f"Không tìm thấy {filename}"
+            detail=f"Không tìm thấy file {file}"
         )
 
-    except Exception as e:
+    rows = read_csv_file(filepath)
 
-        raise HTTPException(
-            status_code=500,
-            detail=str(e)
-        )
-
-    data = [
+    normalized_rows = [
         normalize_row(row)
         for row in rows
     ]
 
-    limit = max(
-        10,
-        min(int(limit), 5000)
-    )
+    selected_rows = normalized_rows[-limit:]
 
-    if len(data) > limit:
-        data = data[-limit:]
+    pair = pair_from_filename(file)
+    symbol = symbol_from_pair(pair)
+    timeframe = timeframe_from_filename(file)
 
     return {
-
-        "status": "ok",
-
-        "source":
-            "PROJECT_LOCAL_HISTORY",
-
-        "binance_called":
-            False,
-
-        "file":
-            filename,
-
-        "symbol":
-            symbol_from_filename(filename),
-
-        "timeframe":
-            timeframe_from_filename(filename),
-
-        "count":
-            len(data),
-
-        "data":
-            data
+        "success": True,
+        "filename": file,
+        "pair": pair,
+        "symbol": symbol,
+        "timeframe": timeframe,
+        "total_rows": len(normalized_rows),
+        "returned_rows": len(selected_rows),
+        "rows": selected_rows,
+        "source": "PROJECT_LOCAL_HISTORY",
+        "binance_called": False,
     }
 
 
 # ============================================================
-# TRANG HTML
+# PAGE
 # ============================================================
 
 @router.get(
@@ -439,16 +429,24 @@ def history_data(
 def history_page():
 
     if not os.path.exists(HTML_FILE):
-
-        raise HTTPException(
-            status_code=500,
-            detail="Không tìm thấy history.html"
+        return HTMLResponse(
+            "<h1>Không tìm thấy history.html</h1>",
+            status_code=404
         )
 
-    with open(
-        HTML_FILE,
-        "r",
-        encoding="utf-8"
-    ) as f:
+    try:
+        with open(
+            HTML_FILE,
+            "r",
+            encoding="utf-8"
+        ) as f:
+            return HTMLResponse(
+                f.read()
+            )
 
-        return f.read()
+    except Exception as e:
+
+        return HTMLResponse(
+            f"<h1>Lỗi đọc history.html</h1><p>{e}</p>",
+            status_code=500
+        )
