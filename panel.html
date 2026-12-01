@@ -99,7 +99,9 @@ let lastRf=0;function manualRefresh(){const w=20000-(Date.now()-lastRf);if(w>0)r
 function handleBan(e){if(/tạm chặn/.test(e.message)){$('auto').checked=false;setAuto()}}
 function showMarketErr(t){['losers','gainers','hold'].forEach(id=>{const el=$(id);el.innerHTML='';const tr=el.insertRow(),c=tr.insertCell();c.colSpan=10;c.textContent='Không tải được dữ liệu thị trường: '+t;c.className='neg'});$('mnote').textContent=''}
 async function refreshAll(){
- try{await loadStatus()}catch(e){if(!S){$('login').style.display='block';$('main').style.display='none'}msg(e.message,false);handleBan(e);return}
+ try{await loadStatus()}catch(e){
+  if(/Sai BOT_TOKEN|forbidden/.test(e.message)){$('login').style.display='block';$('main').style.display='none';msg(e.message,false);return}
+  $('login').style.display='none';$('main').style.display='block';msg('Phần tài khoản đặt lệnh lỗi: '+e.message,false);handleBan(e)}   // vẫn xem được thị trường/danh mục
  try{await loadMarket()}catch(e){showMarketErr(e.message);handleBan(e)}
  if(!timer&&$('auto').checked)setAuto()}
 function applyFilter(){const q=$('flt').value.trim().toLowerCase();['losers','gainers'].forEach(id=>[...$(id).rows].forEach((tr,i)=>{if(i===0)return;tr.style.display=(!q||(tr.dataset.k||'').includes(q))?'':'none'}))}
