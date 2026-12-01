@@ -48,6 +48,13 @@ from backtest_v12 import (
 
 
 # ============================================================
+# HISTORY PAGE - CHỈ ĐỌC DỮ LIỆU
+# ============================================================
+
+from history_page import router as history_router
+
+
+# ============================================================
 # APP
 # ============================================================
 
@@ -1004,5 +1011,21 @@ def backtest_diagnostic_v16(
             "status": "error",
             "message": str(exc),
         }
+
+
+# ============================================================
+# BOT ROUTES
+# ============================================================
+
 from bot_routes import router as bot_router
+
 app.include_router(bot_router)
+
+
+# ============================================================
+# HISTORY PAGE
+# CHỈ ĐỌC DỮ LIỆU CSV TRONG PROJECT
+# KHÔNG THAY ĐỔI BOT
+# ============================================================
+
+app.include_router(history_router)
