@@ -1,452 +1,1496 @@
-import os
-import csv
-import math
-
-from fastapi import APIRouter, HTTPException
-from fastapi.responses import HTMLResponse
-
-
-# ============================================================
-# ROUTER
-# ============================================================
-
-router = APIRouter()
-
-
-# ============================================================
-# PATH
-# ============================================================
-
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-HISTORY_DIR = os.path.join(BASE_DIR, "historical")
-HTML_FILE = os.path.join(BASE_DIR, "history.html")
-
-
-# ============================================================
-# SYMBOL MAP
-# Kraken pair -> tên coin dễ đọc
-# ============================================================
-
-SYMBOL_MAP = {
-    "XBTUSD": "BTC",
-    "BTCUSD": "BTC",
-    "BTCUSDT": "BTC",
-
-    "ETHUSD": "ETH",
-    "ETHUSDT": "ETH",
-
-    "BNBUSD": "BNB",
-    "BNBUSDT": "BNB",
-
-    "SOLUSD": "SOL",
-    "SOLUSDT": "SOL",
-
-    "XRPUSD": "XRP",
-    "XRPUSDT": "XRP",
-
-    "DOGEUSD": "DOGE",
-    "DOGEUSDT": "DOGE",
-
-    "ADAUSD": "ADA",
-    "ADAUSDT": "ADA",
-
-    "AVAXUSD": "AVAX",
-    "AVAXUSDT": "AVAX",
-
-    "LINKUSD": "LINK",
-    "LINKUSDT": "LINK",
-
-    "DOTUSD": "DOT",
-    "DOTUSDT": "DOT",
-
-    "TRXUSD": "TRX",
-    "TRXUSDT": "TRX",
-
-    "LTCUSD": "LTC",
-    "LTCUSDT": "LTC",
-
-    "BCHUSD": "BCH",
-    "BCHUSDT": "BCH",
-
-    "ATOMUSD": "ATOM",
-    "ATOMUSDT": "ATOM",
-
-    "UNIUSD": "UNI",
-    "UNIUSDT": "UNI",
-
-    "ETCUSD": "ETC",
-    "ETCUSDT": "ETC",
-
-    "XLMUSD": "XLM",
-    "XLMUSDT": "XLM",
-
-    "NEARUSD": "NEAR",
-    "NEARUSDT": "NEAR",
-
-    "APTUSD": "APT",
-    "APTUSDT": "APT",
-
-    "SUIUSD": "SUI",
-    "SUIUSDT": "SUI",
-
-    "SHIBUSD": "SHIB",
-    "SHIBUSDT": "SHIB",
-}
-
-
-# ============================================================
-# SAFE FLOAT
-# ============================================================
-
-def safe_float(value, default=0.0):
-    try:
-        if value is None:
-            return float(default)
-
-        value = str(value).strip()
-
-        if value == "":
-            return float(default)
-
-        result = float(value)
-
-        if not math.isfinite(result):
-            return float(default)
-
-        return result
-
-    except Exception:
-        return float(default)
-
-
-# ============================================================
-# FIND COLUMN
-# ============================================================
-
-def find_column(row, names):
-    if not row:
-        return None
-
-    normalized = {}
-
-    for key in row.keys():
-        if key is None:
-            continue
-
-        normalized[str(key).strip().lower()] = key
-
-    for name in names:
-        key = normalized.get(name.lower())
-
-        if key is not None:
-            return key
-
-    return None
-
-
-# ============================================================
-# READ CSV
-# ============================================================
-
-def read_csv_file(filepath):
-    rows = []
-
-    if not os.path.exists(filepath):
-        return rows
-
-    try:
-        with open(
-            filepath,
-            "r",
-            encoding="utf-8-sig",
-            newline=""
-        ) as f:
-
-            reader = csv.DictReader(f)
-
-            for row in reader:
-                if row:
-                    rows.append(row)
-
-    except Exception:
-        return []
-
-    return rows
-
-
-# ============================================================
-# NORMALIZE ROW
-# ============================================================
-
-def normalize_row(row):
-    date_col = find_column(
-        row,
-        [
-            "date",
-            "datetime",
-            "time",
-            "timestamp",
-            "open_time",
-            "opentime",
-        ]
-    )
-
-    open_col = find_column(
-        row,
-        ["open", "open_price"]
-    )
-
-    high_col = find_column(
-        row,
-        ["high", "high_price"]
-    )
-
-    low_col = find_column(
-        row,
-        ["low", "low_price"]
-    )
-
-    close_col = find_column(
-        row,
-        ["close", "close_price"]
-    )
-
-    volume_col = find_column(
-        row,
-        ["volume", "vol"]
-    )
-
-    return {
-        "date": str(row.get(date_col, "")) if date_col else "",
-        "open": safe_float(row.get(open_col, 0)) if open_col else 0,
-        "high": safe_float(row.get(high_col, 0)) if high_col else 0,
-        "low": safe_float(row.get(low_col, 0)) if low_col else 0,
-        "close": safe_float(row.get(close_col, 0)) if close_col else 0,
-        "volume": safe_float(row.get(volume_col, 0)) if volume_col else 0,
-    }
-
-
-# ============================================================
-# SYMBOL FROM FILE NAME
-# ============================================================
-
-def pair_from_filename(filename):
-    name = os.path.splitext(filename)[0]
-
-    parts = name.split("_")
-
-    if len(parts) >= 1:
-        return parts[0].upper()
-
-    return name.upper()
-
-
-def symbol_from_pair(pair):
-    pair = str(pair).upper().strip()
-
-    return SYMBOL_MAP.get(pair, pair)
-
-
-def timeframe_from_filename(filename):
-    name = os.path.splitext(filename)[0]
-
-    parts = name.split("_")
-
-    if len(parts) >= 2:
-        return parts[-1]
-
-    return "60"
-
-
-# ============================================================
-# LIST CSV FILES
-# ============================================================
-
-def list_history_files():
-
-    if not os.path.exists(HISTORY_DIR):
-        return []
-
-    result = []
-
-    for filename in os.listdir(HISTORY_DIR):
-
-        if not filename.lower().endswith(".csv"):
-            continue
-
-        filepath = os.path.join(HISTORY_DIR, filename)
-
-        if not os.path.isfile(filepath):
-            continue
-
-        pair = pair_from_filename(filename)
-        symbol = symbol_from_pair(pair)
-        timeframe = timeframe_from_filename(filename)
-
-        rows = read_csv_file(filepath)
-
-        first_date = ""
-        last_date = ""
-
-        if rows:
-            first_normalized = normalize_row(rows[0])
-            last_normalized = normalize_row(rows[-1])
-
-            first_date = first_normalized["date"]
-            last_date = last_normalized["date"]
-
-        result.append(
-            {
-                "filename": filename,
-                "pair": pair,
-                "symbol": symbol,
-                "display_name": f"{symbol} / {timeframe} / {len(rows)} nến",
-                "timeframe": timeframe,
-                "rows": len(rows),
-                "first_date": first_date,
-                "last_date": last_date,
-                "size_kb": round(
-                    os.path.getsize(filepath) / 1024,
-                    2
-                ),
-                "source": "PROJECT_LOCAL_HISTORY",
-                "binance_called": False,
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Crypto Market History</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        /* =====================================================
+           2 CỘT
+        ===================================================== */
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .market-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            overflow: hidden;
+        }
+
+        .market-title {
+            padding: 16px 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .up-title {
+            background: #159957;
+        }
+
+        .down-title {
+            background: #d64545;
+        }
+
+        .coin-list {
+            padding: 10px;
+        }
+
+        .coin {
+            display: grid;
+            grid-template-columns: 65px 1fr 110px 100px;
+            align-items: center;
+            gap: 10px;
+
+            padding: 13px 12px;
+            margin-bottom: 7px;
+
+            border-radius: 8px;
+            cursor: pointer;
+
+            transition: 0.15s;
+        }
+
+        .coin:hover {
+            transform: translateX(3px);
+        }
+
+        .coin-up {
+            background: #edf9f1;
+        }
+
+        .coin-up:hover {
+            background: #dff4e6;
+        }
+
+        .coin-down {
+            background: #fff0f0;
+        }
+
+        .coin-down:hover {
+            background: #ffe0e0;
+        }
+
+        .coin-symbol {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .coin-price {
+            color: #555;
+            font-size: 14px;
+        }
+
+        .coin-change {
+            text-align: right;
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .green {
+            color: #119447;
+        }
+
+        .red {
+            color: #d12d2d;
+        }
+
+        .coin-volume {
+            text-align: right;
+            color: #777;
+            font-size: 12px;
+        }
+
+        .empty {
+            padding: 30px;
+            text-align: center;
+            color: #888;
+        }
+
+        /* =====================================================
+           CHI TIẾT
+        ===================================================== */
+
+        .detail {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            padding: 20px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-title {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        .detail-subtitle {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            background: #f6f7f8;
+            border-radius: 8px;
+            padding: 14px;
+        }
+
+        .stat-label {
+            color: #777;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .chart-box {
+            height: 420px;
+            margin-bottom: 25px;
+        }
+
+        /* =====================================================
+           BẢNG DỮ LIỆU
+        ===================================================== */
+
+        .table-title {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            max-height: 550px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            position: sticky;
+            top: 0;
+            background: #222;
+            color: white;
+            padding: 10px;
+            text-align: right;
+        }
+
+        th:first-child {
+            text-align: left;
+        }
+
+        td {
+            padding: 9px;
+            border-bottom: 1px solid #eee;
+            text-align: right;
+        }
+
+        td:first-child {
+            text-align: left;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #a00000;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .safe-mode {
+            text-align: center;
+            color: #777;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 900px) {
+
+            .market-grid {
+                grid-template-columns: 1fr;
             }
-        )
 
-    # BTC trước, sau đó alphabet
-    result.sort(
-        key=lambda x: (
-            0 if x["symbol"] == "BTC" else 1,
-            x["symbol"],
-            x["timeframe"],
-        )
-    )
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
 
-    return result
+        @media (max-width: 600px) {
+
+            body {
+                padding: 10px;
+            }
+
+            .coin {
+                grid-template-columns: 60px 1fr 90px;
+            }
+
+            .coin-volume {
+                display: none;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .chart-box {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 LỊCH SỬ THỊ TRƯỜNG CRYPTO</h1>
+
+    <div class="subtitle">
+        Quét nhiều mã • Mã tăng • Mã giảm • Click mã để xem dữ liệu lịch sử
+    </div>
+
+    <div id="errorBox"></div>
+
+    <!-- =====================================================
+         2 CỘT TĂNG / GIẢM
+    ====================================================== -->
+
+    <div class="market-grid">
+
+        <!-- CỘT TĂNG -->
+
+        <div class="market-box">
+
+            <div class="market-title up-title">
+                📈 MÃ ĐANG TĂNG
+            </div>
+
+            <div id="upList" class="coin-list">
+                <div class="loading">
+                    Đang đọc dữ liệu...
+                </div>
+            </div>
+
+        </div>
 
 
-# ============================================================
-# API: LIST FILES
-# ============================================================
+        <!-- CỘT GIẢM -->
 
-@router.get("/history/api/files")
-def history_files():
+        <div class="market-box">
 
-    files = list_history_files()
+            <div class="market-title down-title">
+                📉 MÃ ĐANG GIẢM
+            </div>
 
-    return {
-        "success": True,
-        "count": len(files),
-        "files": files,
-        "history_directory": "historical",
-        "source": "PROJECT_LOCAL_HISTORY",
-        "binance_called": False,
-        "message": "Chỉ đọc file CSV lịch sử trong project.",
+            <div id="downList" class="coin-list">
+                <div class="loading">
+                    Đang đọc dữ liệu...
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================================
+         CHI TIẾT MÃ ĐƯỢC CLICK
+    ====================================================== -->
+
+    <div class="detail">
+
+        <div class="detail-header">
+
+            <div>
+                <div id="detailTitle" class="detail-title">
+                    📊 Chọn một mã
+                </div>
+
+                <div id="detailSubtitle" class="detail-subtitle">
+                    Click vào BTC, ETH, SOL... ở phía trên để xem dữ liệu
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- THỐNG KÊ -->
+
+        <div id="stats" class="stats">
+
+            <div class="stat">
+                <div class="stat-label">
+                    Số nến
+                </div>
+
+                <div id="statCount" class="stat-value">
+                    -
+                </div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-label">
+                    Giá đầu
+                </div>
+
+                <div id="statFirst" class="stat-value">
+                    -
+                </div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-label">
+                    Giá hiện tại
+                </div>
+
+                <div id="statLast" class="stat-value">
+                    -
+                </div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-label">
+                    Thay đổi
+                </div>
+
+                <div id="statChange" class="stat-value">
+                    -
+                </div>
+            </div>
+
+
+            <div class="stat">
+                <div class="stat-label">
+                    Volume lớn nhất
+                </div>
+
+                <div id="statVolume" class="stat-value">
+                    -
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- BIỂU ĐỒ -->
+
+        <div class="chart-box">
+            <canvas id="priceChart"></canvas>
+        </div>
+
+
+        <!-- BẢNG -->
+
+        <div class="table-title">
+            📋 Dữ liệu nến lịch sử
+        </div>
+
+        <div class="table-wrap">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>Date / Giờ</th>
+                        <th>Open</th>
+                        <th>High</th>
+                        <th>Low</th>
+                        <th>Close</th>
+                        <th>Volume</th>
+                    </tr>
+
+                </thead>
+
+                <tbody id="dataTable">
+
+                    <tr>
+                        <td colspan="6" class="loading">
+                            Chưa chọn mã
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <div class="safe-mode">
+        SAFE MODE — Chỉ đọc dữ liệu lịch sử • Không đặt lệnh • Không gọi Binance
+    </div>
+
+</div>
+
+
+<script>
+
+    let chart = null;
+
+    let allFiles = [];
+
+
+    // ============================================================
+    // HELPER
+    // ============================================================
+
+    function number(value, digits = 4) {
+
+        if (value === null || value === undefined || value === "") {
+            return "-";
+        }
+
+        const n = Number(value);
+
+        if (!Number.isFinite(n)) {
+            return "-";
+        }
+
+        return n.toLocaleString(
+            "en-US",
+            {
+                maximumFractionDigits: digits
+            }
+        );
     }
 
 
-# ============================================================
-# API: READ DATA
-# ============================================================
+    function changePercent(first, last) {
 
-@router.get("/history/api/data")
-def history_data(
-    file: str,
-    limit: int = 500
-):
+        first = Number(first);
+        last = Number(last);
 
-    if not file:
-        raise HTTPException(
-            status_code=400,
-            detail="Thiếu tên file."
-        )
+        if (
+            !Number.isFinite(first) ||
+            !Number.isFinite(last) ||
+            first === 0
+        ) {
+            return 0;
+        }
 
-    if "/" in file or "\\" in file or ".." in file:
-        raise HTTPException(
-            status_code=400,
-            detail="Tên file không hợp lệ."
-        )
-
-    if not file.lower().endswith(".csv"):
-        raise HTTPException(
-            status_code=400,
-            detail="Chỉ cho phép file CSV."
-        )
-
-    if limit < 1:
-        limit = 1
-
-    if limit > 5000:
-        limit = 5000
-
-    filepath = os.path.join(
-        HISTORY_DIR,
-        file
-    )
-
-    if not os.path.exists(filepath):
-        raise HTTPException(
-            status_code=404,
-            detail=f"Không tìm thấy file {file}"
-        )
-
-    rows = read_csv_file(filepath)
-
-    normalized_rows = [
-        normalize_row(row)
-        for row in rows
-    ]
-
-    selected_rows = normalized_rows[-limit:]
-
-    pair = pair_from_filename(file)
-    symbol = symbol_from_pair(pair)
-    timeframe = timeframe_from_filename(file)
-
-    return {
-        "success": True,
-        "filename": file,
-        "pair": pair,
-        "symbol": symbol,
-        "timeframe": timeframe,
-        "total_rows": len(normalized_rows),
-        "returned_rows": len(selected_rows),
-        "rows": selected_rows,
-        "source": "PROJECT_LOCAL_HISTORY",
-        "binance_called": False,
+        return ((last - first) / first) * 100;
     }
 
 
-# ============================================================
-# PAGE
-# ============================================================
+    function formatChange(value) {
 
-@router.get(
-    "/history",
-    response_class=HTMLResponse
-)
-def history_page():
+        const n = Number(value);
 
-    if not os.path.exists(HTML_FILE):
-        return HTMLResponse(
-            "<h1>Không tìm thấy history.html</h1>",
-            status_code=404
-        )
+        if (!Number.isFinite(n)) {
+            return "-";
+        }
 
-    try:
-        with open(
-            HTML_FILE,
-            "r",
-            encoding="utf-8"
-        ) as f:
-            return HTMLResponse(
-                f.read()
-            )
+        if (n >= 0) {
+            return "+" + n.toFixed(2) + "%";
+        }
 
-    except Exception as e:
+        return n.toFixed(2) + "%";
+    }
 
-        return HTMLResponse(
-            f"<h1>Lỗi đọc history.html</h1><p>{e}</p>",
-            status_code=500
-        )
+
+    function formatDate(timestamp) {
+
+        if (
+            timestamp === null ||
+            timestamp === undefined ||
+            timestamp === ""
+        ) {
+            return "-";
+        }
+
+        let date;
+
+        const n = Number(timestamp);
+
+        if (n > 100000000000) {
+            date = new Date(n);
+        } else {
+            date = new Date(n * 1000);
+        }
+
+        if (isNaN(date.getTime())) {
+            return String(timestamp);
+        }
+
+        return date.toLocaleString(
+            "vi-VN",
+            {
+                timeZone: "Asia/Ho_Chi_Minh",
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            }
+        );
+    }
+
+
+    function fileSymbol(filename) {
+
+        let name = filename
+            .replace(".csv", "")
+            .replace("_60", "");
+
+        const map = {
+
+            "XBTUSD": "BTC",
+            "XXBTZUSD": "BTC",
+
+            "ETHUSD": "ETH",
+            "XETHZUSD": "ETH",
+
+            "SOLUSD": "SOL",
+            "XRPUSD": "XRP",
+            "DOGEUSD": "DOGE",
+            "ADAUSD": "ADA",
+            "AVAXUSD": "AVAX",
+            "LINKUSD": "LINK",
+            "DOTUSD": "DOT",
+            "LTCUSD": "LTC",
+            "BCHUSD": "BCH",
+            "ATOMUSD": "ATOM",
+            "UNIUSD": "UNI",
+            "ETCUSD": "ETC",
+            "XLMUSD": "XLM",
+            "NEARUSD": "NEAR",
+            "APTUSD": "APT",
+            "SUIUSD": "SUI",
+            "SHIBUSD": "SHIB",
+            "TRXUSD": "TRX"
+
+        };
+
+        return map[name] || name;
+    }
+
+
+    function getFilename(item) {
+
+        if (typeof item === "string") {
+            return item;
+        }
+
+        return (
+            item.file ||
+            item.filename ||
+            item.name ||
+            item.path ||
+            ""
+        );
+    }
+
+
+    // ============================================================
+    // API - FILES
+    // ============================================================
+
+    async function loadFiles() {
+
+        const response = await fetch(
+            "/history/api/files"
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "Không đọc được danh sách dữ liệu"
+            );
+        }
+
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+            return data;
+        }
+
+        if (Array.isArray(data.files)) {
+            return data.files;
+        }
+
+        if (Array.isArray(data.data)) {
+            return data.data;
+        }
+
+        return [];
+    }
+
+
+    // ============================================================
+    // API - DATA
+    // ============================================================
+
+    async function loadFileData(filename) {
+
+        const url =
+            "/history/api/data?file=" +
+            encodeURIComponent(filename) +
+            "&limit=4000";
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Không đọc được dữ liệu " + filename
+            );
+        }
+
+        const result = await response.json();
+
+        if (Array.isArray(result)) {
+            return result;
+        }
+
+        if (Array.isArray(result.data)) {
+            return result.data;
+        }
+
+        if (Array.isArray(result.rows)) {
+            return result.rows;
+        }
+
+        return [];
+    }
+
+
+    // ============================================================
+    // TẠO THÔNG TIN CHO MỘT COIN
+    // ============================================================
+
+    async function buildCoinInfo(item) {
+
+        const filename = getFilename(item);
+
+        if (!filename) {
+            return null;
+        }
+
+        try {
+
+            const rows = await loadFileData(filename);
+
+            if (!rows || rows.length < 2) {
+                return null;
+            }
+
+            const first = rows[0];
+            const last = rows[rows.length - 1];
+
+            const firstClose =
+                Number(
+                    first.close ??
+                    first.Close ??
+                    first[4] ??
+                    0
+                );
+
+            const lastClose =
+                Number(
+                    last.close ??
+                    last.Close ??
+                    last[4] ??
+                    0
+                );
+
+            const volumeValues = rows.map(row => {
+
+                return Number(
+                    row.volume ??
+                    row.Volume ??
+                    row[6] ??
+                    0
+                );
+
+            });
+
+            const maxVolume =
+                Math.max(
+                    ...volumeValues.filter(
+                        x => Number.isFinite(x)
+                    )
+                );
+
+            const change =
+                changePercent(
+                    firstClose,
+                    lastClose
+                );
+
+            return {
+
+                filename: filename,
+
+                symbol: fileSymbol(filename),
+
+                rows: rows,
+
+                firstClose: firstClose,
+
+                lastClose: lastClose,
+
+                change: change,
+
+                maxVolume: maxVolume
+
+            };
+
+        } catch (error) {
+
+            console.error(
+                filename,
+                error
+            );
+
+            return null;
+        }
+    }
+
+
+    // ============================================================
+    // HIỂN THỊ 2 CỘT
+    // ============================================================
+
+    function renderCoinList(
+        containerId,
+        coins,
+        type
+    ) {
+
+        const container =
+            document.getElementById(
+                containerId
+            );
+
+        if (!coins.length) {
+
+            container.innerHTML =
+                `<div class="empty">
+                    Không có dữ liệu
+                </div>`;
+
+            return;
+        }
+
+
+        container.innerHTML =
+            coins.map(coin => {
+
+                const color =
+                    type === "up"
+                        ? "green"
+                        : "red";
+
+                const coinClass =
+                    type === "up"
+                        ? "coin-up"
+                        : "coin-down";
+
+                return `
+
+                    <div
+                        class="coin ${coinClass}"
+                        onclick="showDetail(
+                            '${encodeURIComponent(coin.filename)}'
+                        )"
+                    >
+
+                        <div class="coin-symbol">
+                            ${coin.symbol}
+                        </div>
+
+                        <div class="coin-price">
+                            ${number(
+                                coin.lastClose,
+                                8
+                            )}
+                        </div>
+
+                        <div
+                            class="coin-change ${color}"
+                        >
+                            ${formatChange(
+                                coin.change
+                            )}
+                        </div>
+
+                        <div class="coin-volume">
+                            Vol:
+                            ${number(
+                                coin.maxVolume,
+                                2
+                            )}
+                        </div>
+
+                    </div>
+
+                `;
+
+            }).join("");
+    }
+
+
+    // ============================================================
+    // LOAD MARKET
+    // ============================================================
+
+    async function loadMarket() {
+
+        try {
+
+            document.getElementById(
+                "upList"
+            ).innerHTML =
+                `<div class="loading">
+                    Đang phân tích...
+                </div>`;
+
+            document.getElementById(
+                "downList"
+            ).innerHTML =
+                `<div class="loading">
+                    Đang phân tích...
+                </div>`;
+
+
+            allFiles =
+                await loadFiles();
+
+
+            if (!allFiles.length) {
+
+                throw new Error(
+                    "Không tìm thấy file CSV trong historical/"
+                );
+            }
+
+
+            const promises =
+                allFiles.map(
+                    item => buildCoinInfo(item)
+                );
+
+
+            const results =
+                await Promise.all(
+                    promises
+                );
+
+
+            const coins =
+                results.filter(
+                    x => x !== null
+                );
+
+
+            // ====================================================
+            // TĂNG
+            // ====================================================
+
+            const upCoins =
+                coins
+                    .filter(
+                        coin => coin.change > 0
+                    )
+                    .sort(
+                        (a, b) =>
+                            b.change - a.change
+                    );
+
+
+            // ====================================================
+            // GIẢM
+            // ====================================================
+
+            const downCoins =
+                coins
+                    .filter(
+                        coin => coin.change < 0
+                    )
+                    .sort(
+                        (a, b) =>
+                            a.change - b.change
+                    );
+
+
+            renderCoinList(
+                "upList",
+                upCoins,
+                "up"
+            );
+
+
+            renderCoinList(
+                "downList",
+                downCoins,
+                "down"
+            );
+
+
+            // ====================================================
+            // TỰ ĐỘNG CHỌN COIN ĐẦU TIÊN
+            // ====================================================
+
+            if (upCoins.length) {
+
+                showDetail(
+                    encodeURIComponent(
+                        upCoins[0].filename
+                    )
+                );
+
+            } else if (downCoins.length) {
+
+                showDetail(
+                    encodeURIComponent(
+                        downCoins[0].filename
+                    )
+                );
+            }
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById(
+                "errorBox"
+            ).innerHTML =
+                `<div class="error">
+                    ❌ ${error.message}
+                </div>`;
+
+        }
+
+    }
+
+
+    // ============================================================
+    // HIỂN THỊ CHI TIẾT
+    // ============================================================
+
+    async function showDetail(
+        encodedFilename
+    ) {
+
+        const filename =
+            decodeURIComponent(
+                encodedFilename
+            );
+
+
+        try {
+
+            document.getElementById(
+                "detailTitle"
+            ).innerText =
+                "⏳ Đang đọc " +
+                fileSymbol(filename);
+
+
+            document.getElementById(
+                "detailSubtitle"
+            ).innerText =
+                filename;
+
+
+            const rows =
+                await loadFileData(
+                    filename
+                );
+
+
+            if (!rows.length) {
+
+                throw new Error(
+                    "File không có dữ liệu"
+                );
+            }
+
+
+            const first = rows[0];
+
+            const last =
+                rows[rows.length - 1];
+
+
+            const firstClose =
+                Number(
+                    first.close ??
+                    first.Close ??
+                    first[4] ??
+                    0
+                );
+
+
+            const lastClose =
+                Number(
+                    last.close ??
+                    last.Close ??
+                    last[4] ??
+                    0
+                );
+
+
+            const change =
+                changePercent(
+                    firstClose,
+                    lastClose
+                );
+
+
+            const volumes =
+                rows.map(row =>
+                    Number(
+                        row.volume ??
+                        row.Volume ??
+                        row[6] ??
+                        0
+                    )
+                );
+
+
+            const maxVolume =
+                Math.max(
+                    ...volumes
+                );
+
+
+            // ====================================================
+            // TITLE
+            // ====================================================
+
+            document.getElementById(
+                "detailTitle"
+            ).innerText =
+                "📊 " +
+                fileSymbol(filename);
+
+
+            document.getElementById(
+                "detailSubtitle"
+            ).innerText =
+                filename +
+                " • Dữ liệu nến 1H";
+
+
+            // ====================================================
+            // STATS
+            // ====================================================
+
+            document.getElementById(
+                "statCount"
+            ).innerText =
+                rows.length.toLocaleString();
+
+
+            document.getElementById(
+                "statFirst"
+            ).innerText =
+                number(
+                    firstClose,
+                    8
+                );
+
+
+            document.getElementById(
+                "statLast"
+            ).innerText =
+                number(
+                    lastClose,
+                    8
+                );
+
+
+            const changeElement =
+                document.getElementById(
+                    "statChange"
+                );
+
+
+            changeElement.innerText =
+                formatChange(
+                    change
+                );
+
+
+            changeElement.className =
+                "stat-value " +
+                (
+                    change >= 0
+                        ? "green"
+                        : "red"
+                );
+
+
+            document.getElementById(
+                "statVolume"
+            ).innerText =
+                number(
+                    maxVolume,
+                    2
+                );
+
+
+            // ====================================================
+            // CHART
+            // ====================================================
+
+            const chartRows =
+                rows.slice(-500);
+
+
+            const labels =
+                chartRows.map(row => {
+
+                    return formatDate(
+                        row.timestamp ??
+                        row.time ??
+                        row.date ??
+                        row[0]
+                    );
+
+                });
+
+
+            const prices =
+                chartRows.map(row => {
+
+                    return Number(
+                        row.close ??
+                        row.Close ??
+                        row[4] ??
+                        0
+                    );
+
+                });
+
+
+            if (chart) {
+
+                chart.destroy();
+
+            }
+
+
+            const ctx =
+                document
+                    .getElementById(
+                        "priceChart"
+                    )
+                    .getContext("2d");
+
+
+            chart =
+                new Chart(
+                    ctx,
+                    {
+                        type: "line",
+
+                        data: {
+
+                            labels: labels,
+
+                            datasets: [
+
+                                {
+                                    label:
+                                        fileSymbol(
+                                            filename
+                                        ) +
+                                        " Close",
+
+                                    data: prices,
+
+                                    borderWidth: 2,
+
+                                    pointRadius: 0,
+
+                                    tension: 0.15
+                                }
+
+                            ]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            interaction: {
+                                mode: "index",
+                                intersect: false
+                            },
+
+                            plugins: {
+
+                                legend: {
+                                    display: true
+                                }
+
+                            },
+
+                            scales: {
+
+                                x: {
+                                    ticks: {
+                                        maxTicksLimit: 12
+                                    }
+                                },
+
+                                y: {
+                                    beginAtZero: false
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+
+            // ====================================================
+            // TABLE
+            // ====================================================
+
+            const table =
+                document.getElementById(
+                    "dataTable"
+                );
+
+
+            const displayRows =
+                rows
+                    .slice()
+                    .reverse()
+                    .slice(0, 500);
+
+
+            table.innerHTML =
+                displayRows.map(row => {
+
+                    const timestamp =
+                        row.timestamp ??
+                        row.time ??
+                        row.date ??
+                        row[0];
+
+
+                    const open =
+                        Number(
+                            row.open ??
+                            row.Open ??
+                            row[1] ??
+                            0
+                        );
+
+
+                    const high =
+                        Number(
+                            row.high ??
+                            row.High ??
+                            row[2] ??
+                            0
+                        );
+
+
+                    const low =
+                        Number(
+                            row.low ??
+                            row.Low ??
+                            row[3] ??
+                            0
+                        );
+
+
+                    const close =
+                        Number(
+                            row.close ??
+                            row.Close ??
+                            row[4] ??
+                            0
+                        );
+
+
+                    const volume =
+                        Number(
+                            row.volume ??
+                            row.Volume ??
+                            row[6] ??
+                            0
+                        );
+
+
+                    return `
+
+                        <tr>
+
+                            <td>
+                                ${formatDate(
+                                    timestamp
+                                )}
+                            </td>
+
+                            <td>
+                                ${number(
+                                    open,
+                                    8
+                                )}
+                            </td>
+
+                            <td>
+                                ${number(
+                                    high,
+                                    8
+                                )}
+                            </td>
+
+                            <td>
+                                ${number(
+                                    low,
+                                    8
+                                )}
+                            </td>
+
+                            <td>
+                                ${number(
+                                    close,
+                                    8
+                                )}
+                            </td>
+
+                            <td>
+                                ${number(
+                                    volume,
+                                    4
+                                )}
+                            </td>
+
+                        </tr>
+
+                    `;
+
+                }).join("");
+
+
+            // Cuộn xuống phần chi tiết
+            document.querySelector(
+                ".detail"
+            ).scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+
+        } catch (error) {
+
+            console.error(error);
+
+            document.getElementById(
+                "detailTitle"
+            ).innerText =
+                "❌ Không đọc được dữ liệu";
+
+            document.getElementById(
+                "detailSubtitle"
+            ).innerText =
+                error.message;
+
+        }
+
+    }
+
+
+    // ============================================================
+    // START
+    // ============================================================
+
+    loadMarket();
+
+</script>
+
+</body>
+</html>
