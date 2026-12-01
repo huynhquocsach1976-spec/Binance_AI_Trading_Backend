@@ -30,7 +30,7 @@ from backtest_diagnostic_v14 import (
     run_diagnostic_v14,
 )
 
-# Filtered Backtest v1.5
+# Filtered Diagnostic v1.5
 from backtest_filtered_v15 import (
     run_filtered_diagnostic_v15,
 )
@@ -40,22 +40,22 @@ from backtest_parity_check_v15 import (
     run_parity_check,
 )
 
+# Backtest v1.2
 from backtest_v12 import (
     run_multi_backtest,
     build_summary,
     run_symbol_backtest,
 )
 
-
-# ============================================================
-# HISTORY PAGE - CHỈ ĐỌC DỮ LIỆU
-# ============================================================
-
+# History Page
 from history_page import router as history_router
 
+# Binance Market Scanner
+from binance_market_page import router as binance_market_router
+
 
 # ============================================================
-# APP
+# FASTAPI
 # ============================================================
 
 app = FastAPI(
@@ -66,10 +66,11 @@ app = FastAPI(
 
 
 # ============================================================
-# CONFIG
+# KRAKEN CONFIG
 # ============================================================
 
 KRAKEN_OHLC_URL = "https://api.kraken.com/0/public/OHLC"
+
 
 PAIR_MAP = {
     "BTCUSDT": "XBTUSD",
@@ -77,13 +78,20 @@ PAIR_MAP = {
     "SOLUSDT": "SOLUSD",
 }
 
-ALLOWED_CANDLES = [720, 1440, 2160, 2880]
+
+ALLOWED_CANDLES = [
+    720,
+    1440,
+    2160,
+    2880,
+]
+
 
 HISTORICAL_DIR = "historical"
 
 
 # ============================================================
-# MODELS
+# REQUEST MODEL
 # ============================================================
 
 class AnalyzeRequest(BaseModel):
@@ -91,11 +99,12 @@ class AnalyzeRequest(BaseModel):
 
 
 # ============================================================
-# BASIC
+# ROOT
 # ============================================================
 
 @app.get("/")
 def root():
+
     return {
         "status": "ok",
         "message": "Binance AI Trading Backend đang chạy!",
@@ -105,8 +114,13 @@ def root():
     }
 
 
+# ============================================================
+# HEALTH
+# ============================================================
+
 @app.get("/health")
 def health():
+
     return {
         "status": "ok",
         "message": "Backend hoạt động bình thường",
@@ -115,7 +129,7 @@ def health():
 
 
 # ============================================================
-# SYMBOL VALIDATION
+# VALIDATE SYMBOL
 # ============================================================
 
 def validate_symbol(symbol: str):
@@ -123,6 +137,7 @@ def validate_symbol(symbol: str):
     symbol = symbol.upper()
 
     if symbol not in PAIR_MAP:
+
         raise ValueError(
             f"Symbol không được hỗ trợ: {symbol}. "
             f"Hỗ trợ: {list(PAIR_MAP.keys())}"
@@ -132,13 +147,14 @@ def validate_symbol(symbol: str):
 
 
 # ============================================================
-# KRAKEN OHLC
+# GET KRAKEN OHLC
 # ============================================================
 
 def get_kraken_ohlc(
     symbol: str,
     interval: int = 60,
 ):
+
     symbol = validate_symbol(symbol)
 
     pair = PAIR_MAP[symbol]
@@ -159,17 +175,20 @@ def get_kraken_ohlc(
     result = response.json()
 
     if result.get("error"):
+
         raise ValueError(
             f"Kraken API error: {result['error']}"
         )
 
-    result_data = result.get("result", {})
+    result_data = result.get(
+        "result",
+        {},
+    )
 
     candles = result_data.get(pair)
 
     if candles is None:
 
-        # Kraken đôi khi trả key khác
         possible_keys = [
             key
             for key in result_data.keys()
@@ -177,9 +196,13 @@ def get_kraken_ohlc(
         ]
 
         if possible_keys:
-            candles = result_data[possible_keys[0]]
+
+            candles = result_data[
+                possible_keys[0]
+            ]
 
     if not candles:
+
         raise ValueError(
             f"Kraken không trả dữ liệu cho {symbol}"
         )
@@ -188,7 +211,7 @@ def get_kraken_ohlc(
 
 
 # ============================================================
-# CONVERT KRAKEN DATA
+# CONVERT KRAKEN CANDLES
 # ============================================================
 
 def convert_kraken_candles(candles):
@@ -202,41 +225,71 @@ def convert_kraken_candles(candles):
 
         try:
 
-            timestamp = int(float(row[0]))
+            timestamp = int(
+                float(row[0])
+            )
 
-            open_price = float(row[1])
-            high_price = float(row[2])
-            low_price = float(row[3])
-            close_price = float(row[4])
-            volume = float(row[6])
+            open_price = float(
+                row[1]
+            )
+
+            high_price = float(
+                row[2]
+            )
+
+            low_price = float(
+                row[3]
+            )
+
+            close_price = float(
+                row[4]
+            )
+
+            volume = float(
+                row[6]
+            )
 
             data.append(
                 {
-                    "time": datetime.utcfromtimestamp(
-                        timestamp
-                    ).isoformat(),
+                    "time":
+                        datetime
+                        .utcfromtimestamp(
+                            timestamp
+                        )
+                        .isoformat(),
 
-                    "timestamp": timestamp,
+                    "timestamp":
+                        timestamp,
 
-                    "open": open_price,
-                    "high": high_price,
-                    "low": low_price,
-                    "close": close_price,
-                    "volume": volume,
+                    "open":
+                        open_price,
 
-                    # Kraken OHLC có thể không có trades
-                    "trades": 1.0,
+                    "high":
+                        high_price,
+
+                    "low":
+                        low_price,
+
+                    "close":
+                        close_price,
+
+                    "volume":
+                        volume,
+
+                    "trades":
+                        1.0,
                 }
             )
 
         except Exception:
+
             continue
 
     return data
 
 
 # ============================================================
-# HISTORY - KRAKEN
+# GET HISTORY DATA
 # ============================================================
 
 def get_history_data(
@@ -247,6 +300,7 @@ def get_history_data(
     symbol = validate_symbol(symbol)
 
     if candles not in ALLOWED_CANDLES:
+
         raise ValueError(
             f"candles phải là một trong: "
             f"{ALLOWED_CANDLES}"
@@ -257,9 +311,12 @@ def get_history_data(
         interval=60,
     )
 
-    data = convert_kraken_candles(raw)
+    data = convert_kraken_candles(
+        raw
+    )
 
     if not data:
+
         raise ValueError(
             "Không có dữ liệu lịch sử."
         )
@@ -268,7 +325,7 @@ def get_history_data(
 
 
 # ============================================================
-# GET PRICE
+# PRICE
 # ============================================================
 
 @app.get("/price/{symbol}")
@@ -293,6 +350,7 @@ def get_price(symbol: str):
         result = response.json()
 
         if result.get("error"):
+
             return {
                 "status": "error",
                 "message": result["error"],
@@ -300,10 +358,11 @@ def get_price(symbol: str):
 
         ticker_data = result.get(
             "result",
-            {}
+            {},
         )
 
         if not ticker_data:
+
             raise ValueError(
                 "Kraken không trả ticker."
             )
@@ -315,7 +374,9 @@ def get_price(symbol: str):
         return {
             "status": "ok",
             "symbol": symbol,
-            "price": float(ticker["c"][0]),
+            "price": float(
+                ticker["c"][0]
+            ),
             "source": "Kraken",
         }
 
@@ -328,7 +389,7 @@ def get_price(symbol: str):
 
 
 # ============================================================
-# HISTORY ENDPOINT
+# HISTORY
 # ============================================================
 
 @app.get("/history/{symbol}")
@@ -367,7 +428,9 @@ def history(
 # ============================================================
 
 @app.post("/ai/analyze")
-def ai_analyze(request: AnalyzeRequest):
+def ai_analyze(
+    request: AnalyzeRequest,
+):
 
     try:
 
@@ -400,14 +463,16 @@ def ai_analyze(request: AnalyzeRequest):
 
 
 # ============================================================
-# HISTORICAL CSV
+# LOAD CSV FILE
 # ============================================================
 
 def load_csv_file(filepath: str):
 
     if not os.path.exists(filepath):
+
         raise FileNotFoundError(
-            f"Không tìm thấy file CSV: {filepath}"
+            f"Không tìm thấy file CSV: "
+            f"{filepath}"
         )
 
     data = []
@@ -431,11 +496,25 @@ def load_csv_file(filepath: str):
                     or row.get("date")
                 )
 
-                open_price = row.get("open")
-                high_price = row.get("high")
-                low_price = row.get("low")
-                close_price = row.get("close")
-                volume = row.get("volume")
+                open_price = row.get(
+                    "open"
+                )
+
+                high_price = row.get(
+                    "high"
+                )
+
+                low_price = row.get(
+                    "low"
+                )
+
+                close_price = row.get(
+                    "close"
+                )
+
+                volume = row.get(
+                    "volume"
+                )
 
                 if not all(
                     [
@@ -446,61 +525,99 @@ def load_csv_file(filepath: str):
                         close_price,
                     ]
                 ):
+
                     continue
 
                 try:
+
                     timestamp_value = float(
                         timestamp
                     )
+
                 except Exception:
+
                     timestamp_value = timestamp
 
                 try:
-                    if float(timestamp_value) > 10_000_000_000:
+
+                    if float(
+                        timestamp_value
+                    ) > 10_000_000_000:
+
                         timestamp_seconds = (
-                            float(timestamp_value)
+                            float(
+                                timestamp_value
+                            )
                             / 1000
                         )
+
                     else:
+
                         timestamp_seconds = float(
                             timestamp_value
                         )
 
-                    time_value = datetime.utcfromtimestamp(
-                        timestamp_seconds
-                    ).isoformat()
+                    time_value = (
+                        datetime
+                        .utcfromtimestamp(
+                            timestamp_seconds
+                        )
+                        .isoformat()
+                    )
 
                 except Exception:
-                    time_value = str(timestamp)
+
+                    time_value = str(
+                        timestamp
+                    )
 
                 data.append(
                     {
-                        "time": time_value,
-                        "timestamp": timestamp_value,
+                        "time":
+                            time_value,
 
-                        "open": float(open_price),
-                        "high": float(high_price),
-                        "low": float(low_price),
-                        "close": float(close_price),
+                        "timestamp":
+                            timestamp_value,
 
-                        "volume": float(
-                            volume or 0
-                        ),
+                        "open":
+                            float(open_price),
 
-                        "trades": float(
-                            row.get("trades")
-                            or row.get("count")
-                            or 1
-                        ),
+                        "high":
+                            float(high_price),
+
+                        "low":
+                            float(low_price),
+
+                        "close":
+                            float(close_price),
+
+                        "volume":
+                            float(
+                                volume or 0
+                            ),
+
+                        "trades":
+                            float(
+                                row.get(
+                                    "trades"
+                                )
+                                or row.get(
+                                    "count"
+                                )
+                                or 1
+                            ),
                     }
                 )
 
             except Exception:
+
                 continue
 
     if not data:
+
         raise ValueError(
-            f"CSV không có dữ liệu hợp lệ: {filepath}"
+            f"CSV không có dữ liệu hợp lệ: "
+            f"{filepath}"
         )
 
     return data
@@ -515,17 +632,16 @@ def load_filtered_candles(
     candles: int,
 ):
 
-    symbol = validate_symbol(symbol)
+    symbol = validate_symbol(
+        symbol
+    )
 
     if candles not in ALLOWED_CANDLES:
+
         raise ValueError(
             f"candles phải là một trong: "
             f"{ALLOWED_CANDLES}"
         )
-
-    # --------------------------------------------------------
-    # 720 CANDLES -> KRAKEN
-    # --------------------------------------------------------
 
     if candles == 720:
 
@@ -535,6 +651,7 @@ def load_filtered_candles(
         )
 
         if len(data) < 720:
+
             raise ValueError(
                 f"Kraken chỉ trả "
                 f"{len(data)} candles, "
@@ -542,10 +659,6 @@ def load_filtered_candles(
             )
 
         return data[-720:]
-
-    # --------------------------------------------------------
-    # >720 -> LOCAL CSV
-    # --------------------------------------------------------
 
     pair = PAIR_MAP[symbol]
 
@@ -561,6 +674,7 @@ def load_filtered_candles(
     )
 
     if len(data) < candles:
+
         raise ValueError(
             f"CSV chỉ có {len(data)} candles, "
             f"cần {candles} candles"
@@ -570,7 +684,7 @@ def load_filtered_candles(
 
 
 # ============================================================
-# BACKTEST CANDLES
+# GET BACKTEST CANDLES
 # ============================================================
 
 def get_backtest_candles(
@@ -592,9 +706,7 @@ def get_backtest_candles(
 def backtest(
     symbol: str,
     candles: int = 720,
-    initial_balance: float = 1000.0,
-    fee_rate: float = 0.0004,
-    slippage: float = 0.0002,
+    initial_balance: float = 1000,
 ):
 
     try:
@@ -611,24 +723,14 @@ def backtest(
         result = run_backtest(
             data,
             initial_balance=initial_balance,
-            fee_rate=fee_rate,
-            slippage=slippage,
         )
 
         return {
             "status": "ok",
-            "version": "1.1.2",
             "symbol": symbol,
-            "timeframe": "1h",
             "candles": candles,
-            "actual_candles": len(data),
-            "source": (
-                "Kraken"
-                if candles == 720
-                else "local_csv"
-            ),
             "strategy": "Signal v1.6.1",
-            "backtest": result,
+            "result": result,
         }
 
     except Exception as exc:
@@ -647,6 +749,7 @@ def backtest(
 def backtest_v12(
     symbol: str,
     candles: int = 720,
+    initial_balance: float = 1000,
 ):
 
     try:
@@ -663,12 +766,14 @@ def backtest_v12(
         result = run_symbol_backtest(
             symbol,
             data,
+            initial_balance,
         )
 
         return {
             "status": "ok",
             "symbol": symbol,
             "candles": candles,
+            "strategy": "Signal v1.6.1",
             "result": result,
         }
 
@@ -686,17 +791,21 @@ def backtest_v12(
 
 @app.get("/backtest-all")
 def backtest_all(
-    initial_balance: float = 1000.0,
+    candles: int = 720,
+    initial_balance: float = 1000,
 ):
 
     try:
 
         result = run_multi_backtest(
-            initial_balance=initial_balance
+            candles=candles,
+            initial_balance=initial_balance,
         )
 
         return {
             "status": "ok",
+            "candles": candles,
+            "strategy": "Signal v1.6.1",
             "result": result,
         }
 
@@ -709,13 +818,13 @@ def backtest_all(
 
 
 # ============================================================
-# DIAGNOSTIC V1.3
+# BACKTEST DIAGNOSTIC
 # ============================================================
 
 @app.get("/backtest-diagnostic/{symbol}")
 def backtest_diagnostic(
     symbol: str,
-    candles: int = 2880,
+    candles: int = 720,
 ):
 
     try:
@@ -733,23 +842,12 @@ def backtest_diagnostic(
             data
         )
 
-        result["symbol"] = symbol
-        result["candles"] = candles
-
         return {
             "status": "ok",
-            "version": "1.3.0",
             "symbol": symbol,
-            "timeframe": "1h",
             "candles": candles,
-            "actual_candles": len(data),
-            "source": (
-                "Kraken"
-                if candles == 720
-                else "local_csv"
-            ),
             "strategy": "Signal v1.6.1",
-            "diagnostic": result,
+            "result": result,
         }
 
     except Exception as exc:
@@ -761,13 +859,13 @@ def backtest_diagnostic(
 
 
 # ============================================================
-# DIAGNOSTIC V1.4
+# BACKTEST DIAGNOSTIC V1.4
 # ============================================================
 
 @app.get("/backtest-diagnostic-v14/{symbol}")
 def backtest_diagnostic_v14(
     symbol: str,
-    candles: int = 2880,
+    candles: int = 720,
 ):
 
     try:
@@ -787,18 +885,10 @@ def backtest_diagnostic_v14(
 
         return {
             "status": "ok",
-            "version": "1.4.0",
             "symbol": symbol,
-            "timeframe": "1h",
             "candles": candles,
-            "actual_candles": len(data),
-            "source": (
-                "Kraken"
-                if candles == 720
-                else "local_csv"
-            ),
             "strategy": "Signal v1.6.1",
-            "diagnostic": result,
+            "result": result,
         }
 
     except Exception as exc:
@@ -810,17 +900,14 @@ def backtest_diagnostic_v14(
 
 
 # ============================================================
-# FILTERED BACKTEST V1.5
+# FILTERED DIAGNOSTIC V1.5
 # ============================================================
 
 @app.get("/backtest-filtered-v15/{symbol}")
 def backtest_filtered_v15(
     symbol: str,
-    candles: int = 2880,
+    candles: int = 720,
     mode: str = "BASELINE",
-    initial_balance: float = 1000.0,
-    fee_rate: float = 0.0004,
-    slippage: float = 0.0002,
 ):
 
     try:
@@ -837,26 +924,15 @@ def backtest_filtered_v15(
         result = run_filtered_diagnostic_v15(
             data,
             mode=mode,
-            initial_balance=initial_balance,
-            fee_rate=fee_rate,
-            slippage=slippage,
         )
 
         return {
             "status": "ok",
-            "version": "1.5.2",
             "symbol": symbol,
-            "timeframe": "1h",
             "candles": candles,
-            "actual_candles": len(data),
-            "source": (
-                "Kraken"
-                if candles == 720
-                else "local_csv"
-            ),
-            "strategy": "Signal v1.6.1",
             "mode": mode,
-            "backtest": result,
+            "strategy": "Signal v1.6.1",
+            "result": result,
         }
 
     except Exception as exc:
@@ -883,13 +959,6 @@ def backtest_parity_v15(
             symbol
         )
 
-        if candles != 720:
-
-            raise ValueError(
-                "Parity Check v1.5 "
-                "hiện kiểm tra chính xác 720 candles."
-            )
-
         data = get_backtest_candles(
             symbol,
             candles,
@@ -901,14 +970,10 @@ def backtest_parity_v15(
 
         return {
             "status": "ok",
-            "version": "1.5.1",
             "symbol": symbol,
-            "timeframe": "1h",
             "candles": candles,
-            "actual_candles": len(data),
-            "source": "Kraken",
             "strategy": "Signal v1.6.1",
-            "parity": result,
+            "result": result,
         }
 
     except Exception as exc:
@@ -921,23 +986,15 @@ def backtest_parity_v15(
 
 # ============================================================
 # DIAGNOSTIC V1.6
-# BUY vs SELL
 # ============================================================
 
 @app.get("/backtest-diagnostic-v16/{symbol}")
 def backtest_diagnostic_v16(
     symbol: str,
-    candles: int = 2880,
-    initial_balance: float = 1000.0,
-    fee_rate: float = 0.0004,
-    slippage: float = 0.0002,
+    candles: int = 720,
 ):
 
     try:
-
-        # ----------------------------------------------------
-        # VALIDATE
-        # ----------------------------------------------------
 
         symbol = validate_symbol(
             symbol
@@ -950,59 +1007,21 @@ def backtest_diagnostic_v16(
                 f"{ALLOWED_CANDLES}"
             )
 
-        # ----------------------------------------------------
-        # LOAD DATA
-        # ----------------------------------------------------
-
         data = get_backtest_candles(
             symbol,
             candles,
         )
 
-        if len(data) < candles:
-
-            raise ValueError(
-                f"Chỉ có {len(data)} candles, "
-                f"cần {candles} candles"
-            )
-
-        # ----------------------------------------------------
-        # RUN DIAGNOSTIC V1.6
-        # ----------------------------------------------------
-
         result = run_diagnostic_v16(
-            data,
-            initial_balance=initial_balance,
-            fee_rate=fee_rate,
-            slippage=slippage,
+            data
         )
-
-        # ----------------------------------------------------
-        # RESPONSE
-        # ----------------------------------------------------
 
         return {
             "status": "ok",
-
-            "version": "1.6.0",
-
             "symbol": symbol,
-
-            "timeframe": "1h",
-
             "candles": candles,
-
-            "actual_candles": len(data),
-
-            "source": (
-                "Kraken"
-                if candles == 720
-                else "local_csv"
-            ),
-
             "strategy": "Signal v1.6.1",
-
-            "diagnostic": result,
+            "result": result,
         }
 
     except Exception as exc:
@@ -1019,13 +1038,24 @@ def backtest_diagnostic_v16(
 
 from bot_routes import router as bot_router
 
-app.include_router(bot_router)
+app.include_router(
+    bot_router
+)
 
 
 # ============================================================
 # HISTORY PAGE
-# CHỈ ĐỌC DỮ LIỆU CSV TRONG PROJECT
-# KHÔNG THAY ĐỔI BOT
 # ============================================================
 
-app.include_router(history_router)
+app.include_router(
+    history_router
+)
+
+
+# ============================================================
+# BINANCE MARKET SCANNER
+# ============================================================
+
+app.include_router(
+    binance_market_router
+)
