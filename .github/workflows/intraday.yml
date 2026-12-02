@@ -1,0 +1,69 @@
+name: Intraday Bot (tien gia - mua ban trong ngay)
+
+# Bot giao dịch trong ngày bằng TIỀN GIẢ: không đặt lệnh thật, không cần khóa API Binance.
+# Kết quả lưu ở nhánh "intraday-data" (KHÔNG phải nhánh main) để Render không deploy lại mỗi 15 phút.
+# Xem kết quả: https://<tên-app>.onrender.com/intraday
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"      # khoảng 15 phút/lần (GitHub có thể chạy trễ vài phút đến vài chục phút)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intraday-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Checkout code (main)
+        uses: actions/checkout@v4
+
+      - name: Lấy dữ liệu cũ từ nhánh intraday-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" intraday-data >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch intraday-data --single-branch "$URL" intraday_data
+          else
+            mkdir intraday_data && cd intraday_data && git init -q -b intraday-data && git remote add origin "$URL"
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Chạy bot (tiền giả)
+        env:
+          INTRADAY_DIR: intraday_data
+        run: python intraday_bot.py
+
+      - name: Lưu kết quả vào nhánh intraday-data
+        run: |
+          cd intraday_data
+          git config user.name "intraday-bot"
+          git config user.email "intraday-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Intraday $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          git push -q origin intraday-data
+
+      - name: Email tổng kết cuối ngày
+        continue-on-error: true
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_APP_PASSWORD: ${{ secrets.EMAIL_APP_PASSWORD }}
+          EMAIL_TO: ${{ secrets.EMAIL_TO }}
+          EVENTS_FILE: intraday_report.txt
+          SUMMARY_FILE: intraday_data/SUMMARY.md
+          EMAIL_SUBJECT: "Bot trong ngày (tiền giả): tổng kết hôm nay"
+          EMAIL_HEADER: "Bot giao dịch trong ngày – TIỀN GIẢ, không phải tiền thật"
+        run: python send_email.py
