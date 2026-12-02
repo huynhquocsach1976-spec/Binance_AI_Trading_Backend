@@ -1,0 +1,1748 @@
+From 1270fdc09e7acf8eac76d73e47e51dc2046b797e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 11:30:44 +0700
+Subject: [PATCH] =?UTF-8?q?D=E1=BB=8Dn=20code:=20t=C3=A1ch=20main.py,=20go?=
+ =?UTF-8?q?m=20backtest=20v=C3=A0o=20package,=20chuy=E1=BB=83n=20script=20?=
+ =?UTF-8?q?nghi=C3=AAn=20c=E1=BB=A9u?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- main.py: 1061 -> ~90 dòng; lấy dữ liệu chuyển sang core/market_data.py,
+  endpoint backtest chuyển sang backtest/routes.py (đường dẫn API giữ nguyên)
+- backtest_*.py -> backtest/ (engine, v12, diagnostic, diagnostic_v14,
+  diagnostic_v16, filtered_v15, parity_v15)
+- Script nghiên cứu/tải dữ liệu -> research/, cập nhật đường dẫn trong workflow
+- 2 file không còn dùng -> archive/
+- requirements.txt bỏ dòng pandas trùng; thêm .gitignore, README.md
+- Không đổi bot (binance_bot, bot_routes, bot_panel, bot_watch, paper_trader)
+
+Đã kiểm tra: 49 phản hồi endpoint (backtest BTC/ETH/SOL, trang HTML,
+xác thực bot) và danh sách OpenAPI giống hệt trước khi dọn;
+research/walk_forward.py cho kết quả giống hệt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01Bii9c5wtV548yNxPpDHKLq
+---
+ .github/workflows/dip-test.yml                |    4 +-
+ .github/workflows/download-history.yml        |    2 +-
+ .github/workflows/multi-year-test.yml         |    4 +-
+ .github/workflows/walk-forward.yml            |    2 +-
+ .gitignore                                    |    9 +
+ README.md                                     |   81 ++
+ archive/README.md                             |    6 +
+ .../backtest_engine_filters.py                |    0
+ .../backtest_filtered_v15_validation.py       |    0
+ backtest/__init__.py                          |    0
+ .../diagnostic.py                             |    0
+ .../diagnostic_v14.py                         |    0
+ .../diagnostic_v16.py                         |    0
+ backtest_engine.py => backtest/engine.py      |    0
+ .../filtered_v15.py                           |    0
+ .../parity_v15.py                             |    4 +-
+ backtest/routes.py                            |   74 ++
+ backtest_v12.py => backtest/v12.py            |    5 +-
+ core/__init__.py                              |    0
+ core/market_data.py                           |  191 +++
+ main.py                                       | 1041 +----------------
+ requirements.txt                              |    1 -
+ dip_backtest.py => research/dip_backtest.py   |    0
+ .../download_binance_vision.py                |    0
+ .../download_history.py                       |    0
+ .../unified_backtest.py                       |    0
+ walk_forward.py => research/walk_forward.py   |    0
+ .../walk_forward_multi.py                     |    0
+ 28 files changed, 408 insertions(+), 1016 deletions(-)
+ create mode 100644 .gitignore
+ create mode 100644 README.md
+ create mode 100644 archive/README.md
+ rename backtest_engine_filters.py => archive/backtest_engine_filters.py (100%)
+ rename backtest_filtered_v15_validation.py => archive/backtest_filtered_v15_validation.py (100%)
+ create mode 100644 backtest/__init__.py
+ rename backtest_diagnostic.py => backtest/diagnostic.py (100%)
+ rename backtest_diagnostic_v14.py => backtest/diagnostic_v14.py (100%)
+ rename backtest_diagnostic_v16.py => backtest/diagnostic_v16.py (100%)
+ rename backtest_engine.py => backtest/engine.py (100%)
+ rename backtest_filtered_v15.py => backtest/filtered_v15.py (100%)
+ rename backtest_parity_check_v15.py => backtest/parity_v15.py (99%)
+ create mode 100644 backtest/routes.py
+ rename backtest_v12.py => backtest/v12.py (99%)
+ create mode 100644 core/__init__.py
+ create mode 100644 core/market_data.py
+ rename dip_backtest.py => research/dip_backtest.py (100%)
+ rename download_binance_vision.py => research/download_binance_vision.py (100%)
+ rename download_history.py => research/download_history.py (100%)
+ rename unified_backtest.py => research/unified_backtest.py (100%)
+ rename walk_forward.py => research/walk_forward.py (100%)
+ rename walk_forward_multi.py => research/walk_forward_multi.py (100%)
+
+diff --git a/.github/workflows/dip-test.yml b/.github/workflows/dip-test.yml
+index 23834b1..92c2e7b 100644
+--- a/.github/workflows/dip-test.yml
++++ b/.github/workflows/dip-test.yml
+@@ -28,14 +28,14 @@ jobs:
+       - name: Download 4 years of data (10 coins)
+         env:
+           SYMBOLS: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,LTCUSDT,LINKUSDT,AVAXUSDT
+-        run: python download_binance_vision.py
++        run: python research/download_binance_vision.py
+ 
+       - name: Run dip-buy walk-forward test
+         env:
+           SYMBOLS: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,LTCUSDT,LINKUSDT,AVAXUSDT
+         run: |
+           mkdir -p reports
+-          python dip_backtest.py | tee reports/dip_test_report.txt
++          python research/dip_backtest.py | tee reports/dip_test_report.txt
+ 
+       - name: Save report to repo (data files are not committed)
+         if: always()
+diff --git a/.github/workflows/download-history.yml b/.github/workflows/download-history.yml
+index ac721c5..af257d1 100644
+--- a/.github/workflows/download-history.yml
++++ b/.github/workflows/download-history.yml
+@@ -26,7 +26,7 @@ jobs:
+ 
+       - name: Download BTC 1H history
+         run: |
+-          python download_history.py
++          python research/download_history.py
+ 
+       - name: Check generated file
+         run: |
+diff --git a/.github/workflows/multi-year-test.yml b/.github/workflows/multi-year-test.yml
+index 670cb17..dd24abd 100644
+--- a/.github/workflows/multi-year-test.yml
++++ b/.github/workflows/multi-year-test.yml
+@@ -23,10 +23,10 @@ jobs:
+           pip install pandas numpy
+ 
+       - name: Download 4 years of data (BTC, ETH, SOL)
+-        run: python download_binance_vision.py
++        run: python research/download_binance_vision.py
+ 
+       - name: Run multi-year walk-forward
+-        run: python walk_forward_multi.py | tee multi_year_result.txt
++        run: python research/walk_forward_multi.py | tee multi_year_result.txt
+ 
+       - name: Upload result
+         uses: actions/upload-artifact@v4
+diff --git a/.github/workflows/walk-forward.yml b/.github/workflows/walk-forward.yml
+index b3973d9..621021b 100644
+--- a/.github/workflows/walk-forward.yml
++++ b/.github/workflows/walk-forward.yml
+@@ -28,7 +28,7 @@ jobs:
+ 
+       - name: Run walk-forward test
+         run: |
+-          python walk_forward.py | tee walk_forward_result.txt
++          python research/walk_forward.py | tee walk_forward_result.txt
+ 
+       - name: Upload result
+         uses: actions/upload-artifact@v4
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..842cef0
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,9 @@
++__pycache__/
++*.pyc
++.env
++.venv/
++# file tạm do GitHub Actions tạo ra
++payload.json
++notify.txt
++walk_forward_result.txt
++multi_year_result.txt
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..5191a2e
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,81 @@
++# Binance AI Trading Backend
++
++Máy chủ FastAPI (chạy trên Render) gồm: xem giá/lịch sử, phân tích kỹ thuật, các bài backtest, và một bot BTC khung ngày trên Binance Spot (**mặc định TESTNET – tiền giả**).
++
++> "AI" ở đây là bộ quy tắc chỉ báo kỹ thuật (EMA, RSI, ATR, VWAP) trong `ai_analyzer.py`, không phải mô hình học máy.
++
++## Cấu trúc thư mục
++
++```
++main.py                 Ứng dụng FastAPI: /, /health, /price, /history, /ai/analyze + gắn các router
++ai_analyzer.py          Chấm điểm thị trường bằng chỉ báo kỹ thuật
++core/market_data.py     Lấy nến từ Kraken và đọc CSV trong historical/
++
++backtest/               Các engine/diagnostic backtest + endpoint /backtest*
++  routes.py             Toàn bộ endpoint backtest
++  engine.py             Engine chính (run_backtest)
++  v12.py, diagnostic*.py, filtered_v15.py, parity_v15.py   Các phiên bản thử nghiệm
++
++binance_bot.py          Bot EMA5/EMA30 + dừng lỗ 3 ATR (testnet/live)
++bot_routes.py           Endpoint /bot/* (cần header X-Bot-Token)
++bot_panel.py, panel.html        Bảng điều khiển /bot/panel
++bot_watch.py            Theo dõi danh mục, quét thị trường
++paper_trader.py         Paper trading (lệnh giả) – chạy hằng ngày bằng GitHub Actions
++send_email.py           Gửi email báo cáo
++
++history_page.py, history.html               Trang /history
++binance_market_page.py, binance_market.html Trang /binance-market
++
++research/               Script nghiên cứu chạy tay hoặc bằng GitHub Actions
++  download_history.py, download_binance_vision.py   Tải dữ liệu lịch sử
++  walk_forward.py, walk_forward_multi.py, unified_backtest.py, dip_backtest.py
++
++archive/                Code cũ không còn được dùng (giữ lại để tham khảo)
++historical/             Dữ liệu nến 1 giờ (CSV)
++bot_trading/, paper_trading/, reports/      Trạng thái & báo cáo do GitHub Actions ghi lại
++```
++
++## Chạy trên máy
++
++```bash
++pip install -r requirements.txt
++uvicorn main:app --reload
++# mở http://127.0.0.1:8000/docs
++```
++
++Các script nghiên cứu chạy từ **thư mục gốc** của dự án, ví dụ: `python research/walk_forward.py`.
++
++## Biến môi trường (đặt trên Render)
++
++| Biến | Mặc định | Ý nghĩa |
++|---|---|---|
++| `BINANCE_ENV` | `testnet` | `testnet` hoặc `live` |
++| `CONFIRM_LIVE` | – | Phải là `YES_I_ACCEPT_LOSS` thì mới chạy `live` |
++| `AUTO_TRADING` | – | Trên `live`, phải là `1` thì bot mới tự giao dịch |
++| `MANUAL_TRADING` | – | Trên `live`, phải là `1` thì mới đặt lệnh tay từ bảng điều khiển |
++| `BINANCE_API_KEY`, `BINANCE_API_SECRET` | – | Khóa giao dịch |
++| `READ_API_KEY`, `READ_API_SECRET` | – | Khóa chỉ-đọc để xem danh mục thật (tùy chọn) |
++| `BOT_TOKEN` | – | Mật khẩu cho mọi endpoint `/bot/*` ghi/đặt lệnh |
++| `BOT_ENABLED` | `1` | `0` = không mở lệnh mới |
++| `MAX_USDT` | `50` | Số tiền tối đa mỗi lệnh |
++| `SYMBOL` | `BTCUSDT` | Cặp giao dịch của bot |
++| `WATCHLIST`, `DIP_FROM_HIGH`, `TAKE_PROFIT`, `CUT_LOSS`, `MIN_VOLUME_USDT`, `DUST_USD` | xem `bot_watch.py` | Thiết lập theo dõi/quét thị trường |
++
++GitHub Secrets dùng trong `.github/workflows/`: `BOT_URL`, `BOT_TOKEN`, `EMAIL_USER`, `EMAIL_APP_PASSWORD`, `EMAIL_TO`.
++
++## Lịch chạy tự động (GitHub Actions)
++
++- `paper-trading.yml` – 07:10 giờ VN mỗi ngày: paper trading, gửi email.
++- `binance-bot.yml` – 07:20 giờ VN mỗi ngày: gọi `/bot/run` trên Render, lưu `bot_trading/state.json`, gửi email.
++- `download-history-multi.yml` – mỗi 6 giờ: cập nhật `historical/`.
++- Các workflow còn lại (`walk-forward`, `multi-year-test`, `dip-test`, `bot-selftest`, `download-history`) chạy tay.
++
++## Vấn đề đã biết
++
++Ba endpoint sau đã lỗi từ trước (giữ nguyên, chưa sửa):
++
++- `/backtest-all` – `run_multi_backtest()` không nhận tham số `candles`.
++- `/backtest-diagnostic-v14/{symbol}` – truyền danh sách nến trong khi hàm cần kết quả engine.
++- `/backtest-filtered-v15/{symbol}` – `run_filtered_diagnostic_v15()` không nhận tham số `mode`.
++
++Ngoài ra `historical/ETHUSD_60.csv` và `SOLUSD_60.csv` chỉ có ~720 nến nên backtest ETH/SOL với `candles` ≥ 1440 sẽ báo thiếu dữ liệu.
+diff --git a/archive/README.md b/archive/README.md
+new file mode 100644
+index 0000000..775c4c3
+--- /dev/null
++++ b/archive/README.md
+@@ -0,0 +1,6 @@
++# archive/
++
++Code cũ không còn được `main.py`, workflow hay file nào khác dùng tới. Giữ lại để tham khảo; **không chạy trực tiếp được** vì các lệnh import vẫn trỏ tới tên module cũ (`backtest_engine`, `backtest_v12`, ...) — nay là `backtest.engine`, `backtest.v12`, ...
++
++- `backtest_engine_filters.py` – biến thể engine có bộ lọc.
++- `backtest_filtered_v15_validation.py` – script kiểm định filtered v1.5.
+diff --git a/backtest_engine_filters.py b/archive/backtest_engine_filters.py
+similarity index 100%
+rename from backtest_engine_filters.py
+rename to archive/backtest_engine_filters.py
+diff --git a/backtest_filtered_v15_validation.py b/archive/backtest_filtered_v15_validation.py
+similarity index 100%
+rename from backtest_filtered_v15_validation.py
+rename to archive/backtest_filtered_v15_validation.py
+diff --git a/backtest/__init__.py b/backtest/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/backtest_diagnostic.py b/backtest/diagnostic.py
+similarity index 100%
+rename from backtest_diagnostic.py
+rename to backtest/diagnostic.py
+diff --git a/backtest_diagnostic_v14.py b/backtest/diagnostic_v14.py
+similarity index 100%
+rename from backtest_diagnostic_v14.py
+rename to backtest/diagnostic_v14.py
+diff --git a/backtest_diagnostic_v16.py b/backtest/diagnostic_v16.py
+similarity index 100%
+rename from backtest_diagnostic_v16.py
+rename to backtest/diagnostic_v16.py
+diff --git a/backtest_engine.py b/backtest/engine.py
+similarity index 100%
+rename from backtest_engine.py
+rename to backtest/engine.py
+diff --git a/backtest_filtered_v15.py b/backtest/filtered_v15.py
+similarity index 100%
+rename from backtest_filtered_v15.py
+rename to backtest/filtered_v15.py
+diff --git a/backtest_parity_check_v15.py b/backtest/parity_v15.py
+similarity index 99%
+rename from backtest_parity_check_v15.py
+rename to backtest/parity_v15.py
+index ec327e3..d8eb46c 100644
+--- a/backtest_parity_check_v15.py
++++ b/backtest/parity_v15.py
+@@ -2,8 +2,8 @@ import math
+ import requests
+ from typing import Any, Dict, List
+ 
+-from backtest_engine import run_backtest
+-from backtest_filtered_v15 import run_filtered_diagnostic_v15
++from backtest.engine import run_backtest
++from backtest.filtered_v15 import run_filtered_diagnostic_v15
+ 
+ 
+ VERSION = "1.5.1"
+diff --git a/backtest/routes.py b/backtest/routes.py
+new file mode 100644
+index 0000000..8f669a6
+--- /dev/null
++++ b/backtest/routes.py
+@@ -0,0 +1,74 @@
++"""Các endpoint backtest. Mỗi endpoint lấy nến (Kraken hoặc CSV) rồi chạy một phiên bản engine/diagnostic."""
++from fastapi import APIRouter
++
++from core.market_data import get_backtest_candles, validate_symbol
++
++from backtest.engine import run_backtest
++from backtest.v12 import run_multi_backtest, run_symbol_backtest
++from backtest.diagnostic import run_diagnostic
++from backtest.diagnostic_v14 import run_diagnostic_v14
++from backtest.diagnostic_v16 import run_diagnostic as run_diagnostic_v16
++from backtest.filtered_v15 import run_filtered_diagnostic_v15
++from backtest.parity_v15 import run_parity_check
++
++STRATEGY = "Signal v1.6.1"
++
++router = APIRouter()
++
++
++def _run(symbol: str, candles: int, fn, **extra):
++    """Khung chung: kiểm tra mã, lấy nến, chạy fn(data), gói kết quả. Lỗi -> {"status": "error"}."""
++    try:
++        symbol = validate_symbol(symbol)
++        data = get_backtest_candles(symbol, candles)
++        result = fn(symbol, data)
++        return {"status": "ok", "symbol": symbol, "candles": candles, **extra, "strategy": STRATEGY, "result": result}
++    except Exception as exc:
++        return {"status": "error", "message": str(exc)}
++
++
++@router.get("/backtest/{symbol}")
++def backtest(symbol: str, candles: int = 720, initial_balance: float = 1000):
++    return _run(symbol, candles, lambda s, d: run_backtest(d, initial_balance=initial_balance))
++
++
++@router.get("/backtest-v12/{symbol}")
++def backtest_v12(symbol: str, candles: int = 720, initial_balance: float = 1000):
++    return _run(symbol, candles, lambda s, d: run_symbol_backtest(s, d, initial_balance))
++
++
++@router.get("/backtest-all")
++def backtest_all(candles: int = 720, initial_balance: float = 1000):
++    # LƯU Ý: đang lỗi từ trước khi dọn code — run_multi_backtest() không nhận tham số candles.
++    try:
++        result = run_multi_backtest(candles=candles, initial_balance=initial_balance)
++        return {"status": "ok", "candles": candles, "strategy": STRATEGY, "result": result}
++    except Exception as exc:
++        return {"status": "error", "message": str(exc)}
++
++
++@router.get("/backtest-diagnostic/{symbol}")
++def backtest_diagnostic(symbol: str, candles: int = 720):
++    return _run(symbol, candles, lambda s, d: run_diagnostic(d))
++
++
++@router.get("/backtest-diagnostic-v14/{symbol}")
++def backtest_diagnostic_v14(symbol: str, candles: int = 720):
++    # LƯU Ý: đang lỗi từ trước khi dọn code — run_diagnostic_v14() cần kết quả engine, không phải danh sách nến.
++    return _run(symbol, candles, lambda s, d: run_diagnostic_v14(d))
++
++
++@router.get("/backtest-filtered-v15/{symbol}")
++def backtest_filtered_v15(symbol: str, candles: int = 720, mode: str = "BASELINE"):
++    # LƯU Ý: đang lỗi từ trước khi dọn code — run_filtered_diagnostic_v15() không nhận tham số mode.
++    return _run(symbol, candles, lambda s, d: run_filtered_diagnostic_v15(d, mode=mode), mode=mode)
++
++
++@router.get("/backtest-parity-v15/{symbol}")
++def backtest_parity_v15(symbol: str, candles: int = 720):
++    return _run(symbol, candles, lambda s, d: run_parity_check(d))
++
++
++@router.get("/backtest-diagnostic-v16/{symbol}")
++def backtest_diagnostic_v16(symbol: str, candles: int = 720):
++    return _run(symbol, candles, lambda s, d: run_diagnostic_v16(d))
+diff --git a/backtest_v12.py b/backtest/v12.py
+similarity index 99%
+rename from backtest_v12.py
+rename to backtest/v12.py
+index 28459ba..d91aca0 100644
+--- a/backtest_v12.py
++++ b/backtest/v12.py
+@@ -4,7 +4,7 @@ import requests
+ import pandas as pd
+ import numpy as np
+ 
+-from backtest_engine import run_backtest
++from backtest.engine import run_backtest
+ 
+ 
+ VERSION = "1.2.4"
+@@ -244,8 +244,9 @@ def find_local_csv(symbol):
+         symbol
+     )
+ 
++    # thư mục gốc dự án (file này nằm trong backtest/)
+     base_dir = os.path.dirname(
+-        os.path.abspath(__file__)
++        os.path.dirname(os.path.abspath(__file__))
+     )
+ 
+     candidates = [
+diff --git a/core/__init__.py b/core/__init__.py
+new file mode 100644
+index 0000000..e69de29
+diff --git a/core/market_data.py b/core/market_data.py
+new file mode 100644
+index 0000000..0b1b476
+--- /dev/null
++++ b/core/market_data.py
+@@ -0,0 +1,191 @@
++"""Lấy dữ liệu nến: giá/lịch sử từ Kraken và file CSV trong thư mục historical/."""
++import csv
++import os
++from datetime import datetime
++
++import requests
++
++KRAKEN_OHLC_URL = "https://api.kraken.com/0/public/OHLC"
++KRAKEN_TICKER_URL = "https://api.kraken.com/0/public/Ticker"
++
++PAIR_MAP = {
++    "BTCUSDT": "XBTUSD",
++    "ETHUSDT": "ETHUSD",
++    "SOLUSDT": "SOLUSD",
++}
++
++ALLOWED_CANDLES = [720, 1440, 2160, 2880]
++
++PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++HISTORICAL_DIR = os.path.join(PROJECT_DIR, "historical")
++
++
++def validate_symbol(symbol: str) -> str:
++    symbol = symbol.upper()
++    if symbol not in PAIR_MAP:
++        raise ValueError(
++            f"Symbol không được hỗ trợ: {symbol}. "
++            f"Hỗ trợ: {list(PAIR_MAP.keys())}"
++        )
++    return symbol
++
++
++def validate_candles(candles: int) -> None:
++    if candles not in ALLOWED_CANDLES:
++        raise ValueError(f"candles phải là một trong: {ALLOWED_CANDLES}")
++
++
++# ------------------------------------------------------------
++# Kraken
++# ------------------------------------------------------------
++
++def get_kraken_ohlc(symbol: str, interval: int = 60):
++    symbol = validate_symbol(symbol)
++    pair = PAIR_MAP[symbol]
++
++    response = requests.get(
++        KRAKEN_OHLC_URL,
++        params={"pair": pair, "interval": interval},
++        timeout=30,
++    )
++    response.raise_for_status()
++    result = response.json()
++
++    if result.get("error"):
++        raise ValueError(f"Kraken API error: {result['error']}")
++
++    result_data = result.get("result", {})
++    candles = result_data.get(pair)
++
++    if candles is None:
++        # Kraken đôi khi trả tên cặp khác (vd XXBTZUSD) -> lấy khóa đầu tiên
++        possible_keys = [key for key in result_data.keys() if key != "last"]
++        if possible_keys:
++            candles = result_data[possible_keys[0]]
++
++    if not candles:
++        raise ValueError(f"Kraken không trả dữ liệu cho {symbol}")
++
++    return candles
++
++
++def convert_kraken_candles(candles):
++    data = []
++    for row in candles:
++        if len(row) < 7:
++            continue
++        try:
++            timestamp = int(float(row[0]))
++            data.append({
++                "time": datetime.utcfromtimestamp(timestamp).isoformat(),
++                "timestamp": timestamp,
++                "open": float(row[1]),
++                "high": float(row[2]),
++                "low": float(row[3]),
++                "close": float(row[4]),
++                "volume": float(row[6]),
++                "trades": 1.0,
++            })
++        except Exception:
++            continue
++    return data
++
++
++def get_history_data(symbol: str, candles: int = 720):
++    symbol = validate_symbol(symbol)
++    validate_candles(candles)
++
++    data = convert_kraken_candles(get_kraken_ohlc(symbol, interval=60))
++    if not data:
++        raise ValueError("Không có dữ liệu lịch sử.")
++    return data[-candles:]
++
++
++def get_ticker_price(symbol: str) -> dict:
++    """Giá khớp gần nhất trên Kraken. Trả dict giống endpoint /price."""
++    symbol = validate_symbol(symbol)
++    response = requests.get(KRAKEN_TICKER_URL, params={"pair": PAIR_MAP[symbol]}, timeout=20)
++    response.raise_for_status()
++    result = response.json()
++
++    if result.get("error"):
++        return {"status": "error", "message": result["error"]}
++
++    ticker_data = result.get("result", {})
++    if not ticker_data:
++        raise ValueError("Kraken không trả ticker.")
++
++    ticker = next(iter(ticker_data.values()))
++    return {"status": "ok", "symbol": symbol, "price": float(ticker["c"][0]), "source": "Kraken"}
++
++
++# ------------------------------------------------------------
++# CSV trong historical/
++# ------------------------------------------------------------
++
++def _parse_time(timestamp):
++    """Trả (timestamp_value, time_iso). Hỗ trợ giây, mili giây hoặc chuỗi ngày."""
++    try:
++        timestamp_value = float(timestamp)
++    except Exception:
++        timestamp_value = timestamp
++
++    try:
++        seconds = float(timestamp_value)
++        if seconds > 10_000_000_000:  # mili giây
++            seconds /= 1000
++        time_value = datetime.utcfromtimestamp(seconds).isoformat()
++    except Exception:
++        time_value = str(timestamp)
++
++    return timestamp_value, time_value
++
++
++def load_csv_file(filepath: str):
++    if not os.path.exists(filepath):
++        raise FileNotFoundError(f"Không tìm thấy file CSV: {filepath}")
++
++    data = []
++    with open(filepath, "r", encoding="utf-8-sig", newline="") as file:
++        for row in csv.DictReader(file):
++            try:
++                timestamp = row.get("timestamp") or row.get("time") or row.get("date")
++                o, h, l, c = row.get("open"), row.get("high"), row.get("low"), row.get("close")
++                if not all([timestamp, o, h, l, c]):
++                    continue
++
++                timestamp_value, time_value = _parse_time(timestamp)
++                data.append({
++                    "time": time_value,
++                    "timestamp": timestamp_value,
++                    "open": float(o),
++                    "high": float(h),
++                    "low": float(l),
++                    "close": float(c),
++                    "volume": float(row.get("volume") or 0),
++                    "trades": float(row.get("trades") or row.get("count") or 1),
++                })
++            except Exception:
++                continue
++
++    if not data:
++        raise ValueError(f"CSV không có dữ liệu hợp lệ: {filepath}")
++    return data
++
++
++def get_backtest_candles(symbol: str, candles: int = 2880):
++    """720 nến lấy trực tiếp từ Kraken; nhiều hơn thì đọc historical/<PAIR>_60.csv."""
++    symbol = validate_symbol(symbol)
++    validate_candles(candles)
++
++    if candles == 720:
++        data = get_history_data(symbol, 720)
++        if len(data) < 720:
++            raise ValueError(f"Kraken chỉ trả {len(data)} candles, cần 720 candles")
++        return data[-720:]
++
++    filepath = os.path.join(HISTORICAL_DIR, f"{PAIR_MAP[symbol]}_60.csv")
++    data = load_csv_file(filepath)
++    if len(data) < candles:
++        raise ValueError(f"CSV chỉ có {len(data)} candles, cần {candles} candles")
++    return data[-candles:]
+diff --git a/main.py b/main.py
+index bb2d663..588bd0d 100644
+--- a/main.py
++++ b/main.py
+@@ -1,410 +1,66 @@
+-from fastapi import FastAPI
++"""Binance AI Trading Backend — máy chủ FastAPI (Render chạy: uvicorn main:app).
++
++Các nhóm endpoint:
++  - main.py              : /, /health, /price, /history, /ai/analyze
++  - backtest/routes.py   : /backtest*, /backtest-diagnostic*, ...
++  - bot_routes.py        : /bot/* (bot Binance, bảng điều khiển)
++  - history_page.py      : /history (trang xem dữ liệu lịch sử)
++  - binance_market_page.py: /binance-market (trang quét thị trường)
++"""
+ from datetime import datetime
+-from pydantic import BaseModel
+-
+-import requests
+-import os
+-import csv
+ 
+-
+-# ============================================================
+-# IMPORTS
+-# ============================================================
++from fastapi import FastAPI
++from pydantic import BaseModel
+ 
+ from ai_analyzer import analyze_market
++from core.market_data import get_history_data, get_ticker_price, validate_symbol
+ 
+-from backtest_engine import run_backtest
+-
+-# Diagnostic v1.6
+-from backtest_diagnostic_v16 import (
+-    run_diagnostic as run_diagnostic_v16,
+-)
+-
+-# Diagnostic cũ
+-from backtest_diagnostic import (
+-    run_diagnostic,
+-)
+-
+-# Diagnostic v1.4
+-from backtest_diagnostic_v14 import (
+-    run_diagnostic_v14,
+-)
+-
+-# Filtered Diagnostic v1.5
+-from backtest_filtered_v15 import (
+-    run_filtered_diagnostic_v15,
+-)
+-
+-# Parity Check v1.5
+-from backtest_parity_check_v15 import (
+-    run_parity_check,
+-)
+-
+-# Backtest v1.2
+-from backtest_v12 import (
+-    run_multi_backtest,
+-    build_summary,
+-    run_symbol_backtest,
+-)
+-
+-# History Page
++from backtest.routes import router as backtest_router, STRATEGY
++from bot_routes import router as bot_router
+ from history_page import router as history_router
+-
+-# Binance Market Scanner
+ from binance_market_page import router as binance_market_router
+ 
+-
+-# ============================================================
+-# FASTAPI
+-# ============================================================
++VERSION = "1.6.0"
+ 
+ app = FastAPI(
+     title="Binance AI Trading Backend",
+-    description="AI Trading Backend - Signal v1.6.1",
+-    version="1.6.0",
++    description=f"AI Trading Backend - {STRATEGY}",
++    version=VERSION,
+ )
+ 
+ 
+-# ============================================================
+-# KRAKEN CONFIG
+-# ============================================================
+-
+-KRAKEN_OHLC_URL = "https://api.kraken.com/0/public/OHLC"
+-
+-
+-PAIR_MAP = {
+-    "BTCUSDT": "XBTUSD",
+-    "ETHUSDT": "ETHUSD",
+-    "SOLUSDT": "SOLUSD",
+-}
+-
+-
+-ALLOWED_CANDLES = [
+-    720,
+-    1440,
+-    2160,
+-    2880,
+-]
+-
+-
+-HISTORICAL_DIR = "historical"
+-
+-
+-# ============================================================
+-# REQUEST MODEL
+-# ============================================================
+-
+ class AnalyzeRequest(BaseModel):
+     symbol: str = "BTCUSDT"
+ 
+ 
+-# ============================================================
+-# ROOT
+-# ============================================================
+-
+ @app.get("/")
+ def root():
+-
+     return {
+         "status": "ok",
+         "message": "Binance AI Trading Backend đang chạy!",
+-        "version": "1.6.0",
+-        "strategy": "Signal v1.6.1",
++        "version": VERSION,
++        "strategy": STRATEGY,
+         "time": datetime.utcnow().isoformat(),
+     }
+ 
+ 
+-# ============================================================
+-# HEALTH
+-# ============================================================
+-
+ @app.get("/health")
+ def health():
++    return {"status": "ok", "message": "Backend hoạt động bình thường", "version": VERSION}
+ 
+-    return {
+-        "status": "ok",
+-        "message": "Backend hoạt động bình thường",
+-        "version": "1.6.0",
+-    }
+-
+-
+-# ============================================================
+-# VALIDATE SYMBOL
+-# ============================================================
+-
+-def validate_symbol(symbol: str):
+-
+-    symbol = symbol.upper()
+-
+-    if symbol not in PAIR_MAP:
+-
+-        raise ValueError(
+-            f"Symbol không được hỗ trợ: {symbol}. "
+-            f"Hỗ trợ: {list(PAIR_MAP.keys())}"
+-        )
+-
+-    return symbol
+-
+-
+-# ============================================================
+-# GET KRAKEN OHLC
+-# ============================================================
+-
+-def get_kraken_ohlc(
+-    symbol: str,
+-    interval: int = 60,
+-):
+-
+-    symbol = validate_symbol(symbol)
+-
+-    pair = PAIR_MAP[symbol]
+-
+-    params = {
+-        "pair": pair,
+-        "interval": interval,
+-    }
+-
+-    response = requests.get(
+-        KRAKEN_OHLC_URL,
+-        params=params,
+-        timeout=30,
+-    )
+-
+-    response.raise_for_status()
+-
+-    result = response.json()
+-
+-    if result.get("error"):
+-
+-        raise ValueError(
+-            f"Kraken API error: {result['error']}"
+-        )
+-
+-    result_data = result.get(
+-        "result",
+-        {},
+-    )
+-
+-    candles = result_data.get(pair)
+-
+-    if candles is None:
+-
+-        possible_keys = [
+-            key
+-            for key in result_data.keys()
+-            if key != "last"
+-        ]
+-
+-        if possible_keys:
+-
+-            candles = result_data[
+-                possible_keys[0]
+-            ]
+-
+-    if not candles:
+-
+-        raise ValueError(
+-            f"Kraken không trả dữ liệu cho {symbol}"
+-        )
+-
+-    return candles
+-
+-
+-# ============================================================
+-# CONVERT KRAKEN CANDLES
+-# ============================================================
+-
+-def convert_kraken_candles(candles):
+-
+-    data = []
+-
+-    for row in candles:
+-
+-        if len(row) < 7:
+-            continue
+-
+-        try:
+-
+-            timestamp = int(
+-                float(row[0])
+-            )
+-
+-            open_price = float(
+-                row[1]
+-            )
+-
+-            high_price = float(
+-                row[2]
+-            )
+-
+-            low_price = float(
+-                row[3]
+-            )
+-
+-            close_price = float(
+-                row[4]
+-            )
+-
+-            volume = float(
+-                row[6]
+-            )
+-
+-            data.append(
+-                {
+-                    "time":
+-                        datetime
+-                        .utcfromtimestamp(
+-                            timestamp
+-                        )
+-                        .isoformat(),
+-
+-                    "timestamp":
+-                        timestamp,
+-
+-                    "open":
+-                        open_price,
+-
+-                    "high":
+-                        high_price,
+-
+-                    "low":
+-                        low_price,
+-
+-                    "close":
+-                        close_price,
+-
+-                    "volume":
+-                        volume,
+-
+-                    "trades":
+-                        1.0,
+-                }
+-            )
+-
+-        except Exception:
+-
+-            continue
+-
+-    return data
+-
+-
+-# ============================================================
+-# GET HISTORY DATA
+-# ============================================================
+-
+-def get_history_data(
+-    symbol: str,
+-    candles: int = 720,
+-):
+-
+-    symbol = validate_symbol(symbol)
+-
+-    if candles not in ALLOWED_CANDLES:
+-
+-        raise ValueError(
+-            f"candles phải là một trong: "
+-            f"{ALLOWED_CANDLES}"
+-        )
+-
+-    raw = get_kraken_ohlc(
+-        symbol,
+-        interval=60,
+-    )
+-
+-    data = convert_kraken_candles(
+-        raw
+-    )
+-
+-    if not data:
+-
+-        raise ValueError(
+-            "Không có dữ liệu lịch sử."
+-        )
+-
+-    return data[-candles:]
+-
+-
+-# ============================================================
+-# PRICE
+-# ============================================================
+ 
+ @app.get("/price/{symbol}")
+ def get_price(symbol: str):
+-
+     try:
+-
+-        symbol = validate_symbol(symbol)
+-
+-        pair = PAIR_MAP[symbol]
+-
+-        response = requests.get(
+-            "https://api.kraken.com/0/public/Ticker",
+-            params={
+-                "pair": pair
+-            },
+-            timeout=20,
+-        )
+-
+-        response.raise_for_status()
+-
+-        result = response.json()
+-
+-        if result.get("error"):
+-
+-            return {
+-                "status": "error",
+-                "message": result["error"],
+-            }
+-
+-        ticker_data = result.get(
+-            "result",
+-            {},
+-        )
+-
+-        if not ticker_data:
+-
+-            raise ValueError(
+-                "Kraken không trả ticker."
+-            )
+-
+-        ticker = next(
+-            iter(ticker_data.values())
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "price": float(
+-                ticker["c"][0]
+-            ),
+-            "source": "Kraken",
+-        }
+-
++        return get_ticker_price(symbol)
+     except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
++        return {"status": "error", "message": str(exc)}
+ 
+ 
+-# ============================================================
+-# HISTORY
+-# ============================================================
+-
+ @app.get("/history/{symbol}")
+-def history(
+-    symbol: str,
+-    candles: int = 720,
+-):
+-
++def history(symbol: str, candles: int = 720):
+     try:
+-
+-        data = get_history_data(
+-            symbol,
+-            candles,
+-        )
+-
++        data = get_history_data(symbol, candles)
+         return {
+             "status": "ok",
+             "symbol": symbol.upper(),
+@@ -414,648 +70,23 @@ def history(
+             "source": "Kraken",
+             "data": data,
+         }
+-
+     except Exception as exc:
++        return {"status": "error", "message": str(exc)}
+ 
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# AI ANALYZE
+-# ============================================================
+ 
+ @app.post("/ai/analyze")
+-def ai_analyze(
+-    request: AnalyzeRequest,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            request.symbol
+-        )
+-
+-        data = get_history_data(
+-            symbol,
+-            720,
+-        )
+-
+-        result = analyze_market(
+-            data
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# LOAD CSV FILE
+-# ============================================================
+-
+-def load_csv_file(filepath: str):
+-
+-    if not os.path.exists(filepath):
+-
+-        raise FileNotFoundError(
+-            f"Không tìm thấy file CSV: "
+-            f"{filepath}"
+-        )
+-
+-    data = []
+-
+-    with open(
+-        filepath,
+-        "r",
+-        encoding="utf-8-sig",
+-        newline="",
+-    ) as file:
+-
+-        reader = csv.DictReader(file)
+-
+-        for row in reader:
+-
+-            try:
+-
+-                timestamp = (
+-                    row.get("timestamp")
+-                    or row.get("time")
+-                    or row.get("date")
+-                )
+-
+-                open_price = row.get(
+-                    "open"
+-                )
+-
+-                high_price = row.get(
+-                    "high"
+-                )
+-
+-                low_price = row.get(
+-                    "low"
+-                )
+-
+-                close_price = row.get(
+-                    "close"
+-                )
+-
+-                volume = row.get(
+-                    "volume"
+-                )
+-
+-                if not all(
+-                    [
+-                        timestamp,
+-                        open_price,
+-                        high_price,
+-                        low_price,
+-                        close_price,
+-                    ]
+-                ):
+-
+-                    continue
+-
+-                try:
+-
+-                    timestamp_value = float(
+-                        timestamp
+-                    )
+-
+-                except Exception:
+-
+-                    timestamp_value = timestamp
+-
+-                try:
+-
+-                    if float(
+-                        timestamp_value
+-                    ) > 10_000_000_000:
+-
+-                        timestamp_seconds = (
+-                            float(
+-                                timestamp_value
+-                            )
+-                            / 1000
+-                        )
+-
+-                    else:
+-
+-                        timestamp_seconds = float(
+-                            timestamp_value
+-                        )
+-
+-                    time_value = (
+-                        datetime
+-                        .utcfromtimestamp(
+-                            timestamp_seconds
+-                        )
+-                        .isoformat()
+-                    )
+-
+-                except Exception:
+-
+-                    time_value = str(
+-                        timestamp
+-                    )
+-
+-                data.append(
+-                    {
+-                        "time":
+-                            time_value,
+-
+-                        "timestamp":
+-                            timestamp_value,
+-
+-                        "open":
+-                            float(open_price),
+-
+-                        "high":
+-                            float(high_price),
+-
+-                        "low":
+-                            float(low_price),
+-
+-                        "close":
+-                            float(close_price),
+-
+-                        "volume":
+-                            float(
+-                                volume or 0
+-                            ),
+-
+-                        "trades":
+-                            float(
+-                                row.get(
+-                                    "trades"
+-                                )
+-                                or row.get(
+-                                    "count"
+-                                )
+-                                or 1
+-                            ),
+-                    }
+-                )
+-
+-            except Exception:
+-
+-                continue
+-
+-    if not data:
+-
+-        raise ValueError(
+-            f"CSV không có dữ liệu hợp lệ: "
+-            f"{filepath}"
+-        )
+-
+-    return data
+-
+-
+-# ============================================================
+-# LOAD FILTERED CANDLES
+-# ============================================================
+-
+-def load_filtered_candles(
+-    symbol: str,
+-    candles: int,
+-):
+-
+-    symbol = validate_symbol(
+-        symbol
+-    )
+-
+-    if candles not in ALLOWED_CANDLES:
+-
+-        raise ValueError(
+-            f"candles phải là một trong: "
+-            f"{ALLOWED_CANDLES}"
+-        )
+-
+-    if candles == 720:
+-
+-        data = get_history_data(
+-            symbol,
+-            720,
+-        )
+-
+-        if len(data) < 720:
+-
+-            raise ValueError(
+-                f"Kraken chỉ trả "
+-                f"{len(data)} candles, "
+-                f"cần 720 candles"
+-            )
+-
+-        return data[-720:]
+-
+-    pair = PAIR_MAP[symbol]
+-
+-    filename = f"{pair}_60.csv"
+-
+-    filepath = os.path.join(
+-        HISTORICAL_DIR,
+-        filename,
+-    )
+-
+-    data = load_csv_file(
+-        filepath
+-    )
+-
+-    if len(data) < candles:
+-
+-        raise ValueError(
+-            f"CSV chỉ có {len(data)} candles, "
+-            f"cần {candles} candles"
+-        )
+-
+-    return data[-candles:]
+-
+-
+-# ============================================================
+-# GET BACKTEST CANDLES
+-# ============================================================
+-
+-def get_backtest_candles(
+-    symbol: str,
+-    candles: int = 2880,
+-):
+-
+-    return load_filtered_candles(
+-        symbol,
+-        candles,
+-    )
+-
+-
+-# ============================================================
+-# BACKTEST
+-# ============================================================
+-
+-@app.get("/backtest/{symbol}")
+-def backtest(
+-    symbol: str,
+-    candles: int = 720,
+-    initial_balance: float = 1000,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_backtest(
+-            data,
+-            initial_balance=initial_balance,
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# BACKTEST V1.2
+-# ============================================================
+-
+-@app.get("/backtest-v12/{symbol}")
+-def backtest_v12(
+-    symbol: str,
+-    candles: int = 720,
+-    initial_balance: float = 1000,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_symbol_backtest(
+-            symbol,
+-            data,
+-            initial_balance,
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# BACKTEST ALL
+-# ============================================================
+-
+-@app.get("/backtest-all")
+-def backtest_all(
+-    candles: int = 720,
+-    initial_balance: float = 1000,
+-):
+-
++def ai_analyze(request: AnalyzeRequest):
++    """Phân tích bằng chỉ báo kỹ thuật (EMA/RSI/ATR/VWAP) — không dùng mô hình AI."""
+     try:
+-
+-        result = run_multi_backtest(
+-            candles=candles,
+-            initial_balance=initial_balance,
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
++        symbol = validate_symbol(request.symbol)
++        result = analyze_market(get_history_data(symbol, 720))
++        return {"status": "ok", "symbol": symbol, "strategy": STRATEGY, "result": result}
+     except Exception as exc:
++        return {"status": "error", "message": str(exc)}
+ 
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# BACKTEST DIAGNOSTIC
+-# ============================================================
+-
+-@app.get("/backtest-diagnostic/{symbol}")
+-def backtest_diagnostic(
+-    symbol: str,
+-    candles: int = 720,
+-):
+ 
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_diagnostic(
+-            data
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# BACKTEST DIAGNOSTIC V1.4
+-# ============================================================
+-
+-@app.get("/backtest-diagnostic-v14/{symbol}")
+-def backtest_diagnostic_v14(
+-    symbol: str,
+-    candles: int = 720,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_diagnostic_v14(
+-            data
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# FILTERED DIAGNOSTIC V1.5
+-# ============================================================
+-
+-@app.get("/backtest-filtered-v15/{symbol}")
+-def backtest_filtered_v15(
+-    symbol: str,
+-    candles: int = 720,
+-    mode: str = "BASELINE",
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_filtered_diagnostic_v15(
+-            data,
+-            mode=mode,
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "mode": mode,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# PARITY CHECK V1.5
+-# ============================================================
+-
+-@app.get("/backtest-parity-v15/{symbol}")
+-def backtest_parity_v15(
+-    symbol: str,
+-    candles: int = 720,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_parity_check(
+-            data
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# DIAGNOSTIC V1.6
+-# ============================================================
+-
+-@app.get("/backtest-diagnostic-v16/{symbol}")
+-def backtest_diagnostic_v16(
+-    symbol: str,
+-    candles: int = 720,
+-):
+-
+-    try:
+-
+-        symbol = validate_symbol(
+-            symbol
+-        )
+-
+-        if candles not in ALLOWED_CANDLES:
+-
+-            raise ValueError(
+-                f"candles phải là một trong: "
+-                f"{ALLOWED_CANDLES}"
+-            )
+-
+-        data = get_backtest_candles(
+-            symbol,
+-            candles,
+-        )
+-
+-        result = run_diagnostic_v16(
+-            data
+-        )
+-
+-        return {
+-            "status": "ok",
+-            "symbol": symbol,
+-            "candles": candles,
+-            "strategy": "Signal v1.6.1",
+-            "result": result,
+-        }
+-
+-    except Exception as exc:
+-
+-        return {
+-            "status": "error",
+-            "message": str(exc),
+-        }
+-
+-
+-# ============================================================
+-# BOT ROUTES
+-# ============================================================
+-
+-from bot_routes import router as bot_router
+-
+-app.include_router(
+-    bot_router
+-)
+-
+-
+-# ============================================================
+-# HISTORY PAGE
+-# ============================================================
+-
+-app.include_router(
+-    history_router
+-)
+-
+-
+-# ============================================================
+-# BINANCE MARKET SCANNER
+-# ============================================================
+-
+-app.include_router(
+-    binance_market_router
+-)
++# Thứ tự include giữ như cũ: backtest -> bot -> history -> binance-market
++app.include_router(backtest_router)
++app.include_router(bot_router)
++app.include_router(history_router)
++app.include_router(binance_market_router)
+diff --git a/requirements.txt b/requirements.txt
+index eb2b146..3690149 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -4,4 +4,3 @@ python-dotenv
+ requests
+ pandas
+ numpy
+-pandas
+diff --git a/dip_backtest.py b/research/dip_backtest.py
+similarity index 100%
+rename from dip_backtest.py
+rename to research/dip_backtest.py
+diff --git a/download_binance_vision.py b/research/download_binance_vision.py
+similarity index 100%
+rename from download_binance_vision.py
+rename to research/download_binance_vision.py
+diff --git a/download_history.py b/research/download_history.py
+similarity index 100%
+rename from download_history.py
+rename to research/download_history.py
+diff --git a/unified_backtest.py b/research/unified_backtest.py
+similarity index 100%
+rename from unified_backtest.py
+rename to research/unified_backtest.py
+diff --git a/walk_forward.py b/research/walk_forward.py
+similarity index 100%
+rename from walk_forward.py
+rename to research/walk_forward.py
+diff --git a/walk_forward_multi.py b/research/walk_forward_multi.py
+similarity index 100%
+rename from walk_forward_multi.py
+rename to research/walk_forward_multi.py
+-- 
+2.43.0
+
