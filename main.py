@@ -7,6 +7,7 @@ Các nhóm endpoint:
   - history_page.py      : /history (trang xem dữ liệu lịch sử)
   - binance_market_page.py: /binance-market (trang quét thị trường)
   - terminal_page.py     : /terminal (bảng theo dõi thị trường: biểu đồ nến, sổ lệnh)
+  - intraday_page.py     : /intraday (kết quả bot giao dịch trong ngày – tiền giả)
 """
 from datetime import datetime
 
@@ -21,6 +22,7 @@ from bot_routes import router as bot_router
 from history_page import router as history_router
 from binance_market_page import router as binance_market_router
 from terminal_page import router as terminal_router
+from intraday_page import router as intraday_router
 
 VERSION = "1.6.0"
 
@@ -87,9 +89,10 @@ def ai_analyze(request: AnalyzeRequest):
         return {"status": "error", "message": str(exc)}
 
 
-# Thứ tự include: backtest -> bot -> history -> binance-market -> terminal
+# Thứ tự include: backtest -> bot -> history -> binance-market -> terminal -> intraday
 app.include_router(backtest_router)
 app.include_router(bot_router)
 app.include_router(history_router)
 app.include_router(binance_market_router)
 app.include_router(terminal_router)
+app.include_router(intraday_router)
