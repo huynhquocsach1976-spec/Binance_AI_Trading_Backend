@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Binance Market Scanner</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+            color: #1f2937;
+        }
+
+        .container {
+            max-width: 1500px;
+            margin: auto;
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        button,
+        select,
+        input {
+            border: 1px solid #d1d5db;
+            background: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #f3f4f6;
+        }
+
+        .status {
+            padding: 10px 14px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .panel-header {
+            padding: 16px;
+            font-size: 20px;
+            font-weight: bold;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .up-header {
+            color: #15803d;
+        }
+
+        .down-header {
+            color: #dc2626;
+        }
+
+        .coin-list {
+            max-height: 700px;
+            overflow-y: auto;
+        }
+
+        .coin {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1fr 1.2fr;
+            gap: 10px;
+            padding: 13px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            align-items: center;
+        }
+
+        .coin:hover {
+            background: #f8fafc;
+        }
+
+        .symbol {
+            font-weight: bold;
+        }
+
+        .symbol .quote {
+            margin-left: 3px;
+            font-weight: normal;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .price {
+            text-align: right;
+        }
+
+        .change {
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .volume {
+            text-align: right;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .up {
+            color: #16a34a;
+        }
+
+        .down {
+            color: #dc2626;
+        }
+
+        .detail {
+            margin-top: 20px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 20px;
+            display: none;
+        }
+
+        .detail-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .stat {
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .note {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .error {
+            padding: 20px;
+            color: #dc2626;
+        }
+
+        @media (max-width: 900px) {
+            .columns {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .coin {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .price,
+            .change,
+            .volume {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 BINANCE MARKET SCANNER</h1>
+
+    <div class="subtitle">
+        Quét trực tiếp thị trường Binance • Top mã tăng • Top mã giảm • Dữ liệu 24H
+    </div>
+
+    <div class="toolbar">
+
+        <button onclick="loadMarket()">
+            🔄 Quét lại
+        </button>
+
+        <select id="limitSelect" onchange="renderMarket()">
+            <option value="20">20 mã</option>
+            <option value="30" selected>30 mã</option>
+            <option value="50">50 mã</option>
+            <option value="100">100 mã</option>
+        </select>
+
+        <select id="volSelect" onchange="renderMarket()" title="Khối lượng giao dịch 24h tối thiểu">
+            <option value="0">KL: Tất cả</option>
+            <option value="1000000">KL ≥ 1 triệu $</option>
+            <option value="10000000" selected>KL ≥ 10 triệu $</option>
+            <option value="50000000">KL ≥ 50 triệu $</option>
+        </select>
+
+        <input
+            id="searchInput"
+            type="text"
+            placeholder="Tìm BTC, ETH, SOL..."
+            oninput="renderMarket()"
+        >
+
+        <div class="status" id="status">
+            Đang kết nối Binance...
+        </div>
+
+    </div>
+
+
+    <div class="columns">
+
+        <!-- ================================================= -->
+        <!-- TĂNG -->
+        <!-- ================================================= -->
+
+        <div class="panel">
+
+            <div class="panel-header up-header">
+                📈 MÃ ĐANG TĂNG
+            </div>
+
+            <div
+                id="upList"
+                class="coin-list"
+            >
+                Đang tải...
+            </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- GIẢM -->
+        <!-- ================================================= -->
+
+        <div class="panel">
+
+            <div class="panel-header down-header">
+                📉 MÃ ĐANG GIẢM
+            </div>
+
+            <div
+                id="downList"
+                class="coin-list"
+            >
+                Đang tải...
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ===================================================== -->
+    <!-- CHI TIẾT -->
+    <!-- ===================================================== -->
+
+    <div
+        id="detail"
+        class="detail"
+    >
+
+        <div
+            id="detailTitle"
+            class="detail-title"
+        >
+        </div>
+
+        <div
+            id="detailGrid"
+            class="detail-grid"
+        >
+        </div>
+
+        <div class="note">
+            Dữ liệu lấy từ Binance Spot 24H. Trang này chỉ đọc dữ liệu thị trường,
+            không đặt lệnh và không sử dụng API Key.
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // ========================================================
+    // CONFIG
+    // ========================================================
+
+    // Thử lần lượt: api.binance.com rồi máy chủ dữ liệu công khai của Binance (dự phòng khi bị chặn)
+    const BINANCE_APIS = [
+        "https://api.binance.com/api/v3/ticker/24hr",
+        "https://data-api.binance.vision/api/v3/ticker/24hr"
+    ];
+
+    async function fetchTickers() {
+        let lastError;
+        for (const url of BINANCE_APIS) {
+            try {
+                const response = await fetch(url, { method: "GET", cache: "no-store" });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return await response.json();
+            } catch (error) {
+                lastError = error;
+            }
+        }
+        throw lastError;
+    }
+
+    // Stablecoin / tiền pháp định – không phải coin để giao dịch tăng giảm
+    const STABLE = new Set([
+        "USDT", "USDC", "FDUSD", "TUSD", "BUSD", "DAI", "USDP", "USDD", "PYUSD",
+        "EUR", "TRY", "BRL", "GBP", "AUD", "UST", "XUSD", "USD1", "AEUR", "EURI", "BFUSD", "USDE", "RLUSD"
+    ]);
+
+
+    let marketData = [];
+
+
+    // ========================================================
+    // FORMAT NUMBER
+    // ========================================================
+
+    function formatNumber(value, decimals = 2) {
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+
+        return number.toLocaleString(
+            "en-US",
+            {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            }
+        );
+    }
+
+
+    // ========================================================
+    // FORMAT PRICE
+    // ========================================================
+
+    function formatPrice(value) {
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+
+        if (number >= 1000) {
+            return number.toLocaleString(
+                "en-US",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }
+            );
+        }
+
+        if (number >= 1) {
+            return number.toLocaleString(
+                "en-US",
+                {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 4
+                }
+            );
+        }
+
+        if (number >= 0.01) {
+            return number.toLocaleString(
+                "en-US",
+                {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 6
+                }
+            );
+        }
+
+        return number.toLocaleString(
+            "en-US",
+            {
+                minimumFractionDigits: 6,
+                maximumFractionDigits: 10
+            }
+        );
+    }
+
+
+    // ========================================================
+    // FORMAT VOLUME
+    // ========================================================
+
+    function formatVolume(value) {
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+            return "0";
+        }
+
+        if (number >= 1000000000) {
+            return (
+                (number / 1000000000).toFixed(2)
+                + "B"
+            );
+        }
+
+        if (number >= 1000000) {
+            return (
+                (number / 1000000).toFixed(2)
+                + "M"
+            );
+        }
+
+        if (number >= 1000) {
+            return (
+                (number / 1000).toFixed(2)
+                + "K"
+            );
+        }
+
+        return number.toFixed(2);
+    }
+
+
+    // ========================================================
+    // LOAD BINANCE
+    // ========================================================
+
+    async function loadMarket() {
+
+        const status =
+            document.getElementById("status");
+
+        status.innerText =
+            "⏳ Đang quét Binance...";
+
+        try {
+
+            const data =
+                await fetchTickers();
+
+
+            // =================================================
+            // CHỈ LẤY SPOT USDT
+            // =================================================
+
+            marketData =
+                data.filter(item => {
+
+                    return (
+                        item.symbol.endsWith("USDT")
+                        &&
+                        Number(item.lastPrice) > 0
+                        &&
+                        Number.isFinite(
+                            Number(item.priceChangePercent)
+                        )
+                    );
+
+                });
+
+
+            // =================================================
+            // LOẠI MỘT SỐ TOKEN KHÔNG PHÙ HỢP
+            // =================================================
+
+            const now = Date.now();
+
+            marketData =
+                marketData.filter(item => {
+                    const base = item.symbol.slice(0, -4);
+                    if (STABLE.has(base)) return false;                 // stablecoin
+                    if (/(UP|DOWN|BULL|BEAR)$/.test(base)) return false; // token đòn bẩy
+                    // Mã đã ngừng giao dịch: Binance vẫn trả về nhưng giá "đứng" từ lâu
+                    if (Number(item.closeTime) && now - Number(item.closeTime) > 3600 * 1000) return false;
+                    if (Number(item.count) === 0) return false;
+                    return true;
+                });
+
+
+            status.innerText =
+                "✅ Binance: "
+                + marketData.length
+                + " cặp USDT";
+
+
+            renderMarket();
+
+        } catch (error) {
+
+            console.error(error);
+
+            status.innerText =
+                "❌ Không kết nối được Binance";
+
+            document.getElementById(
+                "upList"
+            ).innerHTML =
+                `
+                <div class="error">
+                    Không lấy được dữ liệu Binance.
+                    <br><br>
+                    Lỗi: ${error.message}
+                </div>
+                `;
+
+            document.getElementById(
+                "downList"
+            ).innerHTML =
+                `
+                <div class="error">
+                    Hãy thử bấm "🔄 Quét lại".
+                </div>
+                `;
+        }
+
+    }
+
+
+    // ========================================================
+    // RENDER
+    // ========================================================
+
+    function renderMarket() {
+
+        const search =
+            document
+                .getElementById("searchInput")
+                .value
+                .trim()
+                .toUpperCase();
+
+
+        const limit =
+            Number(
+                document
+                    .getElementById("limitSelect")
+                    .value
+            );
+
+
+        const minVol =
+            Number(
+                document
+                    .getElementById("volSelect")
+                    .value
+            );
+
+        let filtered =
+            marketData.filter(item => {
+
+                if (Number(item.quoteVolume) < minVol) {
+                    return false;
+                }
+
+
+                if (!search) {
+                    return true;
+                }
+
+                return item.symbol
+                    .includes(search);
+
+            });
+
+
+        // =====================================================
+        // TĂNG
+        // =====================================================
+
+        const up =
+            filtered
+                .filter(
+                    item =>
+                        Number(
+                            item.priceChangePercent
+                        ) > 0
+                )
+                .sort(
+                    (a, b) =>
+                        Number(b.priceChangePercent)
+                        -
+                        Number(a.priceChangePercent)
+                )
+                .slice(0, limit);
+
+
+        // =====================================================
+        // GIẢM
+        // =====================================================
+
+        const down =
+            filtered
+                .filter(
+                    item =>
+                        Number(
+                            item.priceChangePercent
+                        ) < 0
+                )
+                .sort(
+                    (a, b) =>
+                        Number(a.priceChangePercent)
+                        -
+                        Number(b.priceChangePercent)
+                )
+                .slice(0, limit);
+
+
+        renderList(
+            "upList",
+            up
+        );
+
+        renderList(
+            "downList",
+            down
+        );
+
+    }
+
+
+    // ========================================================
+    // RENDER LIST
+    // ========================================================
+
+    function renderList(
+        elementId,
+        list
+    ) {
+
+        const element =
+            document.getElementById(
+                elementId
+            );
+
+
+        if (!list.length) {
+
+            element.innerHTML =
+                `
+                <div class="error">
+                    Không có mã phù hợp.
+                </div>
+                `;
+
+            return;
+        }
+
+
+        element.innerHTML =
+            list.map(item => {
+
+                const change =
+                    Number(
+                        item.priceChangePercent
+                    );
+
+                const cls =
+                    change >= 0
+                        ? "up"
+                        : "down";
+
+
+                return `
+
+                    <div
+                        class="coin"
+                        onclick='showDetail(${JSON.stringify(item)})'
+                    >
+
+                        <div class="symbol">
+                            ${item.symbol.slice(0, -4)}<span class="quote">/USDT</span>
+                        </div>
+
+                        <div class="price">
+                            ${formatPrice(item.lastPrice)}
+                        </div>
+
+                        <div class="change ${cls}">
+                            ${change >= 0 ? "+" : ""}
+                            ${change.toFixed(2)}%
+                        </div>
+
+                        <div class="volume">
+                            Vol:
+                            ${formatVolume(
+                                item.quoteVolume
+                            )}
+                        </div>
+
+                    </div>
+
+                `;
+
+            }).join("");
+
+    }
+
+
+    // ========================================================
+    // SHOW DETAIL
+    // ========================================================
+
+    function showDetail(item) {
+
+        const detail =
+            document.getElementById(
+                "detail"
+            );
+
+        const title =
+            document.getElementById(
+                "detailTitle"
+            );
+
+        const grid =
+            document.getElementById(
+                "detailGrid"
+            );
+
+
+        const change =
+            Number(
+                item.priceChangePercent
+            );
+
+
+        title.innerText =
+            "📊 " + item.symbol.slice(0, -4) + " / USDT";
+
+
+        grid.innerHTML =
+            `
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Giá hiện tại
+                </div>
+
+                <div class="stat-value">
+                    ${formatPrice(
+                        item.lastPrice
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Thay đổi 24H
+                </div>
+
+                <div
+                    class="stat-value ${
+                        change >= 0
+                            ? "up"
+                            : "down"
+                    }"
+                >
+                    ${change >= 0 ? "+" : ""}
+                    ${change.toFixed(2)}%
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Cao nhất 24H
+                </div>
+
+                <div class="stat-value">
+                    ${formatPrice(
+                        item.highPrice
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Thấp nhất 24H
+                </div>
+
+                <div class="stat-value">
+                    ${formatPrice(
+                        item.lowPrice
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Volume Coin
+                </div>
+
+                <div class="stat-value">
+                    ${formatVolume(
+                        item.volume
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Volume USDT
+                </div>
+
+                <div class="stat-value">
+                    ${formatVolume(
+                        item.quoteVolume
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Giá mở cửa 24H
+                </div>
+
+                <div class="stat-value">
+                    ${formatPrice(
+                        item.openPrice
+                    )}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="stat-label">
+                    Số giao dịch
+                </div>
+
+                <div class="stat-value">
+                    ${formatNumber(
+                        item.count,
+                        0
+                    )}
+                </div>
+
+            </div>
+
+            `;
+
+
+        detail.style.display =
+            "block";
+
+
+        detail.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+
+    }
+
+
+    // ========================================================
+    // AUTO LOAD
+    // ========================================================
+
+    loadMarket();
+
+
+    // ========================================================
+    // TỰ ĐỘNG CẬP NHẬT 60 GIÂY
+    // ========================================================
+
+    setInterval(
+        loadMarket,
+        60000
+    );
+
+</script>
+
+</body>
+</html>
