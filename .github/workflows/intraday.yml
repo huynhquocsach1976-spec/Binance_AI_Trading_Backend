@@ -6,7 +6,7 @@ name: Intraday Bot (tien gia - mua ban trong ngay)
 
 on:
   schedule:
-    - cron: "*/15 * * * *"      # khoảng 15 phút/lần (GitHub có thể chạy trễ vài phút đến vài chục phút)
+    - cron: "7,22,37,52 * * * *"      # khoảng 15 phút/lần (GitHub có thể chạy trễ vài phút đến vài chục phút)
   workflow_dispatch:
 
 permissions:
