@@ -28,7 +28,7 @@ jobs:
 
       - name: Run walk-forward test
         run: |
-          python walk_forward.py | tee walk_forward_result.txt
+          python research/walk_forward.py | tee walk_forward_result.txt
 
       - name: Upload result
         uses: actions/upload-artifact@v4

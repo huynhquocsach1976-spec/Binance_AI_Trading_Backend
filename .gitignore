@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+# file tạm do GitHub Actions tạo ra
+payload.json
+notify.txt
+walk_forward_result.txt
+multi_year_result.txt

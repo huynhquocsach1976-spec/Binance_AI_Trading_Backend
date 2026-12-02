@@ -26,7 +26,7 @@ jobs:
 
       - name: Download BTC 1H history
         run: |
-          python download_history.py
+          python research/download_history.py
 
       - name: Check generated file
         run: |

@@ -4,7 +4,7 @@ import requests
 import pandas as pd
 import numpy as np
 
-from backtest_engine import run_backtest
+from backtest.engine import run_backtest
 
 
 VERSION = "1.2.4"
@@ -244,8 +244,9 @@ def find_local_csv(symbol):
         symbol
     )
 
+    # thư mục gốc dự án (file này nằm trong backtest/)
     base_dir = os.path.dirname(
-        os.path.abspath(__file__)
+        os.path.dirname(os.path.abspath(__file__))
     )
 
     candidates = [
