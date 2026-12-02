@@ -28,14 +28,14 @@ jobs:
       - name: Download 4 years of data (10 coins)
         env:
           SYMBOLS: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,LTCUSDT,LINKUSDT,AVAXUSDT
-        run: python download_binance_vision.py
+        run: python research/download_binance_vision.py
 
       - name: Run dip-buy walk-forward test
         env:
           SYMBOLS: BTCUSDT,ETHUSDT,BNBUSDT,SOLUSDT,XRPUSDT,ADAUSDT,DOGEUSDT,LTCUSDT,LINKUSDT,AVAXUSDT
         run: |
           mkdir -p reports
-          python dip_backtest.py | tee reports/dip_test_report.txt
+          python research/dip_backtest.py | tee reports/dip_test_report.txt
 
       - name: Save report to repo (data files are not committed)
         if: always()

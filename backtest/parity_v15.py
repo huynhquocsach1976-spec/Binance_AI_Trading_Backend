@@ -2,8 +2,8 @@ import math
 import requests
 from typing import Any, Dict, List
 
-from backtest_engine import run_backtest
-from backtest_filtered_v15 import run_filtered_diagnostic_v15
+from backtest.engine import run_backtest
+from backtest.filtered_v15 import run_filtered_diagnostic_v15
 
 
 VERSION = "1.5.1"
