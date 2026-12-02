@@ -229,6 +229,7 @@ th,td{
   color:var(--mut);
   font-size:12px
 }
+button:disabled{opacity:.65;cursor:not-allowed}
 </style>
 </head>
 
@@ -332,7 +333,7 @@ th,td{
       <label class="mut">
         Số mã
 
-        <select id="topn" onchange="refreshAll()">
+        <select id="topn" onchange="onFilterChange()">
           <option>10</option>
           <option>20</option>
           <option selected>50</option>
@@ -345,7 +346,7 @@ th,td{
 
         Khối lượng 24h tối thiểu
 
-        <select id="minv" onchange="refreshAll()">
+        <select id="minv" onchange="onFilterChange()">
 
           <option value="0">
             Tất cả
@@ -1322,111 +1323,82 @@ let HELD = new Set();
 
 /* =========================================================
    MARKET DATA
-   QUAN TRỌNG:
-   KHÔNG GỌI BINANCE TRỰC TIẾP TỪ TRÌNH DUYỆT
-   ========================================================= */
+   Trình duyệt TỰ LẤY giá toàn thị trường từ Binance
+   (không tốn lượt gọi của máy chủ Render -> tránh bị Binance chặn IP máy chủ).
+   Chỉ khi trình duyệt không tới được Binance mới nhờ máy chủ (/bot/api/market).
+   Dữ liệu chỉ lấy khi: mở trang, bấm "Làm mới". Đổi bộ lọc chỉ lọc lại, không gọi lại.
+========================================================= */
 
-async function loadMovers(){
+let TICKERS = null;       // giá 24h toàn thị trường (lấy 1 lần mỗi lần làm mới)
+let MKT_SRC = '';
+const LEV = /(UP|DOWN|BULL|BEAR)$/;
 
-  const top =
-    encodeURIComponent(
-      $('topn').value
-    );
+async function fetchTickers(){
+  for (const h of ['https://data-api.binance.vision', 'https://api.binance.com']){
+    const ctl = new AbortController();
+    const tm = setTimeout(() => ctl.abort(), 10000);
+    try{
+      const r = await fetch(h + '/api/v3/ticker/24hr', {signal: ctl.signal});
+      clearTimeout(tm);
+      if (r.ok){ TICKERS = await r.json(); MKT_SRC = 'trình duyệt của bạn → Binance'; return true; }
+    }catch(e){ clearTimeout(tm); }
+  }
+  TICKERS = null;
+  return false;
+}
 
-  const minv =
-    encodeURIComponent(
-      $('minv').value
-    );
+function buildMovers(){
+  const top = +$('topn').value, minv = +$('minv').value;
+  const liq = [];
+  for (const t of TICKERS){
+    const sy = t.symbol;
+    if (!sy.endsWith('USDT')) continue;
+    const asset = sy.slice(0, -4);
+    if (!asset || STABLE.has(asset) || LEV.test(asset)) continue;
+    const vol = +t.quoteVolume;
+    if (vol < minv || vol <= 0) continue;
+    liq.push({symbol: sy, asset, name: NAMES[asset] || '', price: +t.lastPrice, ch24: +t.priceChangePercent, vol, held: HELD.has(asset)});
+  }
+  liq.sort((a, b) => a.ch24 - b.ch24);
+  return {losers: liq.slice(0, top), gainers: liq.slice().reverse().slice(0, top), n_market: liq.length};
+}
 
-
-  /*
-    Gọi backend Render:
-
-    /bot/api/market
-
-    Backend sẽ gọi Binance.
-    Frontend không còn gọi:
-      - data-api.binance.vision
-      - api.binance.com
-      - CoinGecko
-  */
-
-  const data =
-    await api(
-      '/bot/api/market?top=' +
-      top +
-      '&min_vol=' +
-      minv
-    );
-
-
-  M = data;
-
-
-  mini(
-    $('losers'),
-    M.losers
-  );
-
-  mini(
-    $('gainers'),
-    M.gainers
-  );
-
-
+function showMovers(){
+  mini($('losers'), M.losers);
+  mini($('gainers'), M.gainers);
   applyFilter();
 
-
-  $('upd').textContent =
-    'Cập nhật lúc ' +
-    new Date().toLocaleTimeString(
-      'vi-VN'
-    );
-
-
-  /*
-    Cập nhật danh sách coin cho ô đặt lệnh
-  */
-
-  const dl =
-    $('syms');
-
+  // danh sách coin cho ô đặt lệnh
+  const dl = $('syms');
   dl.innerHTML = '';
-
-
-  [
-    ...M.losers,
-    ...M.gainers
-  ].forEach(r=>{
-
-    const o =
-      document.createElement(
-        'option'
-      );
-
-    o.value =
-      r.symbol;
-
-    o.label =
-      r.name || '';
-
+  [...M.losers, ...M.gainers].forEach(r => {
+    const o = document.createElement('option');
+    o.value = r.symbol; o.label = r.name || '';
     dl.appendChild(o);
-
   });
 
-
   $('mnote').textContent =
-    'Dữ liệu thị trường lấy qua Render → Binance: ' +
-    M.n_market +
-    ' mã USDT thỏa bộ lọc (khối lượng 24h >= ' +
-    nf(
-      +$('minv').value / 1e6,
-      1
-    ) +
-    'M$), hiện ' +
-    $('topn').value +
-    ' mã mỗi bên. ★ = mã bạn đang giữ.';
+    'Dữ liệu thị trường lấy qua ' + MKT_SRC + ': ' + M.n_market +
+    ' mã USDT thỏa bộ lọc (khối lượng 24h >= ' + nf(+$('minv').value / 1e6, 1) +
+    'M$), hiện ' + $('topn').value + ' mã mỗi bên. ★ = mã bạn đang giữ.';
+}
 
+async function loadMovers(){
+  if (await fetchTickers()){
+    M = buildMovers();
+  }else{
+    // Dự phòng: trình duyệt không tới được Binance -> nhờ máy chủ Render lấy
+    M = await api('/bot/api/market?top=' + encodeURIComponent($('topn').value) + '&min_vol=' + encodeURIComponent($('minv').value));
+    MKT_SRC = 'máy chủ Render → Binance';
+  }
+  showMovers();
+}
+
+// Đổi "Số mã" / "Khối lượng": chỉ lọc lại dữ liệu đã có, KHÔNG gọi Binance
+function onFilterChange(){
+  if (TICKERS){ M = buildMovers(); showMovers(); return; }
+  // Đang dùng dữ liệu từ máy chủ (dự phòng): không gọi lại ngay, đợi lần bấm "Làm mới"
+  $('mnote').textContent = 'Bộ lọc mới sẽ được áp dụng ở lần bấm "Làm mới" tiếp theo.';
 }
 
 
@@ -1552,92 +1524,108 @@ function showMoversErr(t){
 
 
 /* =========================================================
-   REFRESH ALL
-   KHÔNG CÒN AUTO REFRESH
+   LÀM MỚI
+   Chỉ chạy khi: mở trang, bấm "Làm mới", sau khi đặt/hủy lệnh.
+   KHÔNG có tự làm mới định kỳ.
 ========================================================= */
 
-async function refreshAll(){
+let BUSY = false;
+let LOCK_UNTIL = 0;          // không cho bấm Làm mới trước thời điểm này (ms)
+let LOCK_REASON = '';
+const COOLDOWN_MS = 15000;   // nghỉ tối thiểu giữa 2 lần làm mới
 
-  /*
-    1. Tài khoản / lệnh
-  */
+// "… đến 14:07:57 02/12 (giờ Việt Nam) …" -> thời điểm (ms)
+function banUntil(text){
+  const m = /đến (\d{2}):(\d{2}):(\d{2}) (\d{2})\/(\d{2})/.exec(text || '');
+  if (!m) return 0;
+  const y = new Date().getUTCFullYear();
+  return Date.UTC(y, +m[5] - 1, +m[4], +m[1] - 7, +m[2], +m[3]);
+}
 
-  try{
+function lockRefresh(until, reason){
+  if (until > LOCK_UNTIL){ LOCK_UNTIL = until; LOCK_REASON = reason; }
+  tickRefreshBtn();
+}
 
-    await loadStatus();
-
-  }catch(e){
-
-    if(
-      /Sai BOT_TOKEN|forbidden/.test(
-        e.message
-      )
-    ){
-
-      $('login').style.display =
-        'block';
-
-      $('main').style.display =
-        'none';
-
-      msg(
-        e.message,
-        false
-      );
-
-      return;
-
+function tickRefreshBtn(){
+  const b = $('rf');
+  const left = LOCK_UNTIL - Date.now();
+  if (BUSY){ b.disabled = true; b.textContent = '⏳ Đang tải…'; return; }
+  if (left > 0){
+    const s = Math.ceil(left / 1000);
+    b.disabled = true;
+    if (LOCK_REASON === 'ban'){
+      const at = new Date(LOCK_UNTIL).toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+      b.textContent = '⛔ Binance đang chặn đến ' + at + (s < 3600 ? ' (còn ' + Math.floor(s / 60) + ' phút ' + String(s % 60).padStart(2, '0') + ' giây)' : '');
+    }else{
+      b.textContent = '⟳ Làm mới (đợi ' + s + ' giây)';
     }
-
-
-    $('login').style.display =
-      'none';
-
-    $('main').style.display =
-      'block';
-
-    msg(
-      'Phần tài khoản đặt lệnh lỗi: ' +
-      e.message,
-      false
-    );
-
+    setTimeout(tickRefreshBtn, 1000);
+    return;
   }
+  b.disabled = false;
+  b.textContent = '⟳ Làm mới ngay';
+}
 
+function noteBan(e){
+  const u = banUntil(e && e.message);
+  if (u) lockRefresh(u, 'ban');
+}
 
-  /*
-    2. Danh mục
-  */
-
+async function refreshAccount(){
+  // 1. Tài khoản / lệnh
   try{
-
+    await loadStatus();
+  }catch(e){
+    if (/Sai BOT_TOKEN|forbidden/.test(e.message)){
+      $('login').style.display = 'block';
+      $('main').style.display = 'none';
+      msg(e.message, false);
+      return false;
+    }
+    $('login').style.display = 'none';
+    $('main').style.display = 'block';
+    noteBan(e);
+    msg('Phần tài khoản đặt lệnh lỗi: ' + e.message, false);
+  }
+  // 2. Danh mục
+  try{
     await loadPortfolio();
-
   }catch(e){
-
-    showHoldErr(
-      e.message
-    );
-
+    showHoldErr(e.message);
   }
+  return true;
+}
 
-
-  /*
-    3. Tăng / giảm thị trường
-  */
-
+async function refreshAll(){
+  if (BUSY || Date.now() < LOCK_UNTIL) return;
+  BUSY = true; tickRefreshBtn();
   try{
-
-    await loadMovers();
-
-  }catch(e){
-
-    showMoversErr(
-      e.message
-    );
-
+    if (!(await refreshAccount())) return;
+    // 3. Tăng / giảm thị trường
+    try{
+      await loadMovers();
+    }catch(e){
+      noteBan(e);
+      showMoversErr(e.message);
+    }
+    $('upd').textContent = 'Cập nhật lúc ' + new Date().toLocaleTimeString('vi-VN');
+  }finally{
+    BUSY = false;
+    lockRefresh(Date.now() + COOLDOWN_MS, 'cooldown');
   }
+}
 
+// Sau khi đặt/hủy lệnh: chỉ tải lại số dư + lệnh (không tải lại cả thị trường)
+async function refreshAfterTrade(){
+  if (BUSY) return;
+  BUSY = true; tickRefreshBtn();
+  try{
+    await refreshAccount();
+    if (M && TICKERS){ M = buildMovers(); showMovers(); }   // cập nhật dấu ★ mã đang giữ
+  }finally{
+    BUSY = false; tickRefreshBtn();
+  }
 }
 
 
@@ -1800,7 +1788,7 @@ async function order(){
       một thao tác nên refresh 1 lần.
     */
 
-    refreshAll();
+    refreshAfterTrade();
 
 
   }catch(e){
@@ -1851,7 +1839,7 @@ async function cancelOne(id){
     );
 
 
-    refreshAll();
+    refreshAfterTrade();
 
 
   }catch(e){
@@ -1899,7 +1887,7 @@ async function cancelAll(){
     );
 
 
-    refreshAll();
+    refreshAfterTrade();
 
 
   }catch(e){

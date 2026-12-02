@@ -19,21 +19,24 @@ DATA_BASE = "https://data-api.binance.vision"      # dữ liệu thị trường
 ORDER_BASE = {"testnet": "https://testnet.binance.vision", "live": "https://api.binance.com"}
 DIR = "bot_trading"; STATE = f"{DIR}/state_{ENV}.json"
 
-BAN_UNTIL = 0.0   # Binance báo khóa IP đến thời điểm này (giây) -> ngừng gọi cho tới khi hết khóa
+# Binance giới hạn số lần gọi RIÊNG cho từng máy chủ (dữ liệu / testnet / tài khoản thật).
+# Ghi thời điểm hết chặn theo từng máy chủ: một máy chủ bị chặn không khóa luôn các máy chủ khác (vd. đặt lệnh testnet).
+BAN_UNTIL = {}    # base URL -> thời điểm hết chặn (giây)
+_HOST_NAME = {DATA_BASE: "dữ liệu thị trường", ORDER_BASE["testnet"]: "testnet (đặt lệnh)", ORDER_BASE["live"]: "tài khoản thật"}
 class BinanceBan(RuntimeError):
-    def __init__(self, until):
-        self.until = until
-        super().__init__("Binance đang tạm chặn IP của máy chủ đến %s (giờ Việt Nam) vì gọi quá nhiều. Hãy đợi, không bấm làm mới liên tục." % time.strftime("%H:%M:%S %d/%m", time.gmtime(until + 7 * 3600)))
-def _set_ban(e, body):
-    global BAN_UNTIL
+    def __init__(self, until, base=""):
+        self.until, self.base = until, base
+        super().__init__("Binance đang tạm chặn IP của máy chủ ở phần %s đến %s (giờ Việt Nam) vì gọi quá nhiều. Hãy đợi, không bấm làm mới liên tục."
+                         % (_HOST_NAME.get(base, base), time.strftime("%H:%M:%S %d/%m", time.gmtime(until + 7 * 3600))))
+def _set_ban(e, body, base):
     m = re.search(r"banned until (\d+)", body)
     until = int(m.group(1)) / 1000 if m else time.time() + float(e.headers.get("Retry-After", 60) or 60)
-    BAN_UNTIL = max(BAN_UNTIL, until); raise BinanceBan(BAN_UNTIL)
+    BAN_UNTIL[base] = max(BAN_UNTIL.get(base, 0), until); raise BinanceBan(BAN_UNTIL[base], base)
 
 class Binance:
     def __init__(s, key="", secret="", symbol=None, base=None): s.key, s.secret, s.symbol, s.base = key, secret, symbol or SYMBOL, base or ORDER_BASE[ENV]
     def _req(s, base, method, path, params=None, signed=False):
-        if time.time() < BAN_UNTIL: raise BinanceBan(BAN_UNTIL)
+        if time.time() < BAN_UNTIL.get(base, 0): raise BinanceBan(BAN_UNTIL[base], base)
         p = dict(params or {})
         if signed:
             p["timestamp"] = int(time.time() * 1000); p["recvWindow"] = 10000
@@ -44,7 +47,7 @@ class Binance:
             with urllib.request.urlopen(req, timeout=30) as r: return json.load(r)
         except urllib.error.HTTPError as e:
             body = e.read().decode()[:400]
-            if e.code in (418, 429): _set_ban(e, body)
+            if e.code in (418, 429): _set_ban(e, body, base)
             raise RuntimeError(f"Binance {e.code} tại {base}{path}: {body[:300]}")
     # --- dữ liệu công khai
     def klines(s, limit=400):
