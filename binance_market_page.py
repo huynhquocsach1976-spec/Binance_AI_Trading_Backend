@@ -37,5 +37,7 @@ def binance_market_page():
 
     return FileResponse(
         BINANCE_MARKET_HTML,
-        media_type="text/html"
+        media_type="text/html",
+        # Luôn kiểm tra bản mới sau mỗi lần cập nhật (tránh trình duyệt giữ trang cũ)
+        headers={"Cache-Control": "no-cache"}
     )
