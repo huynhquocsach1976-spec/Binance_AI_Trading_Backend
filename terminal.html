@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Market Terminal</title>
+<meta name="theme-color" content="#0b0e11">
+<style>
+:root{
+  --bg:#0b0e11; --panel:#12161c; --panel2:#181d24; --line:#232a33; --line2:#2b3139;
+  --text:#eaecef; --muted:#848e9c; --dim:#5e6673;
+  --up:#0ecb81; --down:#f6465d; --up-bg:rgba(14,203,129,.12); --down-bg:rgba(246,70,93,.12);
+  --accent:#f0b90b; --accent-bg:rgba(240,185,11,.12); --blue:#3b82f6;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+  --sans:Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font:13px/1.35 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.up{color:var(--up)} .down{color:var(--down)} .muted{color:var(--muted)}
+::-webkit-scrollbar{width:8px;height:8px} ::-webkit-scrollbar-thumb{background:#2b3139;border-radius:4px} ::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- layout ---------- */
+.app{display:grid;height:100vh;height:100dvh;grid-template-rows:48px 1fr 26px;grid-template-columns:300px minmax(0,1fr) 296px;
+  grid-template-areas:"top top top" "watch main side" "foot foot foot";gap:1px;background:var(--line)}
+.top{grid-area:top} .watch{grid-area:watch} .main{grid-area:main} .side{grid-area:side} .foot{grid-area:foot}
+.top,.watch,.main,.side,.foot{background:var(--panel);min-height:0;min-width:0}
+
+/* ---------- top bar ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:0 14px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.brand .logo{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#f0b90b,#f8d33a);display:grid;place-items:center;color:#111;font-size:12px;font-weight:800}
+.brand small{color:var(--muted);font-weight:500}
+.tape{display:flex;gap:4px;overflow:hidden;flex:1;min-width:0;mask-image:linear-gradient(90deg,#000 92%,transparent)}
+.tape button{display:flex;gap:7px;align-items:baseline;background:none;border:0;padding:5px 9px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.tape button:hover{background:var(--panel2)}
+.tape b{font-weight:600;font-size:12px} .tape .num{font-size:12px}
+.status{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim);box-shadow:0 0 0 3px rgba(94,102,115,.18)}
+.dot.live{background:var(--up);box-shadow:0 0 0 3px rgba(14,203,129,.18);animation:pulse 2s infinite}
+.dot.warn{background:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.dot.err{background:var(--down);box-shadow:0 0 0 3px var(--down-bg)}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(14,203,129,0)}}
+.clock{font-size:12px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:6px;border:1px solid var(--line2);background:var(--panel2);cursor:pointer;text-decoration:none;color:var(--text);white-space:nowrap}
+.btn:hover{border-color:#3a424d}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#111;font-weight:600}
+.btn.primary:hover{filter:brightness(1.06)}
+.icon-btn{display:none}
+
+/* ---------- watchlist ---------- */
+.watch{display:flex;flex-direction:column}
+.search{padding:10px 10px 6px;position:relative}
+.search input{width:100%;height:32px;border-radius:6px;border:1px solid var(--line2);background:var(--bg);padding:0 10px 0 30px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:20px;top:19px;color:var(--muted)}
+.search kbd{position:absolute;right:18px;top:17px;font:11px var(--mono);color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 5px}
+.tabs{display:flex;gap:2px;padding:0 10px 6px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:0;padding:5px 7px;border-radius:5px;color:var(--muted);cursor:pointer;white-space:nowrap;font-size:12px}
+.tab:hover{color:var(--text)} .tab.on{color:var(--text);background:var(--panel2)}
+.breadth{padding:0 10px 8px;font-size:11px;color:var(--muted)}
+.breadth .bar{display:flex;height:4px;border-radius:2px;overflow:hidden;margin-top:5px;background:var(--line2)}
+.breadth .bar i{display:block;height:100%}
+.wl-head,.wl-row{display:grid;grid-template-columns:18px minmax(0,1fr) 92px 64px;align-items:center;gap:6px;padding:0 10px}
+.wl-head{height:26px;font-size:11px;color:var(--muted);border-bottom:1px solid var(--line)}
+.wl-head span{cursor:pointer;user-select:none} .wl-head span:hover{color:var(--text)}
+.wl-head span.sorted{color:var(--accent)}
+.wl-head .r,.wl-row .r{text-align:right}
+.wl-body{flex:1;overflow-y:auto;min-height:0}
+.wl-row{height:34px;cursor:pointer;border-left:2px solid transparent}
+.wl-row:hover{background:var(--panel2)}
+.wl-row.sel{background:var(--panel2);border-left-color:var(--accent)}
+.wl-row .sym b{font-weight:600} .wl-row .sym span{color:var(--muted);font-size:11px}
+.wl-row .sym small{display:block;color:var(--dim);font-size:10.5px;font-family:var(--mono)}
+.star{background:none;border:0;padding:0;cursor:pointer;color:var(--dim);font-size:13px;line-height:1}
+.star.on{color:var(--accent)}
+.chg{display:inline-block;min-width:58px;text-align:center;padding:3px 0;border-radius:4px;font-size:12px}
+.chg.up{background:var(--up-bg)} .chg.down{background:var(--down-bg)}
+.flash-up{animation:fu .7s} .flash-down{animation:fd .7s}
+@keyframes fu{from{background:rgba(14,203,129,.28)}} @keyframes fd{from{background:rgba(246,70,93,.28)}}
+.empty{padding:24px;text-align:center;color:var(--muted)}
+.scrim{display:none}
+
+/* ---------- main ---------- */
+.main{display:flex;flex-direction:column}
+.symbar{display:flex;align-items:center;gap:22px;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap;row-gap:6px}
+.symbar .name{display:flex;align-items:center;gap:10px}
+.symbar .name h1{margin:0;font-size:18px;font-weight:700}
+.symbar .name h1 span{color:var(--muted);font-weight:500;font-size:14px}
+.symbar .price{font-size:22px;font-weight:600}
+.stat{display:flex;flex-direction:column;gap:1px}
+.stat label{font-size:11px;color:var(--muted)} .stat .num{font-size:12.5px}
+.toolbar{display:flex;align-items:center;gap:4px;padding:6px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.seg{display:flex;gap:1px}
+.seg button{background:none;border:0;padding:4px 8px;border-radius:4px;color:var(--muted);cursor:pointer;font-size:12px}
+.seg button:hover{color:var(--text)} .seg button.on{color:var(--accent);background:var(--accent-bg)}
+.sep{width:1px;height:18px;background:var(--line2);margin:0 6px}
+.dd{position:relative}
+.dd>button{background:none;border:0;padding:4px 8px;border-radius:4px;color:var(--muted);cursor:pointer;font-size:12px}
+.dd>button:hover,.dd.open>button{color:var(--text);background:var(--panel2)}
+.dd .menu{display:none;position:absolute;top:28px;left:0;z-index:20;min-width:210px;background:var(--panel2);border:1px solid var(--line2);border-radius:8px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.dd.open .menu{display:block}
+.menu label{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:5px;cursor:pointer;font-size:12.5px}
+.menu label:hover{background:var(--line)}
+.menu label i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.menu h4{margin:6px 8px 4px;font-size:11px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.menu input{accent-color:var(--accent)}
+.charts{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}
+#chart{flex:1;min-height:0;position:relative}
+#pane{height:130px;border-top:1px solid var(--line);position:relative;display:none}
+#pane.show{display:block}
+.legend{position:absolute;left:12px;top:8px;z-index:3;pointer-events:none;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.legend .row{display:flex;gap:10px;flex-wrap:wrap}
+.legend .row span{white-space:nowrap}
+.legend .k{color:var(--muted)}
+.pane-legend{position:absolute;left:12px;top:5px;z-index:3;pointer-events:none;font-size:11.5px;display:flex;gap:10px}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:rgba(18,22,28,.72);color:var(--muted);font-size:13px;text-align:center;padding:20px}
+.overlay[hidden]{display:none}
+.spinner{width:22px;height:22px;border:2px solid var(--line2);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- side ---------- */
+.side{display:flex;flex-direction:column}
+.side h3{margin:0;padding:10px 12px 8px;font-size:12.5px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.side h3 small{color:var(--muted);font-weight:400;font-size:11px}
+.ob{flex:1.35;display:flex;flex-direction:column;min-height:0;border-bottom:1px solid var(--line)}
+.tr{flex:1;display:flex;flex-direction:column;min-height:0}
+.cols,.ob-row,.tr-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:0 12px;font-size:12px}
+.cols{color:var(--muted);font-size:11px;height:22px;align-items:center}
+.cols span:not(:first-child),.ob-row span:not(:first-child),.tr-row span:not(:first-child){text-align:right}
+.ob-list{flex:1;overflow:hidden;display:flex;flex-direction:column;min-height:0}
+.ob-asks{flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.ob-bids{flex:1;overflow:hidden}
+.ob-row{height:19px;align-items:center;position:relative}
+.ob-row::before{content:"";position:absolute;right:0;top:1px;bottom:1px;width:var(--w,0%);transition:width .25s}
+.ob-asks .ob-row::before{background:var(--down-bg)} .ob-bids .ob-row::before{background:var(--up-bg)}
+.ob-row span{position:relative}
+.ob-mid{display:flex;align-items:baseline;gap:10px;padding:7px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ob-mid .num:first-child{font-size:17px;font-weight:600}
+.ob-ratio{display:flex;align-items:center;gap:8px;padding:6px 12px;font-size:11px}
+.ob-ratio .bar{flex:1;display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--line2)}
+.tr-list{flex:1;overflow-y:auto;min-height:0}
+.tr-row{height:19px;align-items:center}
+.tr-row.new{animation:fadein .5s}
+@keyframes fadein{from{background:var(--panel2)}}
+
+/* ---------- footer ---------- */
+.foot{display:flex;align-items:center;gap:16px;padding:0 14px;font-size:11px;color:var(--dim)}
+.foot a{color:var(--muted)} .foot .grow{flex:1}
+
+/* ---------- responsive ---------- */
+@media (max-width:1560px){ .stat.opt{display:none} }
+@media (max-width:1180px){
+  .app{grid-template-columns:270px minmax(0,1fr) 250px}
+}
+@media (max-width:920px){
+  .app{grid-template-columns:1fr;grid-template-rows:48px minmax(560px,82vh) auto auto;grid-template-areas:"top" "main" "side" "foot";height:auto;min-height:100vh}
+  html,body{height:auto}
+  .tape,.clock{display:none}
+  .icon-btn{display:inline-flex}
+  .watch{position:fixed;z-index:50;top:48px;left:0;bottom:0;width:min(340px,88vw);transform:translateX(-102%);transition:transform .22s ease;box-shadow:12px 0 40px rgba(0,0,0,.5)}
+  .watch.open{transform:none}
+  .scrim{position:fixed;inset:48px 0 0 0;background:rgba(0,0,0,.45);z-index:40;display:none}
+  .scrim.show{display:block}
+  .side{flex-direction:row;height:420px}
+  .ob{border-bottom:0;border-right:1px solid var(--line)}
+  .ob,.tr{flex:1;min-width:0}
+  .symbar{gap:14px} .symbar .price{font-size:19px}
+  .toolbar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} .toolbar::-webkit-scrollbar{display:none}
+  .seg button,.dd>button{white-space:nowrap}
+  .dd .menu{position:fixed;top:auto;left:12px;right:12px}
+  .foot{flex-wrap:wrap;gap:4px 12px;padding:8px 14px;line-height:1.5} .foot .grow{display:none}
+  .legend .row:nth-child(3){display:none}
+  .brand small,.status span{display:none}
+}
+@media (max-width:560px){
+  .side{flex-direction:column;height:auto} .ob{flex:none;height:470px;border-right:0;border-bottom:1px solid var(--line)} .tr{flex:none;height:340px}
+  .stat.opt2{display:none}
+  .btn.primary span{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===== TOP ===== -->
+  <header class="top">
+    <button class="btn icon-btn" id="openWatch" aria-label="Danh sách mã">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand"><div class="logo">M</div>Market Terminal <small>· Binance Spot</small></div>
+    <nav class="tape" id="tape" aria-label="Mã yêu thích"></nav>
+    <div class="status" title="Trạng thái kết nối dữ liệu"><i class="dot" id="dot"></i><span id="statusText">Đang kết nối…</span></div>
+    <div class="clock num" id="clock"></div>
+    <a class="btn primary" href="/bot/panel" title="Mở bảng điều khiển để đặt lệnh">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M7 17 17 7M9 7h8v8"/></svg><span>Giao dịch</span>
+    </a>
+  </header>
+
+  <!-- ===== WATCHLIST ===== -->
+  <aside class="watch" id="watch">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" placeholder="Tìm mã (BTC, ETH…)" autocomplete="off" spellcheck="false">
+      <kbd>/</kbd>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab" data-tab="fav" title="Mã yêu thích">★</button>
+      <button class="tab on" data-tab="all">Tất cả</button>
+      <button class="tab" data-tab="gain">Top tăng</button>
+      <button class="tab" data-tab="lose">Top giảm</button>
+      <button class="tab" data-tab="vol">KL lớn</button>
+    </div>
+    <div class="breadth" id="breadth"></div>
+    <div class="wl-head">
+      <span></span>
+      <span data-sort="sym">Mã</span>
+      <span class="r" data-sort="price">Giá</span>
+      <span class="r" data-sort="chg">24h</span>
+    </div>
+    <div class="wl-body" id="wl"><div class="empty"><div class="spinner"></div>Đang tải danh sách mã…</div></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ===== MAIN ===== -->
+  <main class="main">
+    <section class="symbar">
+      <div class="name">
+        <button class="star" id="symStar" title="Thêm/bỏ yêu thích" style="font-size:16px">★</button>
+        <h1 id="symName">—<span>/USDT</span></h1>
+      </div>
+      <div class="stat"><div class="price num" id="symPrice">—</div></div>
+      <div class="stat"><label>Thay đổi 24h</label><div class="num" id="symChg">—</div></div>
+      <div class="stat"><label>Cao 24h</label><div class="num" id="symHigh">—</div></div>
+      <div class="stat"><label>Thấp 24h</label><div class="num" id="symLow">—</div></div>
+      <div class="stat opt2"><label id="symVolLbl">KL 24h</label><div class="num" id="symVol">—</div></div>
+      <div class="stat opt"><label>KL 24h (USDT)</label><div class="num" id="symQVol">—</div></div>
+      <div class="stat opt"><label>Số giao dịch 24h</label><div class="num" id="symCount">—</div></div>
+    </section>
+
+    <section class="toolbar">
+      <div class="seg" id="tfs"></div>
+      <div class="sep"></div>
+      <div class="seg" id="types">
+        <button data-type="candle" class="on" title="Nến Nhật">Nến</button>
+        <button data-type="ha" title="Heikin Ashi">Heikin Ashi</button>
+        <button data-type="line" title="Đường giá đóng cửa">Đường</button>
+        <button data-type="area" title="Vùng">Vùng</button>
+      </div>
+      <div class="sep"></div>
+      <div class="dd" id="indDD">
+        <button>ƒx Chỉ báo ▾</button>
+        <div class="menu" id="indMenu"></div>
+      </div>
+      <div class="dd">
+        <button id="fitBtn" title="Về vùng giá mới nhất">⤢ Về hiện tại</button>
+      </div>
+    </section>
+
+    <section class="charts">
+      <div id="chart">
+        <div class="legend" id="legend"></div>
+        <div class="overlay" id="chartOverlay"><div><div class="spinner"></div>Đang tải biểu đồ…</div></div>
+      </div>
+      <div id="pane"><div class="pane-legend" id="paneLegend"></div></div>
+    </section>
+  </main>
+
+  <!-- ===== SIDE ===== -->
+  <aside class="side">
+    <section class="ob">
+      <h3>Sổ lệnh <small id="obInfo"></small></h3>
+      <div class="cols"><span>Giá (USDT)</span><span id="obQtyLbl">Số lượng</span><span>Tổng (USDT)</span></div>
+      <div class="ob-list">
+        <div class="ob-asks" id="asks"></div>
+        <div class="ob-mid"><span class="num" id="obLast">—</span><span class="num muted" id="obSpread"></span></div>
+        <div class="ob-bids" id="bids"></div>
+      </div>
+      <div class="ob-ratio"><span class="up num" id="bidPct">—</span><div class="bar"><i id="bidBar" style="background:var(--up);width:50%"></i><i id="askBar" style="background:var(--down);width:50%"></i></div><span class="down num" id="askPct">—</span></div>
+    </section>
+    <section class="tr">
+      <h3>Giao dịch gần nhất <small>thời gian thực</small></h3>
+      <div class="cols"><span>Giá (USDT)</span><span id="trQtyLbl">Số lượng</span><span>Giờ</span></div>
+      <div class="tr-list" id="trades"></div>
+    </section>
+  </aside>
+
+  <footer class="foot">
+    <span>Dữ liệu: API công khai Binance · Giờ hiển thị theo máy của bạn</span>
+    <span class="grow"></span>
+    <span>Chỉ để theo dõi — không phải khuyến nghị đầu tư</span>
+    <a href="https://www.tradingview.com/" target="_blank" rel="noopener">Biểu đồ: TradingView Lightweight Charts™</a>
+  </footer>
+</div>
+
+<script src="/static/lightweight-charts.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   CẤU HÌNH
+   ===================================================================== */
+const REST_HOSTS = ["https://api.binance.com", "https://data-api.binance.vision"];
+const WS_HOSTS = ["wss://stream.binance.com:9443", "wss://stream.binance.com:443", "wss://data-stream.binance.vision"];
+const QUOTE = "USDT";
+const STABLE = new Set(["USDT","USDC","FDUSD","TUSD","BUSD","DAI","USDP","USDD","PYUSD","EUR","TRY","BRL","GBP","AUD","UST","XUSD","USD1","AEUR","EURI","BFUSD","USDE","RLUSD"]);
+const LEV = /(UP|DOWN|BULL|BEAR)$/;
+const DEFAULT_FAVS = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","DOGEUSDT","ADAUSDT"];
+const TFS = [["1m","1m"],["5m","5m"],["15m","15m"],["30m","30m"],["1h","1H"],["4h","4H"],["1d","1D"],["1w","1W"],["1M","1Th"]];
+const NAMES = {BTC:"Bitcoin",ETH:"Ethereum",BNB:"BNB",SOL:"Solana",XRP:"XRP",DOGE:"Dogecoin",ADA:"Cardano",AVAX:"Avalanche",TRX:"TRON",DOT:"Polkadot",
+  LINK:"Chainlink",LTC:"Litecoin",BCH:"Bitcoin Cash",NEAR:"NEAR",UNI:"Uniswap",ATOM:"Cosmos",XLM:"Stellar",ETC:"Ethereum Classic",APT:"Aptos",SUI:"Sui",
+  SHIB:"Shiba Inu",PEPE:"Pepe",TON:"Toncoin",ARB:"Arbitrum",OP:"Optimism",FIL:"Filecoin",ICP:"Internet Computer",HBAR:"Hedera",INJ:"Injective",
+  AAVE:"Aave",FET:"Fetch.ai",RNDR:"Render",RENDER:"Render",WLD:"Worldcoin",SEI:"Sei",TIA:"Celestia",ENA:"Ethena",TRUMP:"Official Trump",WIF:"dogwifhat",BONK:"Bonk"};
+const INDICATORS = [
+  {id:"ma20",  name:"MA 20",   color:"#f0b90b", group:"Trên biểu đồ", on:true},
+  {id:"ema50", name:"EMA 50",  color:"#3b82f6", group:"Trên biểu đồ", on:true},
+  {id:"ema200",name:"EMA 200", color:"#c084fc", group:"Trên biểu đồ", on:false},
+  {id:"bb",    name:"Bollinger (20, 2)", color:"#64748b", group:"Trên biểu đồ", on:false},
+  {id:"vol",   name:"Khối lượng", color:"#5e6673", group:"Trên biểu đồ", on:true},
+  {id:"rsi",   name:"RSI 14",  color:"#a78bfa", group:"Khung dưới (chọn 1)", on:true, pane:true},
+  {id:"macd",  name:"MACD (12, 26, 9)", color:"#3b82f6", group:"Khung dưới (chọn 1)", on:false, pane:true},
+];
+const C = {up:"#0ecb81", down:"#f6465d", upA:"rgba(14,203,129,.45)", downA:"rgba(246,70,93,.45)", grid:"#1b2027", text:"#848e9c", line:"#2b3139"};
+const TZ = -new Date().getTimezoneOffset() * 60;   // biểu đồ hiển thị theo giờ máy người xem
+
+/* =====================================================================
+   TIỆN ÍCH
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { const v = localStorage.getItem("mt." + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v){ try { localStorage.setItem("mt." + k, JSON.stringify(v)); } catch {} },
+};
+function decFor(p){ p = Math.abs(+p); if (!p) return 2; if (p >= 1000) return 2; if (p >= 10) return 3; if (p >= 1) return 4; if (p >= 0.01) return 5; if (p >= 0.0001) return 7; return 8; }
+const nfCache = {};
+function fmt(v, d){ if (v == null || !isFinite(v)) return "—"; const f = nfCache[d] || (nfCache[d] = new Intl.NumberFormat("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})); return f.format(v); }
+function fmtP(v, d){ return fmt(v, d ?? decFor(v)); }
+function compact(v){ v = +v; if (!isFinite(v)) return "—"; const a = Math.abs(v);
+  if (a >= 1e9) return fmt(v/1e9, 2) + "B"; if (a >= 1e6) return fmt(v/1e6, 2) + "M"; if (a >= 1e3) return fmt(v/1e3, 2) + "K"; return fmt(v, a < 1 ? 4 : 2); }
+function pct(v){ return v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : "") + fmt(v, 2) + "%"; }
+function cls(v){ return v > 0 ? "up" : v < 0 ? "down" : ""; }
+function decimalsOf(step){ const s = String(+step); if (s.includes("e-")) return +s.split("e-")[1]; const i = s.indexOf("."); return i < 0 ? 0 : s.length - i - 1; }
+function hhmmss(ms){ const d = new Date(ms); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2,"0")).join(":"); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+let restHost = 0;
+async function api(path, params = {}){
+  const qs = new URLSearchParams(params).toString();
+  let lastErr;
+  for (let i = 0; i < REST_HOSTS.length; i++) {
+    const h = (restHost + i) % REST_HOSTS.length;
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 12000);
+    try {
+      const r = await fetch(`${REST_HOSTS[h]}${path}${qs ? "?" + qs : ""}`, {signal: ctl.signal});
+      clearTimeout(t);
+      if (r.status === 451 || r.status === 403) throw new Error("bị chặn khu vực (" + r.status + ")");
+      if (!r.ok) { const body = await r.text(); const e = new Error(`HTTP ${r.status}: ${body.slice(0,120)}`); e.status = r.status; if (r.status === 400) throw Object.assign(e, {fatal:true}); throw e; }
+      restHost = h;
+      return await r.json();
+    } catch (e) { clearTimeout(t); lastErr = e; if (e.fatal) throw e; }
+  }
+  throw lastErr;
+}
+
+/* =====================================================================
+   TRẠNG THÁI
+   ===================================================================== */
+const S = {
+  tickers: new Map(),         // symbol -> {s, base, c, o, h, l, v, q, n, chg}
+  favs: new Set(store.get("favs", DEFAULT_FAVS)),
+  tab: store.get("tab", "all"),
+  sort: store.get("sort", {key:"vol", dir:-1}),
+  q: "",
+  sym: "BTCUSDT", tf: store.get("tf", "1h"), type: store.get("type", "candle"),
+  ind: Object.assign(Object.fromEntries(INDICATORS.map(i => [i.id, i.on])), store.get("ind", {})),
+  bars: [], pdec: 2, qdec: 5, loadingMore: false, noMore: false, gen: 0,
+  trades: [], depth: null,
+};
+if (S.ind.rsi && S.ind.macd) S.ind.macd = false;
+(function readHash(){
+  const m = location.hash.slice(1).toUpperCase().split("/");
+  if (m[0] && /^[A-Z0-9]{2,20}$/.test(m[0])) S.sym = m[0].endsWith(QUOTE) ? m[0] : m[0] + QUOTE;
+  const tf = TFS.find(t => t[0].toUpperCase() === (m[1] || "")); if (tf) S.tf = tf[0];
+})();
+
+/* =====================================================================
+   DANH SÁCH MÃ (WATCHLIST)
+   ===================================================================== */
+const rowEls = new Map();
+let wlDirty = new Set(), wlOrderDirty = true;
+
+function acceptSymbol(s){
+  if (!s.endsWith(QUOTE)) return false;
+  const base = s.slice(0, -QUOTE.length);
+  return base && !STABLE.has(base) && !LEV.test(base);
+}
+function upsertTicker(s, c, o, h, l, v, q, n){
+  let t = S.tickers.get(s);
+  const prev = t ? t.c : null;
+  if (!t) { t = {s, base: s.slice(0, -QUOTE.length)}; S.tickers.set(s, t); wlOrderDirty = true; }
+  Object.assign(t, {c:+c, o:+o, h:+h, l:+l, v:+v, q:+q}); if (n != null) t.n = +n;
+  t.chg = t.o ? (t.c - t.o) / t.o * 100 : 0;
+  t.dir = prev == null ? 0 : t.c > prev ? 1 : t.c < prev ? -1 : t.dir;
+  if (prev !== t.c) wlDirty.add(s);
+  return t;
+}
+async function loadTickers(){
+  const all = await api("/api/v3/ticker/24hr");
+  for (const x of all) {
+    if (!acceptSymbol(x.symbol) || +x.quoteVolume <= 0) continue;
+    upsertTicker(x.symbol, x.lastPrice, x.openPrice, x.highPrice, x.lowPrice, x.volume, x.quoteVolume, x.count);
+  }
+  wlOrderDirty = true;
+}
+function visibleList(){
+  let arr = [...S.tickers.values()];
+  const q = S.q.trim().toUpperCase();
+  if (q) arr = arr.filter(t => t.base.includes(q) || (NAMES[t.base] || "").toUpperCase().includes(q));
+  else if (S.tab === "fav") arr = arr.filter(t => S.favs.has(t.s));
+  else if (S.tab !== "all") arr = arr.filter(t => t.q >= 1e6);     // bỏ mã thanh khoản quá thấp
+  const k = q ? S.sort : S.tab === "gain" ? {key:"chg",dir:-1} : S.tab === "lose" ? {key:"chg",dir:1} : S.tab === "vol" ? {key:"vol",dir:-1} : S.sort;
+  const get = {sym: t => t.base, price: t => t.c, chg: t => t.chg, vol: t => t.q}[k.key] || (t => t.q);
+  arr.sort((a, b) => { const x = get(a), y = get(b); return (x < y ? -1 : x > y ? 1 : 0) * k.dir; });
+  if (S.tab === "gain" || S.tab === "lose" || S.tab === "vol") arr = arr.slice(0, 50);
+  return arr;
+}
+function makeRow(t){
+  const el = document.createElement("div");
+  el.className = "wl-row"; el.dataset.s = t.s;
+  el.innerHTML = `<button class="star" title="Yêu thích">★</button>
+    <div class="sym"><b>${esc(t.base)}</b><span>/${QUOTE}</span><small></small></div>
+    <div class="r num px"></div><div class="r"><span class="chg num"></span></div>`;
+  el._px = el.querySelector(".px"); el._chg = el.querySelector(".chg"); el._vol = el.querySelector("small"); el._star = el.querySelector(".star");
+  el._star.addEventListener("click", e => { e.stopPropagation(); toggleFav(t.s); });
+  el.addEventListener("click", () => { selectSymbol(t.s); closeWatch(); });
+  rowEls.set(t.s, el);
+  paintRow(el, t, false);
+  return el;
+}
+function paintRow(el, t, flash){
+  el._px.textContent = fmtP(t.c);
+  el._px.className = "r num px " + (t.dir > 0 ? "up" : t.dir < 0 ? "down" : "");
+  el._chg.textContent = pct(t.chg);
+  el._chg.className = "chg num " + cls(t.chg);
+  el._vol.textContent = "KL " + compact(t.q);
+  el._star.classList.toggle("on", S.favs.has(t.s));
+  el.classList.toggle("sel", t.s === S.sym);
+  if (flash && t.dir) { el._px.classList.remove("flash-up","flash-down"); void el._px.offsetWidth; el._px.classList.add(t.dir > 0 ? "flash-up" : "flash-down"); }
+}
+function renderOrder(){
+  const wl = $("wl"); const list = visibleList();
+  if (!list.length) { wl.innerHTML = `<div class="empty">${S.tab === "fav" && !S.q ? "Chưa có mã yêu thích.<br>Bấm ★ cạnh một mã để thêm." : "Không tìm thấy mã phù hợp."}</div>`; return; }
+  const frag = document.createDocumentFragment();
+  for (const t of list) { const el = rowEls.get(t.s) || makeRow(t); paintRow(el, t, false); frag.appendChild(el); }
+  wl.replaceChildren(frag);
+  document.querySelectorAll(".wl-head span[data-sort]").forEach(s => {
+    const active = !S.q && ["all","fav"].includes(S.tab) && S.sort.key === s.dataset.sort;
+    s.classList.toggle("sorted", active);
+    s.textContent = s.textContent.replace(/ [▲▼]$/, "") + (active ? (S.sort.dir > 0 ? " ▲" : " ▼") : "");
+  });
+}
+function renderBreadth(){
+  let up = 0, down = 0;
+  for (const t of S.tickers.values()) { if (t.chg > 0) up++; else if (t.chg < 0) down++; }
+  const tot = up + down || 1;
+  $("breadth").innerHTML = `<span class="up">${up} tăng</span> · <span class="down">${down} giảm</span> · ${S.tickers.size} mã
+    <div class="bar"><i style="width:${up/tot*100}%;background:var(--up)"></i><i style="width:${down/tot*100}%;background:var(--down)"></i></div>`;
+}
+function renderTape(){
+  const favs = [...S.favs].filter(s => S.tickers.has(s)).slice(0, 12);
+  const tape = $("tape");
+  if (tape._key !== favs.join()) {
+    tape._key = favs.join();
+    tape.innerHTML = favs.map(s => `<button data-s="${s}"><b>${esc(s.slice(0,-QUOTE.length))}</b><span class="num"></span><span class="num"></span></button>`).join("");
+    tape.querySelectorAll("button").forEach(b => b.onclick = () => selectSymbol(b.dataset.s));
+  }
+  tape.querySelectorAll("button").forEach(b => { const t = S.tickers.get(b.dataset.s); const [p, c] = b.querySelectorAll(".num");
+    p.textContent = fmtP(t.c); c.textContent = pct(t.chg); c.className = "num " + cls(t.chg); });
+}
+let lastOrder = 0, lastBreadth = 0;
+function wlFrame(now){
+  if (wlOrderDirty || (now - lastOrder > 15000 && !S.q && S.tab !== "fav" && S.tab !== "all")) { wlOrderDirty = false; lastOrder = now; renderOrder(); wlDirty.clear(); }
+  else if (wlDirty.size) { for (const s of wlDirty) { const el = rowEls.get(s); if (el && el.isConnected) paintRow(el, S.tickers.get(s), true); } wlDirty.clear(); }
+  if (now - lastBreadth > 2000) { lastBreadth = now; renderBreadth(); renderTape(); }
+  requestAnimationFrame(wlFrame);
+}
+function toggleFav(s){
+  S.favs.has(s) ? S.favs.delete(s) : S.favs.add(s);
+  store.set("favs", [...S.favs]);
+  const el = rowEls.get(s); if (el) el._star.classList.toggle("on", S.favs.has(s));
+  $("symStar").classList.toggle("on", S.favs.has(S.sym));
+  if (S.tab === "fav") wlOrderDirty = true;
+  lastBreadth = 0;
+}
+
+/* =====================================================================
+   CHỈ BÁO
+   ===================================================================== */
+function sma(v, n){ const o = new Array(v.length).fill(null); let s = 0; for (let i = 0; i < v.length; i++){ s += v[i]; if (i >= n) s -= v[i-n]; if (i >= n-1) o[i] = s/n; } return o; }
+const ema = (v, n) => emaSeries(v, n);
+function emaSeries(v, n){ // EMA khởi tạo bằng SMA, bỏ qua null ở đầu
+  const o = new Array(v.length).fill(null); const k = 2/(n+1); let e = null, cnt = 0, s = 0;
+  for (let i = 0; i < v.length; i++){ if (v[i] == null) continue; if (e == null){ s += v[i]; cnt++; if (cnt === n){ e = s/n; o[i] = e; } continue; } e = v[i]*k + e*(1-k); o[i] = e; } return o; }
+function bollinger(v, n = 20, m = 2){ const mid = sma(v, n), up = [], lo = [];
+  for (let i = 0; i < v.length; i++){ if (mid[i] == null){ up.push(null); lo.push(null); continue; } let s = 0; for (let j = i-n+1; j <= i; j++) s += (v[j]-mid[i])**2; const sd = Math.sqrt(s/n); up.push(mid[i]+m*sd); lo.push(mid[i]-m*sd); }
+  return {mid, up, lo}; }
+function rsi(v, n = 14){ const o = new Array(v.length).fill(null); if (v.length <= n) return o; let g = 0, l = 0;
+  for (let i = 1; i <= n; i++){ const d = v[i]-v[i-1]; if (d > 0) g += d; else l -= d; } g /= n; l /= n; o[n] = l === 0 ? 100 : 100 - 100/(1+g/l);
+  for (let i = n+1; i < v.length; i++){ const d = v[i]-v[i-1]; g = (g*(n-1) + Math.max(d,0))/n; l = (l*(n-1) + Math.max(-d,0))/n; o[i] = l === 0 ? 100 : 100 - 100/(1+g/l); } return o; }
+function macd(v){ const f = ema(v, 12), s = ema(v, 26); const m = v.map((_, i) => f[i] != null && s[i] != null ? f[i]-s[i] : null); const sig = emaSeries(m, 9);
+  return {m, sig, hist: m.map((x, i) => x != null && sig[i] != null ? x - sig[i] : null)}; }
+function heikin(bars){ const o = []; for (let i = 0; i < bars.length; i++){ const b = bars[i]; const c = (b.open+b.high+b.low+b.close)/4;
+  const op = i ? (o[i-1].open + o[i-1].close)/2 : (b.open+b.close)/2; o.push({time:b.time, open:op, close:c, high:Math.max(b.high,op,c), low:Math.min(b.low,op,c)}); } return o; }
+
+/* =====================================================================
+   BIỂU ĐỒ
+   ===================================================================== */
+const LC = window.LightweightCharts;
+const baseOpts = () => ({
+  autoSize: true,
+  layout: {background:{type:"solid", color:"#12161c"}, textColor:C.text, fontFamily:"Inter,Segoe UI,Roboto,Arial,sans-serif", fontSize:11, attributionLogo:false},
+  grid: {vertLines:{color:C.grid}, horzLines:{color:C.grid}},
+  crosshair: {mode: LC.CrosshairMode.Normal, vertLine:{color:"#5e6673", labelBackgroundColor:"#2b3139"}, horzLine:{color:"#5e6673", labelBackgroundColor:"#2b3139"}},
+  rightPriceScale: {borderColor:C.line, minimumWidth:78},
+  timeScale: {borderColor:C.line, timeVisible:true, secondsVisible:false, rightOffset:8, barSpacing:7},
+  localization: {locale:"vi-VN", dateFormat:"dd/MM/yyyy"},
+});
+const chart = LC.createChart($("chart"), {...baseOpts(), localization:{...baseOpts().localization, priceFormatter: p => fmt(p, S.pdec)}});
+const pane = LC.createChart($("pane"), {...baseOpts(), timeScale:{...baseOpts().timeScale, visible:true}});
+const ser = {};
+function lineOpts(color, extra = {}){ return {color, lineWidth:1.5, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, ...extra}; }
+
+function buildMainSeries(){
+  if (ser.main) chart.removeSeries(ser.main);
+  const pf = {type:"price", precision:S.pdec, minMove:+(10 ** -S.pdec).toFixed(S.pdec)};
+  if (S.type === "line") ser.main = chart.addLineSeries({color:"#f0b90b", lineWidth:2, priceFormat:pf});
+  else if (S.type === "area") ser.main = chart.addAreaSeries({lineColor:"#f0b90b", topColor:"rgba(240,185,11,.28)", bottomColor:"rgba(240,185,11,0)", lineWidth:2, priceFormat:pf});
+  else ser.main = chart.addCandlestickSeries({upColor:C.up, downColor:C.down, wickUpColor:C.up, wickDownColor:C.down, borderVisible:false, priceFormat:pf});
+}
+function ensureOverlay(){
+  const pf = {type:"price", precision:S.pdec, minMove:+(10 ** -S.pdec).toFixed(S.pdec)};
+  if (!ser.vol) { ser.vol = chart.addHistogramSeries({priceFormat:{type:"volume"}, priceScaleId:"vol", lastValueVisible:false, priceLineVisible:false});
+    chart.priceScale("vol").applyOptions({scaleMargins:{top:.82, bottom:0}}); }
+  for (const [id, color, w] of [["ma20","#f0b90b",1.5],["ema50","#3b82f6",1.5],["ema200","#c084fc",1.5],["bbU","#64748b",1],["bbM","#64748b",1],["bbL","#64748b",1]])
+    if (!ser[id]) ser[id] = chart.addLineSeries(lineOpts(color, {lineWidth:w, lineStyle: id === "bbM" ? 2 : 0}));
+  for (const id of ["ma20","ema50","ema200","bbU","bbM","bbL"]) ser[id].applyOptions({priceFormat:pf});
+  if (!ser.rsi) {
+    ser.rsi = pane.addLineSeries(lineOpts("#a78bfa", {lastValueVisible:true, priceFormat:{type:"price", precision:2, minMove:.01}}));
+    for (const [lvl, col] of [[70,"rgba(246,70,93,.55)"],[30,"rgba(14,203,129,.55)"],[50,"rgba(132,142,156,.35)"]])
+      ser.rsi.createPriceLine({price:lvl, color:col, lineWidth:1, lineStyle:2, axisLabelVisible:false});
+    ser.hist = pane.addHistogramSeries({priceLineVisible:false, lastValueVisible:false});
+    ser.macd = pane.addLineSeries(lineOpts("#3b82f6"));
+    ser.sig = pane.addLineSeries(lineOpts("#f59e0b"));
+  }
+}
+function applyVisibility(){
+  const v = S.ind;
+  ser.vol.applyOptions({visible:v.vol}); ser.ma20.applyOptions({visible:v.ma20}); ser.ema50.applyOptions({visible:v.ema50}); ser.ema200.applyOptions({visible:v.ema200});
+  for (const id of ["bbU","bbM","bbL"]) ser[id].applyOptions({visible:v.bb});
+  ser.rsi.applyOptions({visible:v.rsi}); for (const id of ["hist","macd","sig"]) ser[id].applyOptions({visible:v.macd});
+  const showPane = v.rsi || v.macd;
+  $("pane").classList.toggle("show", showPane);
+  chart.applyOptions({timeScale:{visible:!showPane}});
+  if (showPane) requestAnimationFrame(syncRange);
+}
+
+let calc = {};
+function computeAll(){
+  const cl = S.bars.map(b => b.close);
+  const bb = bollinger(cl);
+  const m = macd(cl);
+  calc = {ma20: sma(cl, 20), ema50: ema(cl, 50), ema200: ema(cl, 200), bbU: bb.up, bbM: bb.mid, bbL: bb.lo, rsi: rsi(cl), macd: m.m, sig: m.sig, hist: m.hist,
+          ha: S.type === "ha" ? heikin(S.bars) : null};
+}
+const pt = (i, v) => v == null ? {time:S.bars[i].time} : {time:S.bars[i].time, value:v};
+function mainPoint(i){
+  const b = S.bars[i];
+  if (S.type === "line" || S.type === "area") return {time:b.time, value:b.close};
+  if (S.type === "ha") { const h = calc.ha[i]; return {time:h.time, open:h.open, high:h.high, low:h.low, close:h.close}; }
+  return {time:b.time, open:b.open, high:b.high, low:b.low, close:b.close};
+}
+function volPoint(i){ const b = S.bars[i]; return {time:b.time, value:b.volume, color: b.close >= b.open ? C.upA : C.downA}; }
+function histPoint(i){ const h = calc.hist[i]; if (h == null) return {time:S.bars[i].time};
+  const prev = i ? calc.hist[i-1] : null; const rising = prev == null || h >= prev;
+  return {time:S.bars[i].time, value:h, color: h >= 0 ? (rising ? "rgba(14,203,129,.75)" : "rgba(14,203,129,.4)") : (rising ? "rgba(246,70,93,.4)" : "rgba(246,70,93,.75)")}; }
+function setAll(){
+  computeAll();
+  const idx = S.bars.map((_, i) => i);
+  ser.main.setData(idx.map(mainPoint));
+  ser.vol.setData(idx.map(volPoint));
+  for (const id of ["ma20","ema50","ema200","bbU","bbM","bbL","rsi","macd","sig"]) ser[id].setData(idx.map(i => pt(i, calc[id][i])));
+  ser.hist.setData(idx.map(histPoint));
+  updateLegend(); updatePaneLegend();
+}
+function updateLast(newBar){
+  computeAll();
+  const n = S.bars.length; if (!n) return;
+  // Thư viện chỉ cho cập nhật điểm cuối: nến trước chỉ được chốt lại đúng lúc nến mới vừa xuất hiện
+  for (const i of newBar && n > 1 ? [n-2, n-1] : [n-1]) {
+    ser.main.update(mainPoint(i)); ser.vol.update(volPoint(i));
+    for (const id of ["ma20","ema50","ema200","bbU","bbM","bbL","rsi","macd","sig"]) ser[id].update(pt(i, calc[id][i]));
+    ser.hist.update(histPoint(i));
+  }
+  if (!hovering) { updateLegend(); updatePaneLegend(); }
+}
+
+/* --- chú thích (legend) --- */
+let hovering = false;
+function updateLegend(i = S.bars.length - 1){
+  const b = S.bars[i]; if (!b) { $("legend").innerHTML = ""; return; }
+  const ch = b.close - b.open, chp = b.open ? ch / b.open * 100 : 0, c = cls(ch), d = S.pdec;
+  const t = new Date((b.time - TZ) * 1000);
+  const ts = t.toLocaleDateString("vi-VN") + (["1d","1w","1M"].includes(S.tf) ? "" : " " + t.toLocaleTimeString("vi-VN", {hour:"2-digit", minute:"2-digit"}));
+  const ind = [];
+  const add = (on, name, color, v) => { if (on && v != null) ind.push(`<span><span class="k">${name}</span> <span class="num" style="color:${color}">${fmt(v, d)}</span></span>`); };
+  add(S.ind.ma20, "MA20", "#f0b90b", calc.ma20?.[i]); add(S.ind.ema50, "EMA50", "#3b82f6", calc.ema50?.[i]); add(S.ind.ema200, "EMA200", "#c084fc", calc.ema200?.[i]);
+  if (S.ind.bb && calc.bbU?.[i] != null) ind.push(`<span><span class="k">BB</span> <span class="num muted">${fmt(calc.bbU[i], d)} / ${fmt(calc.bbM[i], d)} / ${fmt(calc.bbL[i], d)}</span></span>`);
+  $("legend").innerHTML = `<div class="row"><span class="muted">${esc(S.sym.slice(0,-QUOTE.length))}/${QUOTE} · ${TFS.find(x => x[0] === S.tf)[1]} · ${ts}</span></div>
+    <div class="row num"><span><span class="k">O</span> <span class="${c}">${fmt(b.open, d)}</span></span><span><span class="k">H</span> <span class="${c}">${fmt(b.high, d)}</span></span>
+    <span><span class="k">L</span> <span class="${c}">${fmt(b.low, d)}</span></span><span><span class="k">C</span> <span class="${c}">${fmt(b.close, d)}</span></span>
+    <span class="${c}">${ch >= 0 ? "+" : ""}${fmt(ch, d)} (${pct(chp)})</span>${S.ind.vol ? `<span><span class="k">KL</span> ${compact(b.volume)}</span>` : ""}</div>
+    ${ind.length ? `<div class="row">${ind.join("")}</div>` : ""}`;
+}
+function updatePaneLegend(i = S.bars.length - 1){
+  if (S.ind.rsi) { const v = calc.rsi?.[i]; $("paneLegend").innerHTML = `<span class="muted">RSI 14</span><span class="num" style="color:#a78bfa">${v == null ? "—" : fmt(v, 2)}</span>`; }
+  else if (S.ind.macd) $("paneLegend").innerHTML = `<span class="muted">MACD 12 26 9</span><span class="num" style="color:#3b82f6">${calc.macd?.[i] == null ? "—" : fmt(calc.macd[i], S.pdec)}</span>
+    <span class="num" style="color:#f59e0b">${calc.sig?.[i] == null ? "—" : fmt(calc.sig[i], S.pdec)}</span><span class="num ${cls(calc.hist?.[i])}">${calc.hist?.[i] == null ? "—" : fmt(calc.hist[i], S.pdec)}</span>`;
+}
+const timeIndex = new Map();
+function rebuildIndex(){ timeIndex.clear(); S.bars.forEach((b, i) => timeIndex.set(b.time, i)); }
+chart.subscribeCrosshairMove(p => {
+  if (!p.time || !timeIndex.has(p.time)) { hovering = false; updateLegend(); updatePaneLegend(); pane.clearCrosshairPosition(); return; }
+  hovering = true; const i = timeIndex.get(p.time); updateLegend(i); updatePaneLegend(i);
+  const ps = S.ind.rsi ? ser.rsi : ser.macd, v = S.ind.rsi ? calc.rsi[i] : calc.macd[i];
+  if ((S.ind.rsi || S.ind.macd) && v != null) pane.setCrosshairPosition(v, p.time, ps); else pane.clearCrosshairPosition();
+});
+pane.subscribeCrosshairMove(p => {
+  if (!p.time || !timeIndex.has(p.time)) { chart.clearCrosshairPosition(); hovering = false; updateLegend(); updatePaneLegend(); return; }
+  const i = timeIndex.get(p.time); hovering = true; updateLegend(i); updatePaneLegend(i);
+  chart.setCrosshairPosition(S.bars[i].close, p.time, ser.main);
+});
+/* --- đồng bộ cuộn/zoom giữa biểu đồ chính và khung dưới --- */
+let syncing = false;
+function syncRange(){ const r = chart.timeScale().getVisibleLogicalRange(); if (r) pane.timeScale().setVisibleLogicalRange(r); }
+chart.timeScale().subscribeVisibleLogicalRangeChange(r => {
+  if (!r) return;
+  if (!syncing) { syncing = true; pane.timeScale().setVisibleLogicalRange(r); syncing = false; }
+  if (r.from < 15) loadMore();
+});
+// Khung dưới chỉ điều khiển biểu đồ chính khi người dùng kéo/zoom ngay trên khung dưới
+let paneUser = false;
+for (const ev of ["pointerdown","wheel","touchstart"]) $("pane").addEventListener(ev, () => { paneUser = true; }, {passive:true, capture:true});
+for (const ev of ["pointerdown","wheel","touchstart"]) $("chart").addEventListener(ev, () => { paneUser = false; }, {passive:true, capture:true});
+pane.timeScale().subscribeVisibleLogicalRangeChange(r => { if (r && paneUser && !syncing) { syncing = true; chart.timeScale().setVisibleLogicalRange(r); syncing = false; } });
+
+/* --- tải nến --- */
+const toBar = k => ({time: Math.floor(k[0] / 1000) + TZ, open:+k[1], high:+k[2], low:+k[3], close:+k[4], volume:+k[5], t:k[0]});
+async function loadChart(){
+  const gen = ++S.gen;
+  $("chartOverlay").hidden = false; $("chartOverlay").innerHTML = `<div><div class="spinner"></div>Đang tải ${esc(S.sym)} · ${TFS.find(x => x[0] === S.tf)[1]}…</div>`;
+  S.bars = []; S.noMore = false; S.loadingMore = false; S.ready = false;
+  try {
+    const [kl, info] = await Promise.all([
+      api("/api/v3/klines", {symbol:S.sym, interval:S.tf, limit:1000}),
+      api("/api/v3/exchangeInfo", {symbol:S.sym}).catch(() => null),
+    ]);
+    if (gen !== S.gen) return;
+    const f = info?.symbols?.[0]?.filters || [];
+    const tick = f.find(x => x.filterType === "PRICE_FILTER")?.tickSize, step = f.find(x => x.filterType === "LOT_SIZE")?.stepSize;
+    S.pdec = tick ? Math.min(decimalsOf(tick), 8) : decFor(kl.at(-1)?.[4]);
+    S.qdec = step ? Math.min(decimalsOf(step), 8) : 4;
+    S.bars = kl.map(toBar); if (kl.length < 1000) S.noMore = true;
+    rebuildIndex(); buildMainSeries(); ensureOverlay(); applyVisibility(); setAll();
+    goLatest();
+    $("chartOverlay").hidden = true;
+    setTimeout(() => { if (gen === S.gen) S.ready = true; }, 600);
+  } catch (e) {
+    if (gen !== S.gen) return;
+    $("chartOverlay").innerHTML = `<div>Không tải được biểu đồ ${esc(S.sym)}.<br><span class="muted">${esc(e.message || e)}</span><br><br><button class="btn" onclick="loadChart()">Thử lại</button></div>`;
+  }
+}
+async function loadMore(){
+  if (!S.ready || S.loadingMore || S.noMore || !S.bars.length) return;
+  S.loadingMore = true; const gen = S.gen;
+  try {
+    const kl = await api("/api/v3/klines", {symbol:S.sym, interval:S.tf, limit:1000, endTime:S.bars[0].t - 1});
+    if (gen !== S.gen) return;
+    if (kl.length < 1000) S.noMore = true;
+    const older = kl.map(toBar).filter(b => b.time < S.bars[0].time);
+    if (!older.length) { S.noMore = true; return; }
+    const r = chart.timeScale().getVisibleLogicalRange();
+    S.bars = older.concat(S.bars); rebuildIndex(); setAll();
+    if (r) chart.timeScale().setVisibleLogicalRange({from:r.from + older.length, to:r.to + older.length});
+  } catch {} finally { if (gen === S.gen) S.loadingMore = false; }
+}
+function onKline(k){
+  if (k.s !== S.sym || k.i !== S.tf || !S.bars.length) return;
+  const b = toBar([k.t, k.o, k.h, k.l, k.c, k.v]); const last = S.bars.at(-1);
+  let newBar = false;
+  if (b.time === last.time) S.bars[S.bars.length - 1] = b;
+  else if (b.time > last.time) { S.bars.push(b); timeIndex.set(b.time, S.bars.length - 1); newBar = true; }
+  else return;
+  updateLast(newBar);
+}
+
+/* =====================================================================
+   THÔNG TIN MÃ, SỔ LỆNH, GIAO DỊCH
+   ===================================================================== */
+function renderSymbar(){
+  const t = S.tickers.get(S.sym); const base = S.sym.slice(0, -QUOTE.length);
+  $("symName").innerHTML = `${esc(base)}<span>/${QUOTE}${NAMES[base] ? " · " + esc(NAMES[base]) : ""}</span>`;
+  $("symStar").classList.toggle("on", S.favs.has(S.sym));
+  $("symVolLbl").textContent = `KL 24h (${base})`; $("obQtyLbl").textContent = `Số lượng (${base})`; $("trQtyLbl").textContent = `Số lượng (${base})`;
+  if (!t) return;
+  const d = S.pdec;
+  const pe = $("symPrice"); pe.textContent = fmt(t.c, d); pe.className = "price num " + (t.dir > 0 ? "up" : t.dir < 0 ? "down" : cls(t.chg));
+  $("symChg").innerHTML = `<span class="${cls(t.chg)}">${t.c - t.o >= 0 ? "+" : ""}${fmt(t.c - t.o, d)} ${pct(t.chg)}</span>`;
+  $("symHigh").textContent = fmt(t.h, d); $("symLow").textContent = fmt(t.l, d);
+  $("symVol").textContent = compact(t.v); $("symQVol").textContent = compact(t.q); $("symCount").textContent = t.n != null ? fmt(t.n, 0) : "—";
+  document.title = `${fmt(t.c, d)} ${t.chg >= 0 ? "▲" : "▼"} ${base}/${QUOTE} · Market Terminal`;
+  const ol = $("obLast"); ol.textContent = fmt(t.c, d); ol.className = "num " + (t.dir > 0 ? "up" : t.dir < 0 ? "down" : "");
+}
+function renderDepth(dp){
+  if (!dp) return; S.depth = dp;
+  const d = S.pdec, q = S.qdec, N = Math.max(5, Math.min(20, Math.floor($("asks").clientHeight / 19) || 12));
+  const asks = dp.asks.slice(0, N).map(x => [+x[0], +x[1]]), bids = dp.bids.slice(0, N).map(x => [+x[0], +x[1]]);
+  const cum = a => { let s = 0; return a.map(([p, v]) => (s += p * v, [p, v, s])); };
+  const A = cum(asks), B = cum(bids); const max = Math.max(A.at(-1)?.[2] || 0, B.at(-1)?.[2] || 0) || 1;
+  const row = ([p, v, s], c) => `<div class="ob-row" style="--w:${(s / max * 100).toFixed(1)}%"><span class="num ${c}">${fmt(p, d)}</span><span class="num">${fmt(v, q)}</span><span class="num muted">${compact(s)}</span></div>`;
+  $("obInfo").textContent = `${N} mức giá`;
+  $("asks").innerHTML = A.slice().reverse().map(r => row(r, "down")).join("");
+  $("bids").innerHTML = B.map(r => row(r, "up")).join("");
+  if (asks[0] && bids[0]) { const sp = asks[0][0] - bids[0][0]; $("obSpread").textContent = `Chênh lệch ${fmt(sp, d)} (${fmt(sp / asks[0][0] * 100, 3)}%)`; }
+  const bv = B.at(-1)?.[2] || 0, av = A.at(-1)?.[2] || 0, tot = bv + av || 1;
+  $("bidPct").textContent = `Mua ${fmt(bv / tot * 100, 1)}%`; $("askPct").textContent = `${fmt(av / tot * 100, 1)}% Bán`;
+  $("bidBar").style.width = (bv / tot * 100) + "%"; $("askBar").style.width = (av / tot * 100) + "%";
+}
+function pushTrades(list, initial = false){
+  const el = $("trades"), d = S.pdec, q = S.qdec;
+  const html = list.map(t => `<div class="tr-row${initial ? "" : " new"}"><span class="num ${t.m ? "down" : "up"}">${fmt(t.p, d)}</span><span class="num">${fmt(t.q, q)}</span><span class="num muted">${hhmmss(t.T)}</span></div>`).join("");
+  if (initial) el.innerHTML = html; else el.insertAdjacentHTML("afterbegin", html);
+  while (el.children.length > 60) el.lastElementChild.remove();
+}
+let tradeBuf = [];
+setInterval(() => { if (tradeBuf.length) { pushTrades(tradeBuf.reverse()); tradeBuf = []; } }, 250);
+
+async function loadSideData(){
+  const gen = S.gen, sym = S.sym;
+  try { const dp = await api("/api/v3/depth", {symbol:sym, limit:20}); if (gen === S.gen) renderDepth(dp); } catch {}
+  try { const tr = await api("/api/v3/aggTrades", {symbol:sym, limit:60});
+    if (gen === S.gen) pushTrades(tr.reverse().map(x => ({p:+x.p, q:+x.q, T:x.T, m:x.m})), true); } catch {}
+}
+
+/* =====================================================================
+   WEBSOCKET (dữ liệu thời gian thực) + dự phòng làm mới định kỳ
+   ===================================================================== */
+const WS = {sock:null, host:0, retry:0, subs:new Set(), id:1, alive:false, lastMsg:0};
+function symStreams(){ const s = S.sym.toLowerCase(); return [`${s}@kline_${S.tf}`, `${s}@depth20@1000ms`, `${s}@aggTrade`]; }
+function setStatus(kind, text){ $("dot").className = "dot " + kind; $("statusText").textContent = text; }
+function wsConnect(){
+  try { WS.sock?.close(); } catch {}
+  const streams = ["!miniTicker@arr", ...symStreams()];
+  const url = `${WS_HOSTS[WS.host]}/stream?streams=${streams.join("/")}`;
+  setStatus("warn", "Đang kết nối…");
+  let opened = false; const sock = new WebSocket(url); WS.sock = sock;
+  setTimeout(() => { if (!opened && WS.sock === sock) sock.close(); }, 8000);
+  sock.onopen = () => { opened = true; WS.alive = true; WS.retry = 0; WS.subs = new Set(symStreams()); WS.lastMsg = Date.now(); setStatus("live", "Trực tiếp"); };
+  sock.onmessage = ev => {
+    WS.lastMsg = Date.now();
+    let m; try { m = JSON.parse(ev.data); } catch { return; }
+    const st = m.stream, d = m.data; if (!st || !d) return;
+    if (st === "!miniTicker@arr") {
+      for (const x of d) if (acceptSymbol(x.s)) upsertTicker(x.s, x.c, x.o, x.h, x.l, x.v, x.q);
+      renderSymbar();
+    } else if (st.includes("@kline_")) onKline({...d.k, s:d.s});
+    else if (st.includes("@depth")) { if (st.startsWith(S.sym.toLowerCase())) renderDepth(d); }
+    else if (st.includes("@aggTrade")) { if (d.s === S.sym) tradeBuf.push({p:+d.p, q:+d.q, T:d.T, m:d.m}); }
+  };
+  sock.onclose = () => {
+    if (WS.sock !== sock) return;
+    WS.sock = null;
+    WS.alive = false;
+    if (!opened) WS.host = (WS.host + 1) % WS_HOSTS.length;   // không kết nối được -> thử máy chủ khác
+    WS.retry = Math.min(WS.retry + 1, 6);
+    setStatus("err", "Mất kết nối · làm mới mỗi 5 giây");
+    setTimeout(wsConnect, 1000 * 2 ** WS.retry);
+  };
+  sock.onerror = () => {};
+}
+function wsResubscribe(){
+  if (!WS.alive || WS.sock?.readyState !== 1) return;
+  const want = new Set(symStreams());
+  const del = [...WS.subs].filter(s => !want.has(s)), add = [...want].filter(s => !WS.subs.has(s));
+  if (del.length) WS.sock.send(JSON.stringify({method:"UNSUBSCRIBE", params:del, id:WS.id++}));
+  if (add.length) WS.sock.send(JSON.stringify({method:"SUBSCRIBE", params:add, id:WS.id++}));
+  WS.subs = want;
+}
+// Dự phòng khi WebSocket không hoạt động (mạng chặn, v.v.)
+setInterval(async () => {
+  const stale = !WS.alive || Date.now() - WS.lastMsg > 15000;
+  if (!stale || document.hidden) return;
+  if (WS.alive) setStatus("warn", "Dữ liệu chậm · đang làm mới");
+  try {
+    const [kl, dp] = await Promise.all([api("/api/v3/klines", {symbol:S.sym, interval:S.tf, limit:2}), api("/api/v3/depth", {symbol:S.sym, limit:20})]);
+    for (const k of kl) onKline({s:S.sym, i:S.tf, t:k[0], o:k[1], h:k[2], l:k[3], c:k[4], v:k[5]});
+    renderDepth(dp);
+  } catch {}
+}, 5000);
+setInterval(() => { if ((!WS.alive || Date.now() - WS.lastMsg > 15000) && !document.hidden) loadTickers().then(renderSymbar).catch(() => {}); }, 20000);
+
+/* =====================================================================
+   ĐIỀU KHIỂN
+   ===================================================================== */
+async function selectSymbol(s, pushHash = true){
+  s = s.toUpperCase();
+  if (s === S.sym && S.bars.length) return;
+  S.sym = s;
+  if (pushHash) history.replaceState(null, "", `#${s}/${S.tf}`);
+  for (const [k, el] of rowEls) el.classList.toggle("sel", k === s);
+  $("trades").innerHTML = ""; $("asks").innerHTML = ""; $("bids").innerHTML = ""; tradeBuf = [];
+  renderSymbar();
+  wsResubscribe();
+  await loadChart(); renderSymbar(); loadSideData();
+}
+function setTf(tf){
+  if (tf === S.tf) return; S.tf = tf; store.set("tf", tf);
+  history.replaceState(null, "", `#${S.sym}/${tf}`);
+  document.querySelectorAll("#tfs button").forEach(b => b.classList.toggle("on", b.dataset.tf === tf));
+  wsResubscribe(); loadChart();
+}
+$("tfs").innerHTML = TFS.map(([v, l]) => `<button data-tf="${v}" class="${v === S.tf ? "on" : ""}">${l}</button>`).join("");
+$("tfs").onclick = e => { const b = e.target.closest("button"); if (b) setTf(b.dataset.tf); };
+document.querySelectorAll("#types button").forEach(b => b.classList.toggle("on", b.dataset.type === S.type));
+$("types").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.type === S.type) return;
+  S.type = b.dataset.type; store.set("type", S.type);
+  document.querySelectorAll("#types button").forEach(x => x.classList.toggle("on", x === b));
+  if (S.bars.length) { buildMainSeries(); setAll(); } };
+
+(function buildIndicatorMenu(){
+  let html = "", grp = "";
+  for (const i of INDICATORS) { if (i.group !== grp) { grp = i.group; html += `<h4>${grp}</h4>`; }
+    html += `<label><input type="checkbox" data-ind="${i.id}" ${S.ind[i.id] ? "checked" : ""}><i style="background:${i.color}"></i>${i.name}</label>`; }
+  $("indMenu").innerHTML = html;
+  $("indMenu").onchange = e => {
+    const id = e.target.dataset.ind; if (!id) return;
+    S.ind[id] = e.target.checked;
+    if (S.ind[id] && (id === "rsi" || id === "macd")) { const other = id === "rsi" ? "macd" : "rsi"; S.ind[other] = false; $("indMenu").querySelector(`[data-ind=${other}]`).checked = false; }
+    store.set("ind", S.ind);
+    if (ser.vol) { applyVisibility(); updateLegend(); updatePaneLegend(); }
+  };
+})();
+$("indDD").querySelector("button").onclick = e => { e.stopPropagation(); $("indDD").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("indDD").contains(e.target)) $("indDD").classList.remove("open"); });
+function goLatest(){ paneUser = false; chart.timeScale().applyOptions({barSpacing:7}); chart.timeScale().scrollToRealTime(); requestAnimationFrame(syncRange); }
+$("fitBtn").onclick = goLatest;
+$("symStar").onclick = () => toggleFav(S.sym);
+
+document.querySelectorAll("#tabs .tab").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+$("tabs").onclick = e => { const b = e.target.closest(".tab"); if (!b) return; S.tab = b.dataset.tab; store.set("tab", S.tab);
+  $("q").value = ""; S.q = "";
+  document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x === b)); wlOrderDirty = true; $("wl").scrollTop = 0; };
+document.querySelector(".wl-head").onclick = e => { const s = e.target.closest("[data-sort]"); if (!s) return;
+  const key = s.dataset.sort; S.sort = {key, dir: S.sort.key === key ? -S.sort.dir : (key === "sym" ? 1 : -1)}; store.set("sort", S.sort);
+  if (!["all","fav"].includes(S.tab)) { S.tab = "all"; document.querySelectorAll("#tabs .tab").forEach(x => x.classList.toggle("on", x.dataset.tab === "all")); }
+  wlOrderDirty = true; };
+let qTimer; $("q").oninput = e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.q = e.target.value; wlOrderDirty = true; }, 120); };
+$("q").onkeydown = e => {
+  if (e.key === "Escape") { e.target.value = ""; S.q = ""; wlOrderDirty = true; e.target.blur(); }
+  if (e.key === "Enter") { const first = visibleList()[0]; if (first) { selectSymbol(first.s); e.target.blur(); closeWatch(); } }
+};
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement.tagName !== "INPUT") { e.preventDefault(); openWatch(); $("q").focus(); } });
+function openWatch(){ $("watch").classList.add("open"); $("scrim").classList.add("show"); }
+function closeWatch(){ $("watch").classList.remove("open"); $("scrim").classList.remove("show"); }
+$("openWatch").onclick = openWatch; $("scrim").onclick = closeWatch;
+window.addEventListener("hashchange", () => { const m = location.hash.slice(1).toUpperCase().split("/"); if (m[0]) selectSymbol(m[0].endsWith(QUOTE) ? m[0] : m[0] + QUOTE, false); });
+
+setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString("vi-VN", {hour12:false}); }, 1000);
+
+/* =====================================================================
+   KHỞI ĐỘNG
+   ===================================================================== */
+(async function init(){
+  history.replaceState(null, "", `#${S.sym}/${S.tf}`);
+  requestAnimationFrame(wlFrame);
+  const chartP = loadChart().then(() => { renderSymbar(); loadSideData(); });
+  try { await loadTickers(); renderSymbar(); }
+  catch (e) { $("wl").innerHTML = `<div class="empty">Không tải được danh sách mã.<br><span class="muted">${esc(e.message || e)}</span><br><br><button class="btn" onclick="location.reload()">Tải lại</button></div>`;
+    setStatus("err", "Không kết nối được Binance"); }
+  await chartP;
+  wsConnect();
+})();
+</script>
+</body>
+</html>

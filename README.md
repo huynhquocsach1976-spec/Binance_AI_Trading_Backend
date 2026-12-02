@@ -25,6 +25,8 @@ send_email.py           Gửi email báo cáo
 
 history_page.py, history.html               Trang /history
 binance_market_page.py, binance_market.html Trang /binance-market
+terminal_page.py, terminal.html             Trang /terminal – bảng theo dõi thị trường
+lightweight-charts.js                       Thư viện biểu đồ TradingView Lightweight Charts v4.2.3 (Apache-2.0)
 
 research/               Script nghiên cứu chạy tay hoặc bằng GitHub Actions
   download_history.py, download_binance_vision.py   Tải dữ liệu lịch sử
@@ -44,6 +46,17 @@ uvicorn main:app --reload
 ```
 
 Các script nghiên cứu chạy từ **thư mục gốc** của dự án, ví dụ: `python research/walk_forward.py`.
+
+## Trang theo dõi thị trường `/terminal`
+
+Mở `https://<tên-app>.onrender.com/terminal` (có thể thêm mã và khung thời gian: `/terminal#ETHUSDT/4h`).
+
+- Danh sách toàn bộ cặp `/USDT` (bỏ stablecoin, token đòn bẩy), giá và % 24h cập nhật trực tiếp; tab ★ Yêu thích, Top tăng, Top giảm, KL lớn; tìm mã (phím `/`); sắp xếp theo cột.
+- Biểu đồ nến 1m → 1 tháng, kiểu Nến / Heikin Ashi / Đường / Vùng; kéo về trái để tải thêm lịch sử.
+- Chỉ báo: MA20, EMA50, EMA200, Bollinger (20,2), Khối lượng, RSI 14 hoặc MACD (12,26,9) ở khung dưới.
+- Sổ lệnh (độ sâu, chênh lệch, tỷ lệ mua/bán) và giao dịch gần nhất theo thời gian thực.
+- Dữ liệu lấy thẳng từ API công khai của Binance trên trình duyệt người xem (không dùng khóa API). Dự phòng: `data-api.binance.vision` nếu `api.binance.com` bị chặn; nếu WebSocket hỏng thì tự làm mới mỗi 5 giây.
+- Mã yêu thích và tùy chọn được lưu trong trình duyệt.
 
 ## Biến môi trường (đặt trên Render)
 
