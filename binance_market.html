@@ -260,6 +260,54 @@
             color: #94a3b8;
         }
 
+        .mode-note {
+            display: none;
+            margin: -6px 0 16px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 13.5px;
+            line-height: 1.5;
+        }
+
+        .mode-note.show {
+            display: block;
+        }
+
+        /* vị trí giá trong khoảng đáy–đỉnh 24h */
+        .range {
+            text-align: right;
+            min-width: 0;
+        }
+
+        .rng {
+            position: relative;
+            height: 6px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #fecaca, #e2e8f0 50%, #bbf7d0);
+            margin: 4px 0 5px auto;
+            max-width: 140px;
+        }
+
+        .rng i {
+            position: absolute;
+            top: -3px;
+            width: 4px;
+            height: 12px;
+            margin-left: -2px;
+            border-radius: 2px;
+            background: #0f172a;
+        }
+
+        .rng-txt {
+            font-size: 10.5px;
+            color: #94a3b8;
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+
         .up {
             color: #16a34a;
         }
@@ -351,6 +399,10 @@
                 display: none;
             }
 
+            .coin .range {
+                display: none;
+            }
+
             .base {
                 font-size: 14.5px;
             }
@@ -385,6 +437,11 @@
             <option value="100">100 mã</option>
         </select>
 
+        <select id="modeSelect" onchange="renderMarket()" title="Cách xếp hạng">
+            <option value="change" selected>Xếp theo: % thay đổi 24h</option>
+            <option value="range">Xếp theo: so với đáy / đỉnh 24h</option>
+        </select>
+
         <select id="volSelect" onchange="renderMarket()" title="Khối lượng giao dịch 24h tối thiểu">
             <option value="0">KL: Tất cả</option>
             <option value="1000000">KL ≥ 1 triệu $</option>
@@ -406,6 +463,8 @@
     </div>
 
 
+    <div class="mode-note" id="modeNote"></div>
+
     <div class="columns">
 
         <!-- ================================================= -->
@@ -415,7 +474,7 @@
         <div class="panel">
 
             <div class="panel-header up-header">
-                <span>📈 MÃ ĐANG TĂNG</span>
+                <span id="upTitle">📈 MÃ ĐANG TĂNG</span>
                 <span class="count" id="upCount"></span>
             </div>
 
@@ -436,7 +495,7 @@
         <div class="panel">
 
             <div class="panel-header down-header">
-                <span>📉 MÃ ĐANG GIẢM</span>
+                <span id="downTitle">📉 MÃ ĐANG GIẢM</span>
                 <span class="count" id="downCount"></span>
             </div>
 
@@ -772,57 +831,54 @@
             });
 
 
-        // =====================================================
-        // TĂNG
-        // =====================================================
+        const mode = document.getElementById("modeSelect").value;
+        const note = document.getElementById("modeNote");
 
-        const up =
-            filtered
-                .filter(
-                    item =>
-                        Number(
-                            item.priceChangePercent
-                        ) > 0
-                )
-                .sort(
-                    (a, b) =>
-                        Number(b.priceChangePercent)
-                        -
-                        Number(a.priceChangePercent)
-                )
+        let up, down;
+
+        if (mode === "range") {
+
+            // So với đáy / đỉnh trong 24 giờ (coin không có giá trần/sàn cố định như chứng khoán)
+            const withRange = filtered.map(item => {
+                const last = Number(item.lastPrice), hi = Number(item.highPrice), lo = Number(item.lowPrice);
+                return {
+                    ...item,
+                    fromLow: lo > 0 ? (last - lo) / lo * 100 : 0,
+                    fromHigh: hi > 0 ? (hi - last) / hi * 100 : 0,
+                    pos: hi > lo ? (last - lo) / (hi - lo) * 100 : 50
+                };
+            });
+
+            up = withRange.filter(x => x.fromLow > 0).sort((a, b) => b.fromLow - a.fromLow).slice(0, limit);
+            down = withRange.filter(x => x.fromHigh > 0).sort((a, b) => b.fromHigh - a.fromHigh).slice(0, limit);
+
+            document.getElementById("upTitle").textContent = "📈 BẬT LÊN TỪ ĐÁY 24H";
+            document.getElementById("downTitle").textContent = "📉 RƠI TỪ ĐỈNH 24H";
+            note.innerHTML = "<b>Đáy / đỉnh</b> = giá thấp nhất / cao nhất trong 24 giờ qua. " +
+                "Bên trái: đã tăng bao nhiêu % từ đáy. Bên phải: đã giảm bao nhiêu % từ đỉnh. " +
+                "Thanh nhỏ cho biết giá hiện tại đang gần đáy (trái) hay gần đỉnh (phải). " +
+                "Chỉ để tham khảo, không phải tín hiệu mua/bán.";
+            note.classList.add("show");
+
+        } else {
+
+            up = filtered
+                .filter(item => Number(item.priceChangePercent) > 0)
+                .sort((a, b) => Number(b.priceChangePercent) - Number(a.priceChangePercent))
                 .slice(0, limit);
 
-
-        // =====================================================
-        // GIẢM
-        // =====================================================
-
-        const down =
-            filtered
-                .filter(
-                    item =>
-                        Number(
-                            item.priceChangePercent
-                        ) < 0
-                )
-                .sort(
-                    (a, b) =>
-                        Number(a.priceChangePercent)
-                        -
-                        Number(b.priceChangePercent)
-                )
+            down = filtered
+                .filter(item => Number(item.priceChangePercent) < 0)
+                .sort((a, b) => Number(a.priceChangePercent) - Number(b.priceChangePercent))
                 .slice(0, limit);
 
+            document.getElementById("upTitle").textContent = "📈 MÃ ĐANG TĂNG";
+            document.getElementById("downTitle").textContent = "📉 MÃ ĐANG GIẢM";
+            note.classList.remove("show");
+        }
 
-        renderList(
-            "upList",
-            up
-        );
-
-        renderList(
-            "downList",
-            down
-        );
+        renderList("upList", up, mode);
+        renderList("downList", down, mode);
 
     }
 
@@ -844,8 +900,11 @@
 
     function renderList(
         elementId,
-        list
+        list,
+        mode = "change"
     ) {
+        const isUp = elementId === "upList";
+        const ranged = mode === "range";
 
         const element = document.getElementById(elementId);
         const countEl = document.getElementById(elementId === "upList" ? "upCount" : "downCount");
@@ -861,14 +920,20 @@
                 <span>#</span>
                 <span>Mã</span>
                 <span class="r">Giá (USDT)</span>
-                <span class="r">24h</span>
-                <span class="r">Khối lượng</span>
+                <span class="r">${ranged ? (isUp ? "Từ đáy" : "Từ đỉnh") : "24h"}</span>
+                <span class="r">${ranged ? "Đáy ↔ Đỉnh 24h" : "Khối lượng"}</span>
             </div>`;
 
         element.innerHTML = head + list.map((item, i) => {
 
-            const change = Number(item.priceChangePercent);
+            const change = ranged ? (isUp ? item.fromLow : -item.fromHigh) : Number(item.priceChangePercent);
             const cls = change >= 0 ? "up" : "down";
+            const lastCol = ranged
+                ? `<div class="range">
+                        <div class="rng"><i style="left:${Math.max(0, Math.min(100, item.pos)).toFixed(1)}%"></i></div>
+                        <div class="rng-txt">${formatPrice(item.lowPrice)} ↔ ${formatPrice(item.highPrice)}</div>
+                   </div>`
+                : `<span class="volume r">${formatVolume(item.quoteVolume)}<small>USDT</small></span>`;
             const base = escapeHtml(item.symbol.slice(0, -4));
             const initials = base.replace(/^\d+/, "").slice(0, 3) || base.slice(0, 3);
 
@@ -884,7 +949,7 @@
                     </div>
                     <span class="price r">${formatPrice(item.lastPrice)}</span>
                     <span class="pill ${cls}">${change >= 0 ? "+" : ""}${change.toFixed(2)}%</span>
-                    <span class="volume r">${formatVolume(item.quoteVolume)}<small>USDT</small></span>
+                    ${lastCol}
                 </div>`;
 
         }).join("");
