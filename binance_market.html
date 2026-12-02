@@ -243,6 +243,13 @@
             <option value="100">100 mã</option>
         </select>
 
+        <select id="volSelect" onchange="renderMarket()" title="Khối lượng giao dịch 24h tối thiểu">
+            <option value="0">KL: Tất cả</option>
+            <option value="1000000">KL ≥ 1 triệu $</option>
+            <option value="10000000" selected>KL ≥ 10 triệu $</option>
+            <option value="50000000">KL ≥ 50 triệu $</option>
+        </select>
+
         <input
             id="searchInput"
             type="text"
@@ -338,8 +345,31 @@
     // CONFIG
     // ========================================================
 
-    const BINANCE_API =
-        "https://api.binance.com/api/v3/ticker/24hr";
+    // Thử lần lượt: api.binance.com rồi máy chủ dữ liệu công khai của Binance (dự phòng khi bị chặn)
+    const BINANCE_APIS = [
+        "https://api.binance.com/api/v3/ticker/24hr",
+        "https://data-api.binance.vision/api/v3/ticker/24hr"
+    ];
+
+    async function fetchTickers() {
+        let lastError;
+        for (const url of BINANCE_APIS) {
+            try {
+                const response = await fetch(url, { method: "GET", cache: "no-store" });
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return await response.json();
+            } catch (error) {
+                lastError = error;
+            }
+        }
+        throw lastError;
+    }
+
+    // Stablecoin / tiền pháp định – không phải coin để giao dịch tăng giảm
+    const STABLE = new Set([
+        "USDT", "USDC", "FDUSD", "TUSD", "BUSD", "DAI", "USDP", "USDD", "PYUSD",
+        "EUR", "TRY", "BRL", "GBP", "AUD", "UST", "XUSD", "USD1", "AEUR", "EURI", "BFUSD", "USDE", "RLUSD"
+    ]);
 
 
     let marketData = [];
@@ -470,24 +500,8 @@
 
         try {
 
-            const response =
-                await fetch(
-                    BINANCE_API,
-                    {
-                        method: "GET",
-                        cache: "no-store"
-                    }
-                );
-
-            if (!response.ok) {
-
-                throw new Error(
-                    "HTTP " + response.status
-                );
-            }
-
             const data =
-                await response.json();
+                await fetchTickers();
 
 
             // =================================================
@@ -514,21 +528,18 @@
             // LOẠI MỘT SỐ TOKEN KHÔNG PHÙ HỢP
             // =================================================
 
-            const excluded = [
-                "USDCUSDT",
-                "FDUSDUSDT",
-                "TUSDUSDT",
-                "USDPUSDT",
-                "DAIUSDT"
-            ];
+            const now = Date.now();
 
             marketData =
-                marketData.filter(
-                    item =>
-                        !excluded.includes(
-                            item.symbol
-                        )
-                );
+                marketData.filter(item => {
+                    const base = item.symbol.slice(0, -4);
+                    if (STABLE.has(base)) return false;                 // stablecoin
+                    if (/(UP|DOWN|BULL|BEAR)$/.test(base)) return false; // token đòn bẩy
+                    // Mã đã ngừng giao dịch: Binance vẫn trả về nhưng giá "đứng" từ lâu
+                    if (Number(item.closeTime) && now - Number(item.closeTime) > 3600 * 1000) return false;
+                    if (Number(item.count) === 0) return false;
+                    return true;
+                });
 
 
             status.innerText =
@@ -592,8 +603,20 @@
             );
 
 
+        const minVol =
+            Number(
+                document
+                    .getElementById("volSelect")
+                    .value
+            );
+
         let filtered =
             marketData.filter(item => {
+
+                if (Number(item.quoteVolume) < minVol) {
+                    return false;
+                }
+
 
                 if (!search) {
                     return true;
