@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-02 21:14",
+ "updated_vn": "2026-12-03 05:30",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 1000.0,
- "in_positions": 0,
+ "cash": 900.0,
+ "in_positions": 100.0,
  "equity_at_cost": 1000.0,
  "realized_pnl": 0,
  "all": {
@@ -17,7 +17,7 @@
   "avg_loss": null
  },
  "today": {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "trades": 0,
   "wins": 0,
   "losses": 0,
@@ -28,7 +28,18 @@
  },
  "by_day": [],
  "by_week": [],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "ANTBUSDT",
+   "t": 1796250650508,
+   "entry": 111.925935,
+   "qty": 0.8925545272416086,
+   "usdt_in": 100.0,
+   "tp": 113.60482402499998,
+   "sl": 110.24704597499999,
+   "why": "RSI 58, ATR 0.92%, từ đáy +5.9%, 24h +2.8%"
+  }
+ ],
  "recent": [],
  "config": {
   "TRADE_USDT": 100.0,
@@ -43,9 +54,9 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Sau 21:00 -> không mở lệnh mới."
+ "last_events": [
+  "MUA ANTBUSDT giá 111.926 (100 USDT) | chốt lời 113.605 (+1.5%) | dừng lỗ 110.247 (−1.5%) | RSI 58, ATR 0.92%, từ đáy +5.9%, 24h +2.8%"
  ],
- "runs": 1
+ "last_notes": [],
+ "runs": 2
 }
