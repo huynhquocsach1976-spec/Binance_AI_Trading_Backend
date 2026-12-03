@@ -1,23 +1,23 @@
 {
- "updated_vn": "2026-12-03 05:30",
+ "updated_vn": "2026-12-04 04:38",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 900.0,
- "in_positions": 100.0,
- "equity_at_cost": 1000.0,
- "realized_pnl": 0,
+ "cash": 798.2539,
+ "in_positions": 200.0,
+ "equity_at_cost": 998.2539,
+ "realized_pnl": -1.7461,
  "all": {
-  "trades": 0,
+  "trades": 1,
   "wins": 0,
-  "losses": 0,
-  "win_rate": null,
-  "pnl": 0,
+  "losses": 1,
+  "win_rate": 0.0,
+  "pnl": -1.7461,
   "avg_win": null,
-  "avg_loss": null
+  "avg_loss": -1.7461
  },
  "today": {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "trades": 0,
   "wins": 0,
   "losses": 0,
@@ -26,21 +26,69 @@
   "avg_win": null,
   "avg_loss": null
  },
- "by_day": [],
- "by_week": [],
- "positions": [
+ "by_day": [
   {
-   "symbol": "ANTBUSDT",
-   "t": 1796250650508,
-   "entry": 111.925935,
-   "qty": 0.8925545272416086,
-   "usdt_in": 100.0,
-   "tp": 113.60482402499998,
-   "sl": 110.24704597499999,
-   "why": "RSI 58, ATR 0.92%, từ đáy +5.9%, 24h +2.8%"
+   "date": "2026-12-03",
+   "trades": 1,
+   "wins": 0,
+   "losses": 1,
+   "win_rate": 0.0,
+   "pnl": -1.7461,
+   "avg_win": null,
+   "avg_loss": -1.7461
   }
  ],
- "recent": [],
+ "by_week": [
+  {
+   "week": "2026-W49",
+   "range": "30/11 – 06/12/2026",
+   "trades": 1,
+   "wins": 0,
+   "losses": 1,
+   "win_rate": 0.0,
+   "pnl": -1.7461,
+   "avg_win": null,
+   "avg_loss": -1.7461
+  }
+ ],
+ "positions": [
+  {
+   "symbol": "ETHUSDT",
+   "t": 1796333889056,
+   "entry": 1634.967075,
+   "qty": 0.06110214788270278,
+   "usdt_in": 100.0,
+   "tp": 1659.4915811249998,
+   "sl": 1610.442568875,
+   "why": "RSI 67, ATR 1.36%, từ đáy +10.6%, 24h -1.4%"
+  },
+  {
+   "symbol": "SOLUSDT",
+   "t": 1796333889056,
+   "entry": 69.164565,
+   "qty": 1.4443812377045964,
+   "usdt_in": 100.0,
+   "tp": 70.202033475,
+   "sl": 68.127096525,
+   "why": "RSI 64, ATR 1.47%, từ đáy +11.1%, 24h -3.5%"
+  }
+ ],
+ "recent": [
+  {
+   "open_vn": "2026-12-03 05:30",
+   "close_vn": "2026-12-03 07:14",
+   "symbol": "ANTBUSDT",
+   "entry": "111.925935",
+   "exit": "110.1919225",
+   "qty": "0.8925545272",
+   "usdt_in": "100.0000",
+   "usdt_out": "98.2539",
+   "pnl_usdt": "-1.7461",
+   "pnl_pct": "-1.746",
+   "reason": "DỪNG LỖ",
+   "hold_min": "104"
+  }
+ ],
  "config": {
   "TRADE_USDT": 100.0,
   "MAX_POS": 2,
@@ -55,8 +103,10 @@
   "DAY_END": "23:30"
  },
  "last_events": [
-  "MUA ANTBUSDT giá 111.926 (100 USDT) | chốt lời 113.605 (+1.5%) | dừng lỗ 110.247 (−1.5%) | RSI 58, ATR 0.92%, từ đáy +5.9%, 24h +2.8%"
+  "BÁN ANTBUSDT giá 110.192 (DỪNG LỖ) -> LỖ -1.75 USDT (-1.75%)",
+  "MUA ETHUSDT giá 1634.97 (100 USDT) | chốt lời 1659.49 (+1.5%) | dừng lỗ 1610.44 (−1.5%) | RSI 67, ATR 1.36%, từ đáy +10.6%, 24h -1.4%",
+  "MUA SOLUSDT giá 69.1646 (100 USDT) | chốt lời 70.202 (+1.5%) | dừng lỗ 68.1271 (−1.5%) | RSI 64, ATR 1.47%, từ đáy +11.1%, 24h -3.5%"
  ],
  "last_notes": [],
- "runs": 2
+ "runs": 3
 }
