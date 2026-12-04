@@ -3,21 +3,17 @@
  "cash": 997.8049954015,
  "positions": [],
  "day": {
-  "date": "2026-12-04",
-  "trades": 2,
-  "pnl": -2.1950045984999775,
-  "closed_symbols": [
-   "ANTBUSDT",
-   "ETHUSDT",
-   "SOLUSDT"
-  ]
+  "date": "2026-12-05",
+  "trades": 0,
+  "pnl": 0.0,
+  "closed_symbols": []
  },
  "last_report_date": "2026-12-04",
- "runs": 37,
- "last_run_vn": "2026-12-04 23:46",
+ "runs": 38,
+ "last_run_vn": "2026-12-05 00:01",
  "last_events": [],
  "last_notes": [
-  "Sau 21:00 -> không mở lệnh mới."
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
   {
@@ -382,6 +378,17 @@
    "cash": 997.8,
    "trades_today": 2,
    "pnl_today": -2.195
+  },
+  {
+   "t": "2026-12-05 00:01",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.8,
+   "trades_today": 0,
+   "pnl_today": 0.0
   }
  ]
 }
