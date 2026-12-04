@@ -22,6 +22,8 @@ from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import intraday_bot as bot  # noqa: E402  (dùng chung quy tắc với bot thật)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import intraday_strategies as ideas  # noqa: E402  (các ý tưởng khác)
 
 DATA_URL = os.environ.get("BT_DATA_URL", "https://data.binance.vision/data/spot/monthly/klines")
 OUT = os.environ.get("BT_OUT", "intraday_data/backtest")
@@ -231,6 +233,8 @@ def fmt(s):
 def main():
     t0 = time.time()
     months = months_back(MONTHS)
+    if not load_month("BTCUSDT", months[-1]):        # Binance chưa công bố tháng gần nhất -> lùi thêm 1 tháng
+        months = months_back(MONTHS + 1)[:-1]
     print(f"Tải dữ liệu 15 phút {months[0]} → {months[-1]} cho {len(SYMBOLS)} mã…")
     data = load_all(months)
     if not data:
@@ -248,6 +252,8 @@ def main():
                          test=stats(tr_test), by_month=by_month(tr_all), by_symbol=by_symbol(tr_all)))
         print(f"  +{tp}% / −{sl}%: {fmt(rows[-1]['all'])}")
 
+    print("Thử các ý tưởng mới…")
+    idea_results, ref = ideas.run_ideas(data, split, stats, by_month)
     cur = rows[0]
     best = max(rows, key=lambda r: (r["learn"]["pnl"] if r["learn"]["trades"] >= 30 else -1e9))
     result = dict(generated_vn=datetime.now(VN).strftime("%Y-%m-%d %H:%M"), months=months, symbols=sorted(data),
@@ -256,7 +262,8 @@ def main():
                   rules=dict(TRADE_USDT=bot.TRADE_USDT, MAX_POS=bot.MAX_POS, FEE_PCT=bot.FEE_PCT, SLIPPAGE_PCT=bot.SLIPPAGE_PCT,
                              MAX_TRADES_DAY=bot.MAX_TRADES_DAY, DAILY_LOSS_PCT=bot.DAILY_LOSS_PCT, MAX_HOLD_H=bot.MAX_HOLD_H,
                              NO_NEW_AFTER=bot.NO_NEW_AFTER, DAY_END=bot.DAY_END, MIN_VOL=bot.MIN_VOL),
-                  variants=rows, best_on_learn=dict(tp=best["tp"], sl=best["sl"]), seconds=round(time.time() - t0))
+                  variants=rows, best_on_learn=dict(tp=best["tp"], sl=best["sl"]), ideas=idea_results, btc_hold=ref,
+                  seconds=round(time.time() - t0))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, "backtest.json"), "w") as f:
         json.dump(result, f, ensure_ascii=False, indent=1)
@@ -273,6 +280,7 @@ def main():
     md += [f"| {k} | {v['trades']} | {v['win_rate']}% | {v['pnl']:+.2f} |" for k, v in cur["by_month"].items()]
     md += ["", "## Cài đặt đang dùng – theo mã (lỗ nhiều nhất trước)", "| Mã | Lệnh | Lời/lỗ |", "|---|---|---|"]
     md += [f"| {k} | {v['trades']} | {v['pnl']:+.2f} |" for k, v in cur["by_symbol"].items()]
+    md += ideas.report_lines(idea_results, ref, fmt)
     with open(os.path.join(OUT, "REPORT.md"), "w") as f:
         f.write("\n".join(md) + "\n")
     print(f"Xong sau {result['seconds']} giây. Kết quả: {OUT}/REPORT.md")
