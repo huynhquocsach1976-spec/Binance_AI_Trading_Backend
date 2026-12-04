@@ -1,0 +1,1679 @@
+{
+ "generated_vn": "2026-12-04 14:55",
+ "months": [
+  "2026-06",
+  "2026-07",
+  "2026-08",
+  "2026-09",
+  "2026-10",
+  "2026-11"
+ ],
+ "symbols": [
+  "AAVEUSDT",
+  "ADAUSDT",
+  "APTUSDT",
+  "ARBUSDT",
+  "ATOMUSDT",
+  "AVAXUSDT",
+  "BCHUSDT",
+  "BNBUSDT",
+  "BTCUSDT",
+  "DOGEUSDT",
+  "DOTUSDT",
+  "ENAUSDT",
+  "ETCUSDT",
+  "ETHUSDT",
+  "FETUSDT",
+  "FILUSDT",
+  "INJUSDT",
+  "LINKUSDT",
+  "LTCUSDT",
+  "NEARUSDT",
+  "OPUSDT",
+  "PEPEUSDT",
+  "SHIBUSDT",
+  "SOLUSDT",
+  "SUIUSDT",
+  "TRXUSDT",
+  "UNIUSDT",
+  "WIFUSDT",
+  "XLMUSDT",
+  "XRPUSDT"
+ ],
+ "learn_period": [
+  "2026-06-01",
+  "2026-09-11"
+ ],
+ "test_period": [
+  "2026-09-11",
+  "2026-11-01"
+ ],
+ "rules": {
+  "TRADE_USDT": 100.0,
+  "MAX_POS": 2,
+  "FEE_PCT": 0.1,
+  "SLIPPAGE_PCT": 0.05,
+  "MAX_TRADES_DAY": 6,
+  "DAILY_LOSS_PCT": 3.0,
+  "MAX_HOLD_H": 8.0,
+  "NO_NEW_AFTER": "21:00",
+  "DAY_END": "23:30",
+  "MIN_VOL": 10000000.0
+ },
+ "variants": [
+  {
+   "tp": 1.5,
+   "sl": 1.5,
+   "current": true,
+   "all": {
+    "trades": 861,
+    "win_rate": 41.0,
+    "pnl": -342.47,
+    "ret_pct": -34.25,
+    "avg": -0.398,
+    "pf": 0.55,
+    "max_dd": -343.77,
+    "weeks": 22,
+    "weeks_pos": 5.0,
+    "by_reason": {
+     "CHỐT LỜI": 313,
+     "DỪNG LỖ": 399,
+     "HẾT GIỜ": 142,
+     "CUỐI NGÀY": 7
+    }
+   },
+   "learn": {
+    "trades": 562,
+    "win_rate": 40.9,
+    "pnl": -218.27,
+    "ret_pct": -21.83,
+    "avg": -0.388,
+    "pf": 0.55,
+    "max_dd": -219.97,
+    "weeks": 15,
+    "weeks_pos": 7.0,
+    "by_reason": {
+     "CHỐT LỜI": 198,
+     "DỪNG LỖ": 249,
+     "HẾT GIỜ": 109,
+     "CUỐI NGÀY": 6
+    }
+   },
+   "test": {
+    "trades": 299,
+    "win_rate": 41.1,
+    "pnl": -124.2,
+    "ret_pct": -12.42,
+    "avg": -0.415,
+    "pf": 0.55,
+    "max_dd": -125.5,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "CHỐT LỜI": 115,
+     "DỪNG LỖ": 150,
+     "HẾT GIỜ": 33,
+     "CUỐI NGÀY": 1
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 174,
+     "win_rate": 39.7,
+     "pnl": -75.16
+    },
+    "2026-07": {
+     "trades": 173,
+     "win_rate": 39.9,
+     "pnl": -67.71
+    },
+    "2026-08": {
+     "trades": 150,
+     "win_rate": 40.7,
+     "pnl": -63.06
+    },
+    "2026-09": {
+     "trades": 178,
+     "win_rate": 44.4,
+     "pnl": -61.79
+    },
+    "2026-10": {
+     "trades": 183,
+     "win_rate": 40.4,
+     "pnl": -72.55
+    },
+    "2026-11": {
+     "trades": 3,
+     "win_rate": 33.3,
+     "pnl": -2.2
+    }
+   },
+   "by_symbol": {
+    "ADAUSDT": {
+     "trades": 57,
+     "pnl": -42.43
+    },
+    "NEARUSDT": {
+     "trades": 76,
+     "pnl": -32.04
+    },
+    "UNIUSDT": {
+     "trades": 75,
+     "pnl": -30.94
+    },
+    "PEPEUSDT": {
+     "trades": 60,
+     "pnl": -30.6
+    },
+    "SUIUSDT": {
+     "trades": 51,
+     "pnl": -26.44
+    },
+    "ENAUSDT": {
+     "trades": 69,
+     "pnl": -24.47
+    },
+    "AVAXUSDT": {
+     "trades": 45,
+     "pnl": -20.0
+    },
+    "ETHUSDT": {
+     "trades": 19,
+     "pnl": -16.71
+    },
+    "LINKUSDT": {
+     "trades": 41,
+     "pnl": -14.85
+    },
+    "ARBUSDT": {
+     "trades": 19,
+     "pnl": -14.12
+    },
+    "FETUSDT": {
+     "trades": 33,
+     "pnl": -13.16
+    },
+    "BCHUSDT": {
+     "trades": 25,
+     "pnl": -12.8
+    },
+    "XLMUSDT": {
+     "trades": 42,
+     "pnl": -12.32
+    },
+    "DOTUSDT": {
+     "trades": 19,
+     "pnl": -11.06
+    },
+    "XRPUSDT": {
+     "trades": 21,
+     "pnl": -9.44
+    },
+    "INJUSDT": {
+     "trades": 24,
+     "pnl": -5.39
+    },
+    "OPUSDT": {
+     "trades": 6,
+     "pnl": -4.39
+    },
+    "AAVEUSDT": {
+     "trades": 49,
+     "pnl": -4.12
+    },
+    "DOGEUSDT": {
+     "trades": 17,
+     "pnl": -4.08
+    },
+    "LTCUSDT": {
+     "trades": 37,
+     "pnl": -2.87
+    },
+    "BTCUSDT": {
+     "trades": 7,
+     "pnl": -2.82
+    },
+    "BNBUSDT": {
+     "trades": 9,
+     "pnl": -2.76
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "FILUSDT": {
+     "trades": 13,
+     "pnl": -1.62
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -0.9
+    },
+    "APTUSDT": {
+     "trades": 17,
+     "pnl": -0.69
+    },
+    "SOLUSDT": {
+     "trades": 25,
+     "pnl": 0.28
+    }
+   }
+  },
+  {
+   "tp": 1.0,
+   "sl": 1.0,
+   "current": false,
+   "all": {
+    "trades": 881,
+    "win_rate": 40.2,
+    "pnl": -343.81,
+    "ret_pct": -34.38,
+    "avg": -0.39,
+    "pf": 0.45,
+    "max_dd": -344.61,
+    "weeks": 22,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "CHỐT LỜI": 346,
+     "DỪNG LỖ": 483,
+     "HẾT GIỜ": 49,
+     "CUỐI NGÀY": 3
+    }
+   },
+   "learn": {
+    "trades": 577,
+    "win_rate": 38.3,
+    "pnl": -242.31,
+    "ret_pct": -24.23,
+    "avg": -0.42,
+    "pf": 0.42,
+    "max_dd": -243.9,
+    "weeks": 15,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "CHỐT LỜI": 215,
+     "DỪNG LỖ": 322,
+     "HẾT GIỜ": 37,
+     "CUỐI NGÀY": 3
+    }
+   },
+   "test": {
+    "trades": 304,
+    "win_rate": 43.8,
+    "pnl": -101.5,
+    "ret_pct": -10.15,
+    "avg": -0.334,
+    "pf": 0.51,
+    "max_dd": -101.5,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "DỪNG LỖ": 161,
+     "CHỐT LỜI": 131,
+     "HẾT GIỜ": 12
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 174,
+     "win_rate": 36.2,
+     "pnl": -81.73
+    },
+    "2026-07": {
+     "trades": 180,
+     "win_rate": 38.9,
+     "pnl": -78.02
+    },
+    "2026-08": {
+     "trades": 158,
+     "win_rate": 37.3,
+     "pnl": -62.59
+    },
+    "2026-09": {
+     "trades": 178,
+     "win_rate": 42.7,
+     "pnl": -65.29
+    },
+    "2026-10": {
+     "trades": 186,
+     "win_rate": 45.2,
+     "pnl": -54.03
+    },
+    "2026-11": {
+     "trades": 5,
+     "win_rate": 40.0,
+     "pnl": -2.15
+    }
+   },
+   "by_symbol": {
+    "PEPEUSDT": {
+     "trades": 61,
+     "pnl": -36.06
+    },
+    "NEARUSDT": {
+     "trades": 81,
+     "pnl": -33.45
+    },
+    "SUIUSDT": {
+     "trades": 56,
+     "pnl": -28.91
+    },
+    "UNIUSDT": {
+     "trades": 73,
+     "pnl": -27.65
+    },
+    "ADAUSDT": {
+     "trades": 63,
+     "pnl": -27.32
+    },
+    "LINKUSDT": {
+     "trades": 44,
+     "pnl": -23.11
+    },
+    "ENAUSDT": {
+     "trades": 59,
+     "pnl": -21.51
+    },
+    "XLMUSDT": {
+     "trades": 36,
+     "pnl": -17.31
+    },
+    "AVAXUSDT": {
+     "trades": 37,
+     "pnl": -16.5
+    },
+    "ETHUSDT": {
+     "trades": 26,
+     "pnl": -14.68
+    },
+    "BCHUSDT": {
+     "trades": 19,
+     "pnl": -12.7
+    },
+    "LTCUSDT": {
+     "trades": 37,
+     "pnl": -11.08
+    },
+    "SOLUSDT": {
+     "trades": 29,
+     "pnl": -10.73
+    },
+    "FETUSDT": {
+     "trades": 34,
+     "pnl": -9.68
+    },
+    "APTUSDT": {
+     "trades": 11,
+     "pnl": -9.63
+    },
+    "SHIBUSDT": {
+     "trades": 7,
+     "pnl": -6.69
+    },
+    "AAVEUSDT": {
+     "trades": 52,
+     "pnl": -6.31
+    },
+    "FILUSDT": {
+     "trades": 16,
+     "pnl": -5.64
+    },
+    "ARBUSDT": {
+     "trades": 19,
+     "pnl": -5.29
+    },
+    "BNBUSDT": {
+     "trades": 15,
+     "pnl": -5.24
+    },
+    "BTCUSDT": {
+     "trades": 11,
+     "pnl": -3.92
+    },
+    "INJUSDT": {
+     "trades": 24,
+     "pnl": -3.35
+    },
+    "DOGEUSDT": {
+     "trades": 22,
+     "pnl": -2.81
+    },
+    "OPUSDT": {
+     "trades": 7,
+     "pnl": -2.59
+    },
+    "ATOMUSDT": {
+     "trades": 1,
+     "pnl": -1.25
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.25
+    },
+    "XRPUSDT": {
+     "trades": 25,
+     "pnl": -1.23
+    },
+    "DOTUSDT": {
+     "trades": 15,
+     "pnl": 2.06
+    }
+   }
+  },
+  {
+   "tp": 1.5,
+   "sl": 1.0,
+   "current": false,
+   "all": {
+    "trades": 869,
+    "win_rate": 31.6,
+    "pnl": -361.08,
+    "ret_pct": -36.11,
+    "avg": -0.416,
+    "pf": 0.48,
+    "max_dd": -362.57,
+    "weeks": 22,
+    "weeks_pos": 5.0,
+    "by_reason": {
+     "CHỐT LỜI": 248,
+     "DỪNG LỖ": 538,
+     "HẾT GIỜ": 79,
+     "CUỐI NGÀY": 4
+    }
+   },
+   "learn": {
+    "trades": 567,
+    "win_rate": 30.2,
+    "pnl": -253.14,
+    "ret_pct": -25.31,
+    "avg": -0.446,
+    "pf": 0.44,
+    "max_dd": -254.44,
+    "weeks": 15,
+    "weeks_pos": 7.0,
+    "by_reason": {
+     "CHỐT LỜI": 152,
+     "DỪNG LỖ": 352,
+     "HẾT GIỜ": 59,
+     "CUỐI NGÀY": 4
+    }
+   },
+   "test": {
+    "trades": 302,
+    "win_rate": 34.4,
+    "pnl": -107.93,
+    "ret_pct": -10.79,
+    "avg": -0.357,
+    "pf": 0.55,
+    "max_dd": -109.43,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "CHỐT LỜI": 96,
+     "DỪNG LỖ": 186,
+     "HẾT GIỜ": 20
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 174,
+     "win_rate": 30.5,
+     "pnl": -78.46
+    },
+    "2026-07": {
+     "trades": 175,
+     "win_rate": 27.4,
+     "pnl": -88.29
+    },
+    "2026-08": {
+     "trades": 154,
+     "win_rate": 30.5,
+     "pnl": -65.55
+    },
+    "2026-09": {
+     "trades": 177,
+     "win_rate": 34.5,
+     "pnl": -65.34
+    },
+    "2026-10": {
+     "trades": 185,
+     "win_rate": 35.1,
+     "pnl": -60.99
+    },
+    "2026-11": {
+     "trades": 4,
+     "win_rate": 25.0,
+     "pnl": -2.44
+    }
+   },
+   "by_symbol": {
+    "ENAUSDT": {
+     "trades": 68,
+     "pnl": -41.06
+    },
+    "PEPEUSDT": {
+     "trades": 61,
+     "pnl": -36.4
+    },
+    "ADAUSDT": {
+     "trades": 60,
+     "pnl": -31.52
+    },
+    "UNIUSDT": {
+     "trades": 71,
+     "pnl": -29.81
+    },
+    "XLMUSDT": {
+     "trades": 40,
+     "pnl": -26.54
+    },
+    "NEARUSDT": {
+     "trades": 78,
+     "pnl": -23.8
+    },
+    "AVAXUSDT": {
+     "trades": 42,
+     "pnl": -21.17
+    },
+    "LINKUSDT": {
+     "trades": 42,
+     "pnl": -18.76
+    },
+    "SUIUSDT": {
+     "trades": 49,
+     "pnl": -18.54
+    },
+    "AAVEUSDT": {
+     "trades": 51,
+     "pnl": -18.13
+    },
+    "LTCUSDT": {
+     "trades": 38,
+     "pnl": -15.36
+    },
+    "ETHUSDT": {
+     "trades": 20,
+     "pnl": -10.6
+    },
+    "APTUSDT": {
+     "trades": 16,
+     "pnl": -9.78
+    },
+    "FETUSDT": {
+     "trades": 34,
+     "pnl": -7.98
+    },
+    "DOTUSDT": {
+     "trades": 18,
+     "pnl": -6.87
+    },
+    "BCHUSDT": {
+     "trades": 25,
+     "pnl": -6.44
+    },
+    "ARBUSDT": {
+     "trades": 19,
+     "pnl": -5.89
+    },
+    "BNBUSDT": {
+     "trades": 11,
+     "pnl": -5.09
+    },
+    "FILUSDT": {
+     "trades": 14,
+     "pnl": -4.74
+    },
+    "INJUSDT": {
+     "trades": 26,
+     "pnl": -4.44
+    },
+    "BTCUSDT": {
+     "trades": 9,
+     "pnl": -3.99
+    },
+    "OPUSDT": {
+     "trades": 7,
+     "pnl": -3.64
+    },
+    "DOGEUSDT": {
+     "trades": 19,
+     "pnl": -2.95
+    },
+    "SOLUSDT": {
+     "trades": 28,
+     "pnl": -2.65
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -2.44
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.25
+    },
+    "XRPUSDT": {
+     "trades": 18,
+     "pnl": -1.24
+    }
+   }
+  },
+  {
+   "tp": 2.0,
+   "sl": 1.0,
+   "current": false,
+   "all": {
+    "trades": 856,
+    "win_rate": 27.5,
+    "pnl": -377.99,
+    "ret_pct": -37.8,
+    "avg": -0.442,
+    "pf": 0.48,
+    "max_dd": -380.19,
+    "weeks": 22,
+    "weeks_pos": 5.0,
+    "by_reason": {
+     "DỪNG LỖ": 563,
+     "CHỐT LỜI": 173,
+     "HẾT GIỜ": 109,
+     "CUỐI NGÀY": 11
+    }
+   },
+   "learn": {
+    "trades": 557,
+    "win_rate": 26.0,
+    "pnl": -270.38,
+    "ret_pct": -27.04,
+    "avg": -0.485,
+    "pf": 0.43,
+    "max_dd": -272.16,
+    "weeks": 15,
+    "weeks_pos": 7.0,
+    "by_reason": {
+     "DỪNG LỖ": 366,
+     "CHỐT LỜI": 100,
+     "HẾT GIỜ": 80,
+     "CUỐI NGÀY": 11
+    }
+   },
+   "test": {
+    "trades": 299,
+    "win_rate": 30.1,
+    "pnl": -107.61,
+    "ret_pct": -10.76,
+    "avg": -0.36,
+    "pf": 0.57,
+    "max_dd": -109.81,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "DỪNG LỖ": 197,
+     "HẾT GIỜ": 29,
+     "CHỐT LỜI": 73
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 172,
+     "win_rate": 24.4,
+     "pnl": -95.25
+    },
+    "2026-07": {
+     "trades": 172,
+     "win_rate": 27.9,
+     "pnl": -68.89
+    },
+    "2026-08": {
+     "trades": 148,
+     "win_rate": 26.4,
+     "pnl": -73.04
+    },
+    "2026-09": {
+     "trades": 176,
+     "win_rate": 27.8,
+     "pnl": -75.13
+    },
+    "2026-10": {
+     "trades": 184,
+     "win_rate": 30.4,
+     "pnl": -63.74
+    },
+    "2026-11": {
+     "trades": 4,
+     "win_rate": 25.0,
+     "pnl": -1.95
+    }
+   },
+   "by_symbol": {
+    "ADAUSDT": {
+     "trades": 65,
+     "pnl": -43.62
+    },
+    "SUIUSDT": {
+     "trades": 44,
+     "pnl": -33.62
+    },
+    "AVAXUSDT": {
+     "trades": 35,
+     "pnl": -31.98
+    },
+    "PEPEUSDT": {
+     "trades": 61,
+     "pnl": -30.73
+    },
+    "UNIUSDT": {
+     "trades": 68,
+     "pnl": -27.23
+    },
+    "ENAUSDT": {
+     "trades": 69,
+     "pnl": -25.11
+    },
+    "NEARUSDT": {
+     "trades": 78,
+     "pnl": -23.79
+    },
+    "XLMUSDT": {
+     "trades": 40,
+     "pnl": -18.79
+    },
+    "FETUSDT": {
+     "trades": 41,
+     "pnl": -17.05
+    },
+    "LINKUSDT": {
+     "trades": 34,
+     "pnl": -16.38
+    },
+    "BCHUSDT": {
+     "trades": 24,
+     "pnl": -14.23
+    },
+    "XRPUSDT": {
+     "trades": 22,
+     "pnl": -11.52
+    },
+    "DOGEUSDT": {
+     "trades": 16,
+     "pnl": -11.41
+    },
+    "LTCUSDT": {
+     "trades": 34,
+     "pnl": -10.08
+    },
+    "ARBUSDT": {
+     "trades": 20,
+     "pnl": -9.73
+    },
+    "AAVEUSDT": {
+     "trades": 48,
+     "pnl": -9.49
+    },
+    "DOTUSDT": {
+     "trades": 25,
+     "pnl": -8.7
+    },
+    "BNBUSDT": {
+     "trades": 10,
+     "pnl": -8.61
+    },
+    "BTCUSDT": {
+     "trades": 9,
+     "pnl": -5.63
+    },
+    "ETHUSDT": {
+     "trades": 21,
+     "pnl": -5.09
+    },
+    "APTUSDT": {
+     "trades": 11,
+     "pnl": -4.59
+    },
+    "INJUSDT": {
+     "trades": 23,
+     "pnl": -4.34
+    },
+    "FILUSDT": {
+     "trades": 18,
+     "pnl": -4.19
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -1.95
+    },
+    "ATOMUSDT": {
+     "trades": 1,
+     "pnl": -1.25
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.25
+    },
+    "OPUSDT": {
+     "trades": 7,
+     "pnl": 0.4
+    },
+    "SOLUSDT": {
+     "trades": 27,
+     "pnl": 1.94
+    }
+   }
+  },
+  {
+   "tp": 2.0,
+   "sl": 1.5,
+   "current": false,
+   "all": {
+    "trades": 847,
+    "win_rate": 36.8,
+    "pnl": -350.75,
+    "ret_pct": -35.08,
+    "avg": -0.414,
+    "pf": 0.56,
+    "max_dd": -357.46,
+    "weeks": 22,
+    "weeks_pos": 9.0,
+    "by_reason": {
+     "DỪNG LỖ": 418,
+     "CHỐT LỜI": 225,
+     "HẾT GIỜ": 184,
+     "CUỐI NGÀY": 20
+    }
+   },
+   "learn": {
+    "trades": 551,
+    "win_rate": 35.9,
+    "pnl": -235.78,
+    "ret_pct": -23.58,
+    "avg": -0.428,
+    "pf": 0.54,
+    "max_dd": -235.88,
+    "weeks": 15,
+    "weeks_pos": 7.0,
+    "by_reason": {
+     "DỪNG LỖ": 257,
+     "CHỐT LỜI": 135,
+     "HẾT GIỜ": 142,
+     "CUỐI NGÀY": 17
+    }
+   },
+   "test": {
+    "trades": 296,
+    "win_rate": 38.5,
+    "pnl": -114.98,
+    "ret_pct": -11.5,
+    "avg": -0.388,
+    "pf": 0.61,
+    "max_dd": -124.39,
+    "weeks": 8,
+    "weeks_pos": 12.0,
+    "by_reason": {
+     "CHỐT LỜI": 90,
+     "HẾT GIỜ": 42,
+     "DỪNG LỖ": 161,
+     "CUỐI NGÀY": 3
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 171,
+     "win_rate": 30.4,
+     "pnl": -101.05
+    },
+    "2026-07": {
+     "trades": 170,
+     "win_rate": 38.2,
+     "pnl": -57.35
+    },
+    "2026-08": {
+     "trades": 146,
+     "win_rate": 39.0,
+     "pnl": -52.17
+    },
+    "2026-09": {
+     "trades": 177,
+     "win_rate": 39.5,
+     "pnl": -63.35
+    },
+    "2026-10": {
+     "trades": 182,
+     "win_rate": 36.8,
+     "pnl": -78.63
+    },
+    "2026-11": {
+     "trades": 1,
+     "win_rate": 100.0,
+     "pnl": 1.8
+    }
+   },
+   "by_symbol": {
+    "ADAUSDT": {
+     "trades": 60,
+     "pnl": -47.23
+    },
+    "SUIUSDT": {
+     "trades": 48,
+     "pnl": -28.05
+    },
+    "AVAXUSDT": {
+     "trades": 36,
+     "pnl": -23.1
+    },
+    "FETUSDT": {
+     "trades": 40,
+     "pnl": -22.96
+    },
+    "BCHUSDT": {
+     "trades": 23,
+     "pnl": -19.41
+    },
+    "UNIUSDT": {
+     "trades": 71,
+     "pnl": -18.74
+    },
+    "PEPEUSDT": {
+     "trades": 56,
+     "pnl": -18.45
+    },
+    "ENAUSDT": {
+     "trades": 78,
+     "pnl": -18.32
+    },
+    "ARBUSDT": {
+     "trades": 19,
+     "pnl": -18.21
+    },
+    "NEARUSDT": {
+     "trades": 76,
+     "pnl": -17.26
+    },
+    "ETHUSDT": {
+     "trades": 16,
+     "pnl": -16.97
+    },
+    "INJUSDT": {
+     "trades": 25,
+     "pnl": -15.31
+    },
+    "LTCUSDT": {
+     "trades": 35,
+     "pnl": -14.63
+    },
+    "LINKUSDT": {
+     "trades": 34,
+     "pnl": -13.09
+    },
+    "XRPUSDT": {
+     "trades": 21,
+     "pnl": -11.24
+    },
+    "XLMUSDT": {
+     "trades": 42,
+     "pnl": -10.48
+    },
+    "DOTUSDT": {
+     "trades": 21,
+     "pnl": -9.37
+    },
+    "DOGEUSDT": {
+     "trades": 16,
+     "pnl": -9.15
+    },
+    "AAVEUSDT": {
+     "trades": 51,
+     "pnl": -7.16
+    },
+    "BNBUSDT": {
+     "trades": 8,
+     "pnl": -5.98
+    },
+    "BTCUSDT": {
+     "trades": 9,
+     "pnl": -4.59
+    },
+    "ATOMUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "OPUSDT": {
+     "trades": 7,
+     "pnl": -1.6
+    },
+    "SOLUSDT": {
+     "trades": 24,
+     "pnl": -1.59
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -1.19
+    },
+    "APTUSDT": {
+     "trades": 12,
+     "pnl": 1.9
+    },
+    "FILUSDT": {
+     "trades": 13,
+     "pnl": 4.92
+    }
+   }
+  },
+  {
+   "tp": 2.5,
+   "sl": 1.5,
+   "current": false,
+   "all": {
+    "trades": 820,
+    "win_rate": 34.4,
+    "pnl": -356.24,
+    "ret_pct": -35.62,
+    "avg": -0.434,
+    "pf": 0.56,
+    "max_dd": -356.24,
+    "weeks": 22,
+    "weeks_pos": 5.0,
+    "by_reason": {
+     "DỪNG LỖ": 420,
+     "CHỐT LỜI": 167,
+     "HẾT GIỜ": 208,
+     "CUỐI NGÀY": 25
+    }
+   },
+   "learn": {
+    "trades": 525,
+    "win_rate": 33.1,
+    "pnl": -234.34,
+    "ret_pct": -23.43,
+    "avg": -0.446,
+    "pf": 0.54,
+    "max_dd": -234.34,
+    "weeks": 15,
+    "weeks_pos": 7.0,
+    "by_reason": {
+     "DỪNG LỖ": 257,
+     "CHỐT LỜI": 101,
+     "HẾT GIỜ": 146,
+     "CUỐI NGÀY": 21
+    }
+   },
+   "test": {
+    "trades": 295,
+    "win_rate": 36.6,
+    "pnl": -121.9,
+    "ret_pct": -12.19,
+    "avg": -0.413,
+    "pf": 0.6,
+    "max_dd": -125.27,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "CHỐT LỜI": 66,
+     "HẾT GIỜ": 62,
+     "DỪNG LỖ": 163,
+     "CUỐI NGÀY": 4
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 169,
+     "win_rate": 29.6,
+     "pnl": -96.83
+    },
+    "2026-07": {
+     "trades": 160,
+     "win_rate": 33.1,
+     "pnl": -68.39
+    },
+    "2026-08": {
+     "trades": 133,
+     "win_rate": 36.8,
+     "pnl": -40.92
+    },
+    "2026-09": {
+     "trades": 176,
+     "win_rate": 36.9,
+     "pnl": -65.73
+    },
+    "2026-10": {
+     "trades": 181,
+     "win_rate": 35.9,
+     "pnl": -82.63
+    },
+    "2026-11": {
+     "trades": 1,
+     "win_rate": 0.0,
+     "pnl": -1.75
+    }
+   },
+   "by_symbol": {
+    "ADAUSDT": {
+     "trades": 52,
+     "pnl": -49.29
+    },
+    "NEARUSDT": {
+     "trades": 74,
+     "pnl": -47.14
+    },
+    "SUIUSDT": {
+     "trades": 47,
+     "pnl": -31.65
+    },
+    "BCHUSDT": {
+     "trades": 23,
+     "pnl": -28.54
+    },
+    "ENAUSDT": {
+     "trades": 78,
+     "pnl": -22.54
+    },
+    "UNIUSDT": {
+     "trades": 72,
+     "pnl": -22.12
+    },
+    "AVAXUSDT": {
+     "trades": 37,
+     "pnl": -21.82
+    },
+    "DOTUSDT": {
+     "trades": 18,
+     "pnl": -19.57
+    },
+    "PEPEUSDT": {
+     "trades": 52,
+     "pnl": -18.19
+    },
+    "ETHUSDT": {
+     "trades": 14,
+     "pnl": -14.7
+    },
+    "ARBUSDT": {
+     "trades": 26,
+     "pnl": -12.27
+    },
+    "XLMUSDT": {
+     "trades": 41,
+     "pnl": -10.95
+    },
+    "INJUSDT": {
+     "trades": 28,
+     "pnl": -8.44
+    },
+    "FETUSDT": {
+     "trades": 40,
+     "pnl": -7.14
+    },
+    "LINKUSDT": {
+     "trades": 26,
+     "pnl": -6.05
+    },
+    "BTCUSDT": {
+     "trades": 9,
+     "pnl": -5.29
+    },
+    "APTUSDT": {
+     "trades": 13,
+     "pnl": -4.93
+    },
+    "DOGEUSDT": {
+     "trades": 16,
+     "pnl": -3.97
+    },
+    "BNBUSDT": {
+     "trades": 6,
+     "pnl": -3.95
+    },
+    "FILUSDT": {
+     "trades": 22,
+     "pnl": -3.47
+    },
+    "AAVEUSDT": {
+     "trades": 44,
+     "pnl": -2.91
+    },
+    "XRPUSDT": {
+     "trades": 20,
+     "pnl": -2.68
+    },
+    "SHIBUSDT": {
+     "trades": 5,
+     "pnl": -2.43
+    },
+    "ATOMUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "LTCUSDT": {
+     "trades": 26,
+     "pnl": -1.42
+    },
+    "OPUSDT": {
+     "trades": 8,
+     "pnl": -0.85
+    },
+    "SOLUSDT": {
+     "trades": 21,
+     "pnl": -0.4
+    }
+   }
+  },
+  {
+   "tp": 3.0,
+   "sl": 1.5,
+   "current": false,
+   "all": {
+    "trades": 791,
+    "win_rate": 34.1,
+    "pnl": -316.15,
+    "ret_pct": -31.61,
+    "avg": -0.4,
+    "pf": 0.6,
+    "max_dd": -316.15,
+    "weeks": 22,
+    "weeks_pos": 9.0,
+    "by_reason": {
+     "DỪNG LỖ": 407,
+     "CHỐT LỜI": 133,
+     "HẾT GIỜ": 219,
+     "CUỐI NGÀY": 32
+    }
+   },
+   "learn": {
+    "trades": 501,
+    "win_rate": 33.9,
+    "pnl": -194.43,
+    "ret_pct": -19.44,
+    "avg": -0.388,
+    "pf": 0.6,
+    "max_dd": -194.43,
+    "weeks": 15,
+    "weeks_pos": 13.0,
+    "by_reason": {
+     "DỪNG LỖ": 243,
+     "CHỐT LỜI": 81,
+     "HẾT GIỜ": 150,
+     "CUỐI NGÀY": 27
+    }
+   },
+   "test": {
+    "trades": 290,
+    "win_rate": 34.5,
+    "pnl": -121.72,
+    "ret_pct": -12.17,
+    "avg": -0.42,
+    "pf": 0.6,
+    "max_dd": -121.72,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "DỪNG LỖ": 164,
+     "HẾT GIỜ": 69,
+     "CHỐT LỜI": 52,
+     "CUỐI NGÀY": 5
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 166,
+     "win_rate": 28.9,
+     "pnl": -89.65
+    },
+    "2026-07": {
+     "trades": 145,
+     "win_rate": 37.2,
+     "pnl": -50.77
+    },
+    "2026-08": {
+     "trades": 129,
+     "win_rate": 34.9,
+     "pnl": -42.0
+    },
+    "2026-09": {
+     "trades": 175,
+     "win_rate": 36.6,
+     "pnl": -55.13
+    },
+    "2026-10": {
+     "trades": 175,
+     "win_rate": 33.7,
+     "pnl": -76.85
+    },
+    "2026-11": {
+     "trades": 1,
+     "win_rate": 0.0,
+     "pnl": -1.75
+    }
+   },
+   "by_symbol": {
+    "NEARUSDT": {
+     "trades": 76,
+     "pnl": -64.67
+    },
+    "PEPEUSDT": {
+     "trades": 49,
+     "pnl": -29.42
+    },
+    "BCHUSDT": {
+     "trades": 25,
+     "pnl": -28.48
+    },
+    "ADAUSDT": {
+     "trades": 46,
+     "pnl": -27.15
+    },
+    "AVAXUSDT": {
+     "trades": 33,
+     "pnl": -25.26
+    },
+    "SUIUSDT": {
+     "trades": 46,
+     "pnl": -24.41
+    },
+    "DOTUSDT": {
+     "trades": 15,
+     "pnl": -19.08
+    },
+    "ENAUSDT": {
+     "trades": 76,
+     "pnl": -17.53
+    },
+    "XLMUSDT": {
+     "trades": 41,
+     "pnl": -16.42
+    },
+    "ETHUSDT": {
+     "trades": 12,
+     "pnl": -11.59
+    },
+    "UNIUSDT": {
+     "trades": 66,
+     "pnl": -10.83
+    },
+    "OPUSDT": {
+     "trades": 9,
+     "pnl": -10.68
+    },
+    "FETUSDT": {
+     "trades": 41,
+     "pnl": -9.98
+    },
+    "ARBUSDT": {
+     "trades": 24,
+     "pnl": -9.0
+    },
+    "BNBUSDT": {
+     "trades": 5,
+     "pnl": -6.49
+    },
+    "XRPUSDT": {
+     "trades": 17,
+     "pnl": -6.22
+    },
+    "SOLUSDT": {
+     "trades": 18,
+     "pnl": -3.8
+    },
+    "LINKUSDT": {
+     "trades": 27,
+     "pnl": -2.83
+    },
+    "ATOMUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -1.75
+    },
+    "INJUSDT": {
+     "trades": 27,
+     "pnl": -1.36
+    },
+    "BTCUSDT": {
+     "trades": 5,
+     "pnl": -0.89
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -0.19
+    },
+    "APTUSDT": {
+     "trades": 11,
+     "pnl": 0.55
+    },
+    "LTCUSDT": {
+     "trades": 29,
+     "pnl": 2.21
+    },
+    "FILUSDT": {
+     "trades": 23,
+     "pnl": 3.6
+    },
+    "DOGEUSDT": {
+     "trades": 16,
+     "pnl": 3.61
+    },
+    "AAVEUSDT": {
+     "trades": 48,
+     "pnl": 3.66
+    }
+   }
+  },
+  {
+   "tp": 3.0,
+   "sl": 2.0,
+   "current": false,
+   "all": {
+    "trades": 788,
+    "win_rate": 38.2,
+    "pnl": -329.16,
+    "ret_pct": -32.92,
+    "avg": -0.418,
+    "pf": 0.62,
+    "max_dd": -329.71,
+    "weeks": 22,
+    "weeks_pos": 14.0,
+    "by_reason": {
+     "DỪNG LỖ": 326,
+     "CHỐT LỜI": 152,
+     "HẾT GIỜ": 271,
+     "CUỐI NGÀY": 39
+    }
+   },
+   "learn": {
+    "trades": 499,
+    "win_rate": 38.1,
+    "pnl": -190.9,
+    "ret_pct": -19.09,
+    "avg": -0.383,
+    "pf": 0.64,
+    "max_dd": -194.21,
+    "weeks": 15,
+    "weeks_pos": 20.0,
+    "by_reason": {
+     "DỪNG LỖ": 191,
+     "CHỐT LỜI": 94,
+     "HẾT GIỜ": 182,
+     "CUỐI NGÀY": 32
+    }
+   },
+   "test": {
+    "trades": 289,
+    "win_rate": 38.4,
+    "pnl": -138.26,
+    "ret_pct": -13.83,
+    "avg": -0.478,
+    "pf": 0.59,
+    "max_dd": -139.18,
+    "weeks": 8,
+    "weeks_pos": 0.0,
+    "by_reason": {
+     "HẾT GIỜ": 89,
+     "DỪNG LỖ": 135,
+     "CHỐT LỜI": 58,
+     "CUỐI NGÀY": 7
+    }
+   },
+   "by_month": {
+    "2026-06": {
+     "trades": 165,
+     "win_rate": 35.8,
+     "pnl": -74.68
+    },
+    "2026-07": {
+     "trades": 145,
+     "win_rate": 42.1,
+     "pnl": -44.59
+    },
+    "2026-08": {
+     "trades": 128,
+     "win_rate": 33.6,
+     "pnl": -66.9
+    },
+    "2026-09": {
+     "trades": 175,
+     "win_rate": 41.1,
+     "pnl": -48.41
+    },
+    "2026-10": {
+     "trades": 174,
+     "win_rate": 37.9,
+     "pnl": -92.33
+    },
+    "2026-11": {
+     "trades": 1,
+     "win_rate": 0.0,
+     "pnl": -2.24
+    }
+   },
+   "by_symbol": {
+    "NEARUSDT": {
+     "trades": 78,
+     "pnl": -57.67
+    },
+    "ADAUSDT": {
+     "trades": 45,
+     "pnl": -33.62
+    },
+    "BCHUSDT": {
+     "trades": 24,
+     "pnl": -31.43
+    },
+    "PEPEUSDT": {
+     "trades": 49,
+     "pnl": -29.83
+    },
+    "SUIUSDT": {
+     "trades": 41,
+     "pnl": -23.03
+    },
+    "AVAXUSDT": {
+     "trades": 32,
+     "pnl": -17.25
+    },
+    "OPUSDT": {
+     "trades": 10,
+     "pnl": -16.42
+    },
+    "ETHUSDT": {
+     "trades": 12,
+     "pnl": -15.08
+    },
+    "UNIUSDT": {
+     "trades": 63,
+     "pnl": -14.34
+    },
+    "XLMUSDT": {
+     "trades": 42,
+     "pnl": -13.42
+    },
+    "DOTUSDT": {
+     "trades": 14,
+     "pnl": -12.69
+    },
+    "APTUSDT": {
+     "trades": 13,
+     "pnl": -11.97
+    },
+    "BNBUSDT": {
+     "trades": 6,
+     "pnl": -8.57
+    },
+    "XRPUSDT": {
+     "trades": 16,
+     "pnl": -7.53
+    },
+    "ATOMUSDT": {
+     "trades": 3,
+     "pnl": -6.73
+    },
+    "SOLUSDT": {
+     "trades": 18,
+     "pnl": -6.31
+    },
+    "ARBUSDT": {
+     "trades": 25,
+     "pnl": -5.84
+    },
+    "LINKUSDT": {
+     "trades": 27,
+     "pnl": -3.75
+    },
+    "AAVEUSDT": {
+     "trades": 48,
+     "pnl": -3.11
+    },
+    "DOGEUSDT": {
+     "trades": 16,
+     "pnl": -2.92
+    },
+    "FILUSDT": {
+     "trades": 23,
+     "pnl": -2.51
+    },
+    "TRXUSDT": {
+     "trades": 1,
+     "pnl": -2.24
+    },
+    "ENAUSDT": {
+     "trades": 73,
+     "pnl": -2.09
+    },
+    "BTCUSDT": {
+     "trades": 5,
+     "pnl": -1.89
+    },
+    "FETUSDT": {
+     "trades": 40,
+     "pnl": -1.21
+    },
+    "SHIBUSDT": {
+     "trades": 4,
+     "pnl": -1.19
+    },
+    "ETCUSDT": {
+     "trades": 1,
+     "pnl": -0.09
+    },
+    "INJUSDT": {
+     "trades": 31,
+     "pnl": 0.66
+    },
+    "LTCUSDT": {
+     "trades": 28,
+     "pnl": 2.91
+    }
+   }
+  }
+ ],
+ "best_on_learn": {
+  "tp": 3.0,
+  "sl": 2.0
+ },
+ "seconds": 119
+}
