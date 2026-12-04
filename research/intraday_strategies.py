@@ -98,10 +98,11 @@ IDEAS = [
 
 
 # ------------------------------------------------------------------ mô phỏng chung
-def simulate(prep, idea, p):
+def simulate(prep, idea, p, t_from=None, t_to=None):
     fee, slip = bot.FEE_PCT / 100, bot.SLIPPAGE_PCT / 100
     idx = {s: {t: i for i, t in enumerate(P["t"])} for s, P in prep.items()}
     times = sorted({t for P in prep.values() for t in P["t"]})
+    times = [t for t in times if (t_from is None or t >= t_from) and (t_to is None or t < t_to)]
     cash, pos, trades = bot.CAPITAL, [], []
     day = {"date": None, "trades": 0, "pnl": 0.0, "done": set()}
 

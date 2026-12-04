@@ -21,6 +21,7 @@ import zipfile
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+os.environ.setdefault("STRATEGY", "classic")   # phần đầu báo cáo tái hiện quy tắc CŨ của bot
 import intraday_bot as bot  # noqa: E402  (dùng chung quy tắc với bot thật)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import intraday_strategies as ideas  # noqa: E402  (các ý tưởng khác)
@@ -273,12 +274,12 @@ def main():
           f"KIỂM TRA (chưa thấy) {result['test_period'][0]} → {result['test_period'][1]}", "",
           "| Chốt lời / Dừng lỗ | Toàn bộ | Giai đoạn học | Giai đoạn kiểm tra |", "|---|---|---|---|"]
     for r in rows:
-        tag = " **(đang dùng)**" if r["current"] else (" **(tốt nhất giai đoạn học)**" if (r["tp"], r["sl"]) == (best["tp"], best["sl"]) else "")
+        tag = " **(quy tắc cũ của bot)**" if r["current"] else (" **(tốt nhất giai đoạn học)**" if (r["tp"], r["sl"]) == (best["tp"], best["sl"]) else "")
         md.append(f"| +{r['tp']}% / −{r['sl']}%{tag} | {fmt(r['all'])} | {r['learn']['pnl']:+.2f} ({r['learn']['trades']} lệnh) | "
                   f"{r['test']['pnl']:+.2f} ({r['test']['trades']} lệnh, thắng {r['test']['win_rate']}%) |")
-    md += ["", "## Cài đặt đang dùng – theo tháng", "| Tháng | Lệnh | Thắng | Lời/lỗ |", "|---|---|---|---|"]
+    md += ["", "## Quy tắc cũ của bot – theo tháng", "| Tháng | Lệnh | Thắng | Lời/lỗ |", "|---|---|---|---|"]
     md += [f"| {k} | {v['trades']} | {v['win_rate']}% | {v['pnl']:+.2f} |" for k, v in cur["by_month"].items()]
-    md += ["", "## Cài đặt đang dùng – theo mã (lỗ nhiều nhất trước)", "| Mã | Lệnh | Lời/lỗ |", "|---|---|---|"]
+    md += ["", "## Quy tắc cũ của bot – theo mã (lỗ nhiều nhất trước)", "| Mã | Lệnh | Lời/lỗ |", "|---|---|---|"]
     md += [f"| {k} | {v['trades']} | {v['pnl']:+.2f} |" for k, v in cur["by_symbol"].items()]
     md += ideas.report_lines(idea_results, ref, fmt)
     with open(os.path.join(OUT, "REPORT.md"), "w") as f:
