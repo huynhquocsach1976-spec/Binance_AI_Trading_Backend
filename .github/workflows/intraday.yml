@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "7,22,37,52 * * * *"      # khoảng 15 phút/lần (GitHub có thể chạy trễ vài phút đến vài chục phút)
   workflow_dispatch:
+    inputs:
+      test_email:
+        description: "Gửi email thử ngay (để kiểm tra cài đặt email)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -55,6 +60,11 @@ jobs:
           git add -A
           git diff --cached --quiet || git commit -q -m "Intraday $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
           git push -q origin intraday-data
+
+      - name: Soạn email thử (nếu bấm chọn)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_email }}
+        run: |
+          printf 'EMAIL THỬ: nếu bạn đọc được thư này thì cài đặt email đã đúng.\nBot sẽ gửi tổng kết mỗi tối sau 23:30 (giờ VN).\n' > intraday_report.txt
 
       - name: Email tổng kết cuối ngày
         continue-on-error: true
