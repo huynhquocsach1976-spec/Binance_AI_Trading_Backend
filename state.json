@@ -13,8 +13,8 @@
   ]
  },
  "last_report_date": "",
- "runs": 13,
- "last_run_vn": "2026-12-04 17:50",
+ "runs": 14,
+ "last_run_vn": "2026-12-04 18:01",
  "last_events": [],
  "last_notes": [
   "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
@@ -110,6 +110,17 @@
   },
   {
    "t": "2026-12-04 17:50",
+   "events": [],
+   "notes": [
+    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.8,
+   "trades_today": 2,
+   "pnl_today": -2.195
+  },
+  {
+   "t": "2026-12-04 18:01",
    "events": [],
    "notes": [
     "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
