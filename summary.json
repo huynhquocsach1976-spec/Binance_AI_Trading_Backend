@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-04 14:29",
+ "updated_vn": "2026-12-04 15:42",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -107,24 +107,37 @@
   }
  ],
  "config": {
+  "STRATEGY": "breakout",
+  "OVERNIGHT": true,
   "TRADE_USDT": 100.0,
   "MAX_POS": 2,
-  "TP_PCT": 1.5,
-  "SL_PCT": 1.5,
+  "TP_PCT": 4.0,
+  "SL_PCT": 2.0,
   "FEE_PCT": 0.1,
   "MIN_VOL": 10000000.0,
   "MAX_TRADES_DAY": 6,
   "DAILY_LOSS_PCT": 3.0,
-  "MAX_HOLD_H": 8.0,
+  "MAX_HOLD_H": 24.0,
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
  "last_events": [],
  "last_notes": [
-  "Quét 25 mã: chưa có mã đạt đủ điều kiện."
+  "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 5,
+ "runs": 6,
  "run_log": [
+  {
+   "t": "2026-12-04 15:42",
+   "events": [],
+   "notes": [
+    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.8,
+   "trades_today": 2,
+   "pnl_today": -2.195
+  },
   {
    "t": "2026-12-04 14:29",
    "events": [],
