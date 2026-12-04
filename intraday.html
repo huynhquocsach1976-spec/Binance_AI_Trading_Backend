@@ -39,6 +39,14 @@ tr:last-child td{border-bottom:0}
 .rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 16px}
 .rule{background:#f8fafc;border-radius:8px;padding:10px 12px;font-size:13px}
 .rule b{display:block;font-size:15px;margin-top:2px}
+#runTable .wrap{max-height:560px;overflow-y:auto}
+#runTable th{position:sticky;top:0;z-index:1}
+.runs td{vertical-align:top;white-space:normal}
+.runs td.time{white-space:nowrap;font-weight:600;width:110px}
+.ev{display:inline-block;margin:2px 6px 2px 0;padding:3px 9px;border-radius:7px;font-size:12.5px;line-height:1.45}
+.ev.buy{background:#dbeafe;color:#1d4ed8}.ev.win{background:#dcfce7;color:#15803d}.ev.loss{background:#fee2e2;color:#dc2626}
+.ev.note{background:#f1f5f9;color:#64748b}
+select.day{border:1px solid #d1d5db;border-radius:7px;padding:5px 8px;font:inherit;font-size:13px;background:#fff}
 .log{padding:12px 16px;font-size:13px;line-height:1.7;color:#334155}
 .bar{height:6px;border-radius:3px;background:#e2e8f0;position:relative;min-width:90px}
 .bar i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#0f172a;margin-left:-2px}
@@ -122,6 +130,43 @@ function reasonPill(r){
   return `<span class="pill ${k}">${esc(r)}</span>`;
 }
 
+// ----- Bảng các lần chạy -----
+let RUNLOG = [];
+const TODAY_VN = new Date().toLocaleDateString("sv-SE", {timeZone: "Asia/Ho_Chi_Minh"});
+function evChip(e){
+  let k = "note";
+  if (e.startsWith("MUA")) k = "buy";
+  else if (e.startsWith("BÁN")) k = e.includes("LỜI") ? "win" : "loss";
+  // rút gọn: bỏ phần lý do chọn mã dài phía sau
+  const short = e.startsWith("MUA") ? e.split(" | ").slice(0, 3).join(" · ") : e;
+  return `<span class="ev ${k}">${esc(short)}</span>`;
+}
+function drawRuns(){
+  const day = $("runDay").value;
+  const rows = RUNLOG.filter(r => day === "all" || r.t.startsWith(day));
+  if (!rows.length){ $("runTable").innerHTML = `<div class="empty">Chưa có lần chạy nào trong ngày này.</div>`; return; }
+  $("runTable").innerHTML = `<div class="wrap"><table class="runs">
+    <tr><th>Giờ chạy</th><th>Bot đã làm gì</th><th class="r">Đang giữ</th><th class="r">Hôm đó</th></tr>
+    ${rows.map(r => {
+      const items = [...(r.events || []).map(evChip), ...(r.notes || []).map(n => `<span class="ev note">${esc(n)}</span>`)];
+      return `<tr><td class="time">${esc(day === "all" ? r.t : r.t.slice(11))}</td>
+        <td>${items.join("") || '<span class="muted">Kiểm tra xong, không có thay đổi</span>'}</td>
+        <td class="r">${(r.holding || []).map(x => esc(x.replace(/USDT$/, ""))).join(", ") || "—"}</td>
+        <td class="r"><span class="${cls(r.pnl_today)}">${sign(r.pnl_today)}</span><br><small class="muted">${r.trades_today || 0} lệnh</small></td></tr>`;
+    }).join("")}</table></div>`;
+}
+function setupRuns(log){
+  RUNLOG = log || [];
+  const days = [...new Set(RUNLOG.map(r => r.t.slice(0, 10)))];
+  const sel = $("runDay"); const prev = sel.value;
+  const count = d => RUNLOG.filter(r => r.t.startsWith(d)).length;
+  sel.innerHTML = days.map((d, i) => `<option value="${d}">${d === TODAY_VN ? "Hôm nay " : ""}${d.slice(8, 10)}/${d.slice(5, 7)} · ${count(d)} lần</option>`).join("") +
+                  `<option value="all">Tất cả (${RUNLOG.length} lần)</option>`;
+  if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  sel.onchange = drawRuns;
+  drawRuns();
+}
+
 async function render(){
   $("status").textContent = "Đang tải kết quả…";
   let s;
@@ -168,6 +213,9 @@ async function render(){
         <th class="r">Dừng lỗ</th><th></th><th class="r">Chốt lời</th><th>Mua lúc</th><th>Lý do chọn</th></tr>${posRows}</table></div>`
         : `<div class="empty">Không giữ mã nào.</div>`}</div>
 
+    <div class="panel"><h2>🕒 Các lần chạy <span><select class="day" id="runDay"></select></span></h2>
+      <div id="runTable"></div></div>
+
     <div class="two">
       <div class="panel"><h2>📅 Lời/lỗ theo tuần</h2>${aggRows(s.by_week || [], "range", "Tuần")}</div>
       <div class="panel"><h2>🗓️ Lời/lỗ theo ngày <small>31 ngày gần nhất</small></h2>${aggRows(s.by_day || [], "date", "Ngày")}</div>
@@ -195,6 +243,7 @@ async function render(){
       <div class="log"><b>Lần chạy gần nhất:</b> ${esc(s.updated_vn)} (giờ VN) · tổng ${s.runs} lần chạy<br>
         ${[...(s.last_events || []), ...(s.last_notes || [])].map(esc).join("<br>") || "<span class='muted'>Không có thay đổi.</span>"}</div>
     </div>`;
+  setupRuns(s.run_log);
   $("status").textContent = "Cập nhật lúc " + s.updated_vn + " (giờ VN)";
 }
 

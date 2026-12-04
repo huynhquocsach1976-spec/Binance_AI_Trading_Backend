@@ -23,6 +23,7 @@ from history_page import router as history_router
 from binance_market_page import router as binance_market_router
 from terminal_page import router as terminal_router
 from intraday_page import router as intraday_router
+from token_guard import bot_token_guard
 
 VERSION = "1.6.0"
 
@@ -88,6 +89,9 @@ def ai_analyze(request: AnalyzeRequest):
     except Exception as exc:
         return {"status": "error", "message": str(exc)}
 
+
+# Chống dò mật khẩu BOT_TOKEN cho các endpoint /bot/...
+app.middleware("http")(bot_token_guard)
 
 # Thứ tự include: backtest -> bot -> history -> binance-market -> terminal -> intraday
 app.include_router(backtest_router)

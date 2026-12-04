@@ -757,8 +757,8 @@ function fmt(){
   $('hint').textContent =
     (
       b
-        ? 'Tối đa '+(S ? S.max_usdt : '')+' USDT mỗi lệnh. '
-        : 'Gõ all để bán hết số rảnh. Số đang bị lệnh dừng lỗ giữ thì hủy lệnh đó trước. '
+        ? 'Tối đa '+(S ? S.max_usdt : '')+' USDT mỗi lệnh. Mua xong tự đặt dừng lỗ -'+(S && S.stop_pct ? S.stop_pct : 5)+'% trên sàn. '
+        : 'Gõ all để bán hết. Lệnh dừng lỗ của mã này sẽ tự hủy khi bạn bán. '
     ) +
     'Lệnh đi vào: ' +
     (
@@ -1774,10 +1774,8 @@ async function order(){
 
 
     msg(
-      'Đã đặt lệnh #' +
-      r.id +
-      ' - ' +
-      r.status,
+      'Đã đặt lệnh #' + r.id + ' - ' + r.status +
+      (r.stop ? ' | Dừng lỗ trên sàn: bán nếu giá về ' + px(r.stop) + ' (-' + r.stop_pct + '% so với giá mua ' + px(r.entry) + ')' : ''),
       true
     );
 

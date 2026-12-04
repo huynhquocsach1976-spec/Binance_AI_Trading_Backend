@@ -53,6 +53,22 @@ STABLE = {"USDT", "USDC", "FDUSD", "TUSD", "BUSD", "DAI", "USDP", "USDD", "PYUSD
           "XUSD", "USD1", "AEUR", "EURI", "BFUSD", "USDE", "RLUSD", "RWUSD", "U", "USDS", "USDG", "USDF", "EURC", "PAXG", "XAUT"}
 TF_MS = 15 * 60 * 1000
 
+# bStocks = cổ phiếu Mỹ token hóa trên Binance (CRCLB, TSLAB, MUB…): giá theo sàn chứng khoán Mỹ, hay nhảy giá
+# khi sàn Mỹ mở/đóng cửa -> KHÔNG phù hợp với quy tắc của bot (thiết kế cho coin). Bot bỏ qua các mã này.
+KNOWN_BSTOCKS = {"CRCLB", "MUB", "NVDAB", "SNDKB", "TSLAB", "SKHYB", "ANTB", "PLTRB", "FLNCB", "ARTYB", "FRHCB",
+                 "IBITB", "IGVB", "SOXXB", "SPCXB", "AAPLB", "BOTB", "DJTB"}
+CRYPTO_ENDING_B = {"BNB", "ARB", "BB"}   # coin thật có tên kết thúc bằng B -> vẫn giao dịch
+EXTRA_EXCLUDE = {x.strip().upper() for x in os.environ.get("EXCLUDE_BASES", "").split(",") if x.strip()}
+
+
+def is_excluded(base):
+    """Bỏ qua: stablecoin, token đòn bẩy, bStocks (cổ phiếu token hóa), mã tự loại trong EXCLUDE_BASES."""
+    if base in STABLE or base in EXTRA_EXCLUDE or base.endswith(("UP", "DOWN", "BULL", "BEAR")):
+        return True
+    if base in KNOWN_BSTOCKS:
+        return True
+    return len(base) >= 3 and base.endswith("B") and base not in CRYPTO_ENDING_B
+
 
 def now_ms():
     return int(os.environ.get("INTRADAY_NOW_MS") or time.time() * 1000)   # INTRADAY_NOW_MS: chỉ dùng khi kiểm thử
@@ -216,7 +232,7 @@ def scan(state, now, events, notes):
         if not s.endswith("USDT"):
             continue
         base = s[:-4]
-        if not base or base in STABLE or base.endswith(("UP", "DOWN", "BULL", "BEAR")) or s in held:
+        if not base or is_excluded(base) or s in held:
             continue
         last, hi, lo, qv = float(t["lastPrice"]), float(t["highPrice"]), float(t["lowPrice"]), float(t["quoteVolume"])
         if qv < MIN_VOL or last <= 0 or lo <= 0 or hi <= lo or int(t.get("count", 1)) == 0:
@@ -288,7 +304,8 @@ def summarize(state, now):
              config=dict(TRADE_USDT=TRADE_USDT, MAX_POS=MAX_POS, TP_PCT=TP_PCT, SL_PCT=SL_PCT, FEE_PCT=FEE_PCT, MIN_VOL=MIN_VOL,
                          MAX_TRADES_DAY=MAX_TRADES_DAY, DAILY_LOSS_PCT=DAILY_LOSS_PCT, MAX_HOLD_H=MAX_HOLD_H,
                          NO_NEW_AFTER=NO_NEW_AFTER, DAY_END=DAY_END),
-             last_events=state.get("last_events", []), last_notes=state.get("last_notes", []), runs=state.get("runs", 0))
+             last_events=state.get("last_events", []), last_notes=state.get("last_notes", []), runs=state.get("runs", 0),
+             run_log=list(reversed(state.get("run_log", [])))[:700])
     save_json("summary.json", s)
     a = s["all"]
     md = [f"# Bot trong ngày – {s['mode']}", f"Cập nhật: {s['updated_vn']} (giờ VN) · bắt đầu {s['started']}", "",
@@ -317,6 +334,12 @@ def run():
     state["runs"] = state.get("runs", 0) + 1
     state["last_run_vn"] = vn(now).strftime("%Y-%m-%d %H:%M")
     state["last_events"], state["last_notes"] = events, notes
+    # Nhật ký từng lần chạy (giữ ~ 7 ngày gần nhất nếu chạy 15 phút/lần)
+    log = state.setdefault("run_log", [])
+    log.append(dict(t=state["last_run_vn"], events=events, notes=notes,
+                    holding=[p["symbol"] for p in state["positions"]], cash=round(state["cash"], 2),
+                    trades_today=state["day"].get("trades", 0), pnl_today=round(state["day"].get("pnl", 0), 4)))
+    state["run_log"] = log[-700:]
     save_json("state.json", state)
     s = summarize(state, now)
 
