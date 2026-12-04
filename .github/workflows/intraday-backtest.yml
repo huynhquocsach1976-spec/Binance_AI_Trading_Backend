@@ -1,0 +1,68 @@
+name: Intraday Backtest (kiem thu bot trong ngay tren du lieu qua khu)
+
+# Chạy đúng quy tắc của bot trong ngày trên nến 15 phút của các tháng trước (dữ liệu công khai Binance),
+# so sánh nhiều mức chốt lời / dừng lỗ. Không đặt lệnh, không cần khóa API.
+# Kết quả: nhánh "intraday-data", thư mục backtest/ (REPORT.md, backtest.json).
+
+on:
+  workflow_dispatch:
+    inputs:
+      months:
+        description: "Số tháng dữ liệu (vd 6)"
+        default: "6"
+      symbols:
+        description: "Danh sách coin, cách nhau dấu phẩy (để trống = 30 coin lớn mặc định)"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: intraday-bot          # chung nhóm với bot trong ngày -> không ghi đè nhánh intraday-data cùng lúc
+  cancel-in-progress: false
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout code (main)
+        uses: actions/checkout@v4
+
+      - name: Lấy nhánh intraday-data
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+          if git ls-remote --exit-code --heads "$URL" intraday-data >/dev/null 2>&1; then
+            git clone --quiet --depth 1 --branch intraday-data --single-branch "$URL" intraday_data
+          else
+            mkdir intraday_data && cd intraday_data && git init -q -b intraday-data && git remote add origin "$URL"
+          fi
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Chạy kiểm thử
+        env:
+          BT_MONTHS: ${{ inputs.months }}
+          BT_SYMBOLS: ${{ inputs.symbols }}
+          BT_OUT: intraday_data/backtest
+        run: |
+          if [ -z "$BT_SYMBOLS" ]; then unset BT_SYMBOLS; fi
+          python research/intraday_backtest.py
+          cat intraday_data/backtest/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lưu kết quả vào nhánh intraday-data
+        run: |
+          cd intraday_data
+          git config user.name "intraday-bot"
+          git config user.email "intraday-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -q -m "Backtest $(TZ=Asia/Ho_Chi_Minh date '+%F %H:%M')"
+          git pull -q --rebase origin intraday-data 2>/dev/null || true
+          git push -q origin intraday-data
