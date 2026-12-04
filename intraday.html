@@ -229,7 +229,7 @@ async function render(){
           <td class="r ${cls(+r.pnl_pct)}">${sign(+r.pnl_pct)}%</td><td class="r ${cls(+r.pnl_usdt)}"><b>${sign(+r.pnl_usdt)}</b></td></tr>`).join("")}
       </table></div>` : `<div class="empty">Chưa có lệnh nào được chốt.</div>`}</div>
 
-    <div class="panel"><h2>⚙️ Quy tắc đang dùng</h2>
+    <div class="panel"><h2>⚙️ Quy tắc đang dùng <small>${cfg.STRATEGY === "breakout" ? "Phá đỉnh 24h – 8 coin lớn (BTC, ETH, BNB, SOL, XRP, DOGE, ADA, LINK)" : "Bật lên từ đáy 24h (quy tắc cũ)"}</small></h2>
       <div class="rules">
         <div class="rule">Tiền mỗi lệnh<b>${num(cfg.TRADE_USDT, 0)} USDT</b></div>
         <div class="rule">Chốt lời / Dừng lỗ<b><span class="up">+${cfg.TP_PCT}%</span> / <span class="down">−${cfg.SL_PCT}%</span></b></div>
@@ -238,7 +238,7 @@ async function render(){
         <div class="rule">Tối đa mỗi ngày<b>${cfg.MAX_TRADES_DAY} lệnh</b></div>
         <div class="rule">Lỗ quá trong ngày → dừng<b>${cfg.DAILY_LOSS_PCT}% vốn</b></div>
         <div class="rule">Không mở lệnh mới sau<b>${esc(cfg.NO_NEW_AFTER)}</b></div>
-        <div class="rule">Bán hết lúc<b>${esc(cfg.DAY_END)}</b></div>
+        <div class="rule">Bán hết lúc<b>${cfg.OVERNIGHT ? "Giữ qua đêm (tối đa " + cfg.MAX_HOLD_H + "h)" : esc(cfg.DAY_END)}</b></div>
       </div>
       <div class="log"><b>Lần chạy gần nhất:</b> ${esc(s.updated_vn)} (giờ VN) · tổng ${s.runs} lần chạy<br>
         ${[...(s.last_events || []), ...(s.last_notes || [])].map(esc).join("<br>") || "<span class='muted'>Không có thay đổi.</span>"}</div>

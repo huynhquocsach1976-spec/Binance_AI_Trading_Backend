@@ -31,17 +31,24 @@ def _f(name, default):
     except ValueError:
         return float(default)
 
+# STRATEGY: "breakout" (mặc định) = phá đỉnh 24h, 8 coin lớn, giữ qua đêm tối đa 24h
+#           "classic"            = quy tắc cũ (bật lên từ đáy 24h, EMA9>EMA21, RSI 50–68), bán hết trong ngày
+STRATEGY = os.environ.get("STRATEGY", "breakout").strip().lower()
+BREAKOUT = STRATEGY == "breakout"
+BIG_COINS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT", "DOGEUSDT", "ADAUSDT", "LINKUSDT"]
+
 CAPITAL = _f("CAPITAL", 1000)            # vốn giả ban đầu (USDT)
 TRADE_USDT = _f("TRADE_USDT", 100)       # tiền mỗi lệnh
 MAX_POS = int(_f("MAX_POS", 2))          # số mã giữ cùng lúc
-TP_PCT = _f("TP_PCT", 1.5)               # chốt lời %
-SL_PCT = _f("SL_PCT", 1.5)               # dừng lỗ %
+TP_PCT = _f("TP_PCT", 4.0 if BREAKOUT else 1.5)   # chốt lời %
+SL_PCT = _f("SL_PCT", 2.0 if BREAKOUT else 1.5)   # dừng lỗ %
 FEE_PCT = _f("FEE_PCT", 0.1)             # phí mỗi chiều %
 SLIPPAGE_PCT = _f("SLIPPAGE_PCT", 0.05)  # trượt giá lệnh thị trường %
 MIN_VOL = _f("MIN_VOL", 10e6)            # khối lượng 24h tối thiểu (USDT)
 MAX_TRADES_DAY = int(_f("MAX_TRADES_DAY", 6))
 DAILY_LOSS_PCT = _f("DAILY_LOSS_PCT", 3)  # % vốn
-MAX_HOLD_H = _f("MAX_HOLD_H", 8)
+MAX_HOLD_H = _f("MAX_HOLD_H", 24 if BREAKOUT else 8)
+OVERNIGHT = os.environ.get("OVERNIGHT", "1" if BREAKOUT else "0") == "1"   # 1 = được giữ qua đêm (không bán lúc DAY_END)
 NO_NEW_AFTER = os.environ.get("NO_NEW_AFTER", "21:00")  # giờ VN
 DAY_END = os.environ.get("DAY_END", "23:30")            # giờ VN: bán hết
 CANDIDATES = int(_f("CANDIDATES", 25))   # số mã xem kỹ nến 15 phút mỗi lần
@@ -104,7 +111,8 @@ def klines(symbol, start_ms=None, limit=100):
     p = {"symbol": symbol, "interval": "15m", "limit": limit}
     if start_ms:
         p["startTime"] = int(start_ms)
-    return [dict(t=int(k[0]), o=float(k[1]), h=float(k[2]), l=float(k[3]), c=float(k[4]), close_t=int(k[6])) for k in api("/api/v3/klines", p)]
+    return [dict(t=int(k[0]), o=float(k[1]), h=float(k[2]), l=float(k[3]), c=float(k[4]), close_t=int(k[6]),
+                 qv=float(k[7]) if len(k) > 7 else 0.0) for k in api("/api/v3/klines", p)]
 
 
 # ------------------------------------------------------------------ chỉ báo
@@ -176,7 +184,8 @@ def close_position(state, pos, exit_px, reason, t_ms, events):
     pnl = usdt_out - pos["usdt_in"]
     state["cash"] += usdt_out
     state["day"]["pnl"] = state["day"].get("pnl", 0) + pnl
-    state["day"].setdefault("closed_symbols", []).append(pos["symbol"])
+    if not BREAKOUT:   # quy tắc cũ: không mua lại mã vừa bán trong ngày (phá đỉnh: chặn theo lần MUA trong ngày)
+        state["day"].setdefault("closed_symbols", []).append(pos["symbol"])
     t = dict(open_vn=vn(pos["t"]).strftime("%Y-%m-%d %H:%M"), close_vn=vn(t_ms).strftime("%Y-%m-%d %H:%M"), symbol=pos["symbol"],
              entry=f"{pos['entry']:.10g}", exit=f"{fill:.10g}", qty=f"{pos['qty']:.10g}", usdt_in=f"{pos['usdt_in']:.4f}",
              usdt_out=f"{usdt_out:.4f}", pnl_usdt=f"{pnl:.4f}", pnl_pct=f"{pnl / pos['usdt_in'] * 100:.3f}", reason=reason,
@@ -186,7 +195,7 @@ def close_position(state, pos, exit_px, reason, t_ms, events):
 
 
 def manage_positions(state, now, events):
-    day_end = vn(now).hour * 60 + vn(now).minute >= hm_to_min(DAY_END)
+    day_end = (not OVERNIGHT) and vn(now).hour * 60 + vn(now).minute >= hm_to_min(DAY_END)
     keep = []
     for pos in state["positions"]:
         done = False
@@ -227,6 +236,8 @@ def scan(state, now, events, notes):
         notes.append("Không đủ tiền giả để mở lệnh."); return
 
     held = {p["symbol"] for p in state["positions"]} | set(d.get("closed_symbols", []))
+    if BREAKOUT:
+        return scan_breakout(state, now, events, notes, held)
     pre = []
     for t in api("/api/v3/ticker/24hr"):
         s = t["symbol"]
@@ -278,6 +289,55 @@ def scan(state, now, events, notes):
         events.append(f"MUA {p['symbol']} giá {entry:.6g} ({TRADE_USDT:.0f} USDT) | chốt lời {pos['tp']:.6g} (+{TP_PCT}%) | dừng lỗ {pos['sl']:.6g} (−{SL_PCT}%) | {pos['why']}")
 
 
+def ema_full(v, n):
+    """EMA trên toàn chuỗi (khởi tạo bằng giá đầu) – giống research/intraday_strategies.py."""
+    k, e, out = 2 / (n + 1), v[0], []
+    for x in v:
+        e = x * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def scan_breakout(state, now, events, notes, held):
+    """Phá đỉnh 24h, chỉ 8 coin lớn: nến 15 phút vừa đóng có giá đóng cửa > đỉnh 96 nến trước đó,
+    khối lượng nến > 2 lần trung bình 96 nến trước, giá > EMA200; khối lượng 24h >= MIN_VOL."""
+    d = state["day"]
+    cands = []
+    for s in BIG_COINS:
+        if s in held:
+            continue
+        ks = [k for k in klines(s, limit=1000) if k["close_t"] < now]
+        if len(ks) < 300:
+            continue
+        c = [k["c"] for k in ks]
+        e200 = ema_full(c, 200)[-1]
+        prev = ks[-97:-1]
+        hh96 = max(k["h"] for k in prev)
+        qv96 = sum(k["qv"] for k in prev) / 96
+        qsum = sum(k["qv"] for k in ks[-96:])
+        last = ks[-1]
+        if qsum >= MIN_VOL and last["c"] > hh96 and last["qv"] > 2 * qv96 and last["c"] > e200:
+            cands.append(dict(symbol=s, qsum=qsum, hh=hh96, vol_x=last["qv"] / qv96 if qv96 else 0))
+    if not cands:
+        notes.append(f"Quét {len([s for s in BIG_COINS if s not in held])} coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn.")
+        return
+    cands.sort(key=lambda x: -x["qsum"])
+    for p in cands:
+        if len(state["positions"]) >= MAX_POS or d.get("trades", 0) >= MAX_TRADES_DAY or state["cash"] < TRADE_USDT:
+            break
+        px = float(api("/api/v3/ticker/price", {"symbol": p["symbol"]})["price"])
+        entry = px * (1 + SLIPPAGE_PCT / 100)
+        qty = TRADE_USDT * (1 - FEE_PCT / 100) / entry
+        pos = dict(symbol=p["symbol"], t=now, entry=entry, qty=qty, usdt_in=TRADE_USDT,
+                   tp=entry * (1 + TP_PCT / 100), sl=entry * (1 - SL_PCT / 100),
+                   why=f"phá đỉnh 24h {p['hh']:.6g}, khối lượng gấp {p['vol_x']:.1f} lần")
+        state["positions"].append(pos)
+        state["cash"] -= TRADE_USDT
+        d["trades"] = d.get("trades", 0) + 1
+        d.setdefault("closed_symbols", []).append(p["symbol"])   # mỗi coin tối đa 1 lần mua mỗi ngày
+        events.append(f"MUA {p['symbol']} giá {entry:.6g} ({TRADE_USDT:.0f} USDT) | chốt lời {pos['tp']:.6g} (+{TP_PCT}%) | dừng lỗ {pos['sl']:.6g} (−{SL_PCT}%) | {pos['why']}")
+
+
 # ------------------------------------------------------------------ thống kê
 def summarize(state, now):
     trades = load_trades()
@@ -302,7 +362,7 @@ def summarize(state, now):
              by_day=[dict(date=k, **agg(v)) for k, v in sorted(by_day.items(), reverse=True)][:31],
              by_week=[dict(week=k.split("|")[0], range=k.split("|")[1], **agg(v)) for k, v in sorted(by_week.items(), reverse=True)],
              positions=state["positions"], recent=list(reversed(trades))[:100],
-             config=dict(TRADE_USDT=TRADE_USDT, MAX_POS=MAX_POS, TP_PCT=TP_PCT, SL_PCT=SL_PCT, FEE_PCT=FEE_PCT, MIN_VOL=MIN_VOL,
+             config=dict(STRATEGY=STRATEGY, OVERNIGHT=OVERNIGHT, TRADE_USDT=TRADE_USDT, MAX_POS=MAX_POS, TP_PCT=TP_PCT, SL_PCT=SL_PCT, FEE_PCT=FEE_PCT, MIN_VOL=MIN_VOL,
                          MAX_TRADES_DAY=MAX_TRADES_DAY, DAILY_LOSS_PCT=DAILY_LOSS_PCT, MAX_HOLD_H=MAX_HOLD_H,
                          NO_NEW_AFTER=NO_NEW_AFTER, DAY_END=DAY_END),
              last_events=state.get("last_events", []), last_notes=state.get("last_notes", []), runs=state.get("runs", 0),
