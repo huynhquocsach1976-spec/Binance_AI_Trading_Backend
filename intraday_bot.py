@@ -57,7 +57,8 @@ TF_MS = 15 * 60 * 1000
 # khi sàn Mỹ mở/đóng cửa -> KHÔNG phù hợp với quy tắc của bot (thiết kế cho coin). Bot bỏ qua các mã này.
 KNOWN_BSTOCKS = {"CRCLB", "MUB", "NVDAB", "SNDKB", "TSLAB", "SKHYB", "ANTB", "PLTRB", "FLNCB", "ARTYB", "FRHCB",
                  "IBITB", "IGVB", "SOXXB", "SPCXB", "AAPLB", "BOTB", "DJTB"}
-CRYPTO_ENDING_B = {"BNB", "ARB", "BB"}   # coin thật có tên kết thúc bằng B -> vẫn giao dịch
+# coin thật có tên kết thúc bằng B -> vẫn giao dịch; thêm coin khác qua biến ALLOW_BASES (vd "ABCB,XYZB")
+CRYPTO_ENDING_B = {"BNB", "ARB", "BB", "SHIB"} | {x.strip().upper() for x in os.environ.get("ALLOW_BASES", "").split(",") if x.strip()}
 EXTRA_EXCLUDE = {x.strip().upper() for x in os.environ.get("EXCLUDE_BASES", "").split(",") if x.strip()}
 
 
