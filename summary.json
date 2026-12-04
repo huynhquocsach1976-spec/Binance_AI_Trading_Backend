@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-04 09:27",
+ "updated_vn": "2026-12-04 14:29",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -119,12 +119,22 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN ETHUSDT giá 1609.64 (DỪNG LỖ) -> LỖ -1.75 USDT (-1.75%)",
-  "BÁN SOLUSDT giá 70.202 (CHỐT LỜI) -> LỜI +1.30 USDT (+1.30%)"
- ],
+ "last_events": [],
  "last_notes": [
   "Quét 25 mã: chưa có mã đạt đủ điều kiện."
  ],
- "runs": 4
+ "runs": 5,
+ "run_log": [
+  {
+   "t": "2026-12-04 14:29",
+   "events": [],
+   "notes": [
+    "Quét 25 mã: chưa có mã đạt đủ điều kiện."
+   ],
+   "holding": [],
+   "cash": 997.8,
+   "trades_today": 2,
+   "pnl_today": -2.195
+  }
+ ]
 }

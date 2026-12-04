@@ -13,13 +13,23 @@
   ]
  },
  "last_report_date": "",
- "runs": 4,
- "last_run_vn": "2026-12-04 09:27",
- "last_events": [
-  "BÁN ETHUSDT giá 1609.64 (DỪNG LỖ) -> LỖ -1.75 USDT (-1.75%)",
-  "BÁN SOLUSDT giá 70.202 (CHỐT LỜI) -> LỜI +1.30 USDT (+1.30%)"
- ],
+ "runs": 5,
+ "last_run_vn": "2026-12-04 14:29",
+ "last_events": [],
  "last_notes": [
   "Quét 25 mã: chưa có mã đạt đủ điều kiện."
+ ],
+ "run_log": [
+  {
+   "t": "2026-12-04 14:29",
+   "events": [],
+   "notes": [
+    "Quét 25 mã: chưa có mã đạt đủ điều kiện."
+   ],
+   "holding": [],
+   "cash": 997.8,
+   "trades_today": 2,
+   "pnl_today": -2.195
+  }
  ]
 }
