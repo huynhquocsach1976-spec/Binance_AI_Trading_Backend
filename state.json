@@ -1,43 +1,25 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 798.25394695075,
- "positions": [
-  {
-   "symbol": "ETHUSDT",
-   "t": 1796333889056,
-   "entry": 1634.967075,
-   "qty": 0.06110214788270278,
-   "usdt_in": 100.0,
-   "tp": 1659.4915811249998,
-   "sl": 1610.442568875,
-   "why": "RSI 67, ATR 1.36%, từ đáy +10.6%, 24h -1.4%"
-  },
-  {
-   "symbol": "SOLUSDT",
-   "t": 1796333889056,
-   "entry": 69.164565,
-   "qty": 1.4443812377045964,
-   "usdt_in": 100.0,
-   "tp": 70.202033475,
-   "sl": 68.127096525,
-   "why": "RSI 64, ATR 1.47%, từ đáy +11.1%, 24h -3.5%"
-  }
- ],
+ "cash": 997.8049954015,
+ "positions": [],
  "day": {
   "date": "2026-12-04",
   "trades": 2,
-  "pnl": -1.7460530492499942,
+  "pnl": -2.1950045984999775,
   "closed_symbols": [
-   "ANTBUSDT"
+   "ANTBUSDT",
+   "ETHUSDT",
+   "SOLUSDT"
   ]
  },
  "last_report_date": "",
- "runs": 3,
- "last_run_vn": "2026-12-04 04:38",
+ "runs": 4,
+ "last_run_vn": "2026-12-04 09:27",
  "last_events": [
-  "BÁN ANTBUSDT giá 110.192 (DỪNG LỖ) -> LỖ -1.75 USDT (-1.75%)",
-  "MUA ETHUSDT giá 1634.97 (100 USDT) | chốt lời 1659.49 (+1.5%) | dừng lỗ 1610.44 (−1.5%) | RSI 67, ATR 1.36%, từ đáy +10.6%, 24h -1.4%",
-  "MUA SOLUSDT giá 69.1646 (100 USDT) | chốt lời 70.202 (+1.5%) | dừng lỗ 68.1271 (−1.5%) | RSI 64, ATR 1.47%, từ đáy +11.1%, 24h -3.5%"
+  "BÁN ETHUSDT giá 1609.64 (DỪNG LỖ) -> LỖ -1.75 USDT (-1.75%)",
+  "BÁN SOLUSDT giá 70.202 (CHỐT LỜI) -> LỜI +1.30 USDT (+1.30%)"
  ],
- "last_notes": []
+ "last_notes": [
+  "Quét 25 mã: chưa có mã đạt đủ điều kiện."
+ ]
 }
