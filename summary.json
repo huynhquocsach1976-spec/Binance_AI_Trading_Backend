@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-06 19:31",
+ "updated_vn": "2026-12-06 19:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 997.805,
- "in_positions": 0,
+ "cash": 797.805,
+ "in_positions": 200.0,
  "equity_at_cost": 997.805,
  "realized_pnl": -2.1951,
  "all": {
@@ -61,7 +61,28 @@
    "avg_loss": -1.7461
   }
  ],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "BTCUSDT",
+   "t": 1796561173295,
+   "entry": 47049.933209999996,
+   "qty": 0.0021232761278132325,
+   "usdt_in": 100.0,
+   "tp": 48931.930538399996,
+   "sl": 46108.934545799995,
+   "why": "phá đỉnh 24h 45806.7, khối lượng gấp 4.8 lần"
+  },
+  {
+   "symbol": "ETHUSDT",
+   "t": 1796561173295,
+   "entry": 1449.46437,
+   "qty": 0.06892201151519164,
+   "usdt_in": 100.0,
+   "tp": 1507.4429448,
+   "sl": 1420.4750826,
+   "why": "phá đỉnh 24h 1422.73, khối lượng gấp 2.8 lần"
+  }
+ ],
  "recent": [
   {
    "open_vn": "2026-12-04 04:38",
@@ -121,12 +142,28 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA BTCUSDT giá 47049.9 (100 USDT) | chốt lời 48931.9 (+4.0%) | dừng lỗ 46108.9 (−2.0%) | phá đỉnh 24h 45806.7, khối lượng gấp 4.8 lần",
+  "MUA ETHUSDT giá 1449.46 (100 USDT) | chốt lời 1507.44 (+4.0%) | dừng lỗ 1420.48 (−2.0%) | phá đỉnh 24h 1422.73, khối lượng gấp 2.8 lần"
  ],
- "runs": 218,
+ "last_notes": [],
+ "runs": 219,
  "run_log": [
+  {
+   "t": "2026-12-06 19:46",
+   "events": [
+    "MUA BTCUSDT giá 47049.9 (100 USDT) | chốt lời 48931.9 (+4.0%) | dừng lỗ 46108.9 (−2.0%) | phá đỉnh 24h 45806.7, khối lượng gấp 4.8 lần",
+    "MUA ETHUSDT giá 1449.46 (100 USDT) | chốt lời 1507.44 (+4.0%) | dừng lỗ 1420.48 (−2.0%) | phá đỉnh 24h 1422.73, khối lượng gấp 2.8 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 797.8,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-06 19:31",
    "events": [],
