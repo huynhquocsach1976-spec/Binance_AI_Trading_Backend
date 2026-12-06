@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-06 20:46",
+ "updated_vn": "2026-12-06 21:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -159,15 +159,23 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN BTCUSDT giá 46085.9 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
-  "BÁN ETHUSDT giá 1419.76 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
- ],
+ "last_events": [],
  "last_notes": [
-  "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+  "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 223,
+ "runs": 224,
  "run_log": [
+  {
+   "t": "2026-12-06 21:01",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 993.32,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
   {
    "t": "2026-12-06 20:46",
    "events": [

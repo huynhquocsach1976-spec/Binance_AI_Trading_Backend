@@ -12,14 +12,11 @@
   ]
  },
  "last_report_date": "2026-12-05",
- "runs": 223,
- "last_run_vn": "2026-12-06 20:46",
- "last_events": [
-  "BÁN BTCUSDT giá 46085.9 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
-  "BÁN ETHUSDT giá 1419.76 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
- ],
+ "runs": 224,
+ "last_run_vn": "2026-12-06 21:01",
+ "last_events": [],
  "last_notes": [
-  "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+  "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
   {
@@ -2435,6 +2432,17 @@
    ],
    "notes": [
     "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 993.32,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-06 21:01",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
    ],
    "holding": [],
    "cash": 993.32,
