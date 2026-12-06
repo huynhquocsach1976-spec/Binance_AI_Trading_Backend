@@ -12,8 +12,8 @@
   ]
  },
  "last_report_date": "2026-12-05",
- "runs": 230,
- "last_run_vn": "2026-12-06 22:31",
+ "runs": 231,
+ "last_run_vn": "2026-12-06 22:46",
  "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
@@ -2506,6 +2506,17 @@
   },
   {
    "t": "2026-12-06 22:31",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 993.32,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-06 22:46",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
