@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-06 19:46",
+ "updated_vn": "2026-12-06 20:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -142,13 +142,22 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "MUA BTCUSDT giá 47049.9 (100 USDT) | chốt lời 48931.9 (+4.0%) | dừng lỗ 46108.9 (−2.0%) | phá đỉnh 24h 45806.7, khối lượng gấp 4.8 lần",
-  "MUA ETHUSDT giá 1449.46 (100 USDT) | chốt lời 1507.44 (+4.0%) | dừng lỗ 1420.48 (−2.0%) | phá đỉnh 24h 1422.73, khối lượng gấp 2.8 lần"
- ],
+ "last_events": [],
  "last_notes": [],
- "runs": 219,
+ "runs": 220,
  "run_log": [
+  {
+   "t": "2026-12-06 20:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 797.8,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-06 19:46",
    "events": [
