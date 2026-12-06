@@ -11,9 +11,9 @@
    "ETHUSDT"
   ]
  },
- "last_report_date": "2026-12-05",
- "runs": 233,
- "last_run_vn": "2026-12-06 23:16",
+ "last_report_date": "2026-12-06",
+ "runs": 234,
+ "last_run_vn": "2026-12-06 23:31",
  "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
@@ -2539,6 +2539,17 @@
   },
   {
    "t": "2026-12-06 23:16",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 993.32,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-06 23:31",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
