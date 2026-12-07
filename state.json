@@ -1,6 +1,6 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 793.3153873035001,
+ "cash": 891.0705832545001,
  "positions": [
   {
    "symbol": "ADAUSDT",
@@ -11,34 +11,27 @@
    "tp": 0.13714053599999998,
    "sl": 0.12922858199999998,
    "why": "phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần",
-   "checked_until": 1796645700000
-  },
-  {
-   "symbol": "BTCUSDT",
-   "t": 1796624175037,
-   "entry": 48135.03549,
-   "qty": 0.002075411371011747,
-   "usdt_in": 100.0,
-   "tp": 50060.4369096,
-   "sl": 47172.3347802,
-   "why": "phá đỉnh 24h 48000, khối lượng gấp 2.1 lần",
-   "checked_until": 1796645700000
+   "checked_until": 1796646600000
   }
  ],
  "day": {
   "date": "2026-12-07",
   "trades": 2,
-  "pnl": 0.0,
+  "pnl": -2.244804048999981,
   "closed_symbols": [
    "ADAUSDT",
    "BTCUSDT"
   ]
  },
  "last_report_date": "2026-12-06",
- "runs": 316,
- "last_run_vn": "2026-12-07 19:16",
- "last_events": [],
- "last_notes": [],
+ "runs": 317,
+ "last_run_vn": "2026-12-07 19:31",
+ "last_events": [
+  "BÁN BTCUSDT giá 47148.7 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
+ "last_notes": [
+  "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
  "run_log": [
   {
    "t": "2026-12-04 14:29",
@@ -3514,6 +3507,21 @@
    "cash": 793.32,
    "trades_today": 2,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-07 19:31",
+   "events": [
+    "BÁN BTCUSDT giá 47148.7 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "ADAUSDT"
+   ],
+   "cash": 891.07,
+   "trades_today": 2,
+   "pnl_today": -2.2448
   }
  ]
 }
