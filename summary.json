@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-07 12:31",
+ "updated_vn": "2026-12-07 12:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -170,12 +170,25 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "MUA ADAUSDT giá 0.131866 (100 USDT) | chốt lời 0.137141 (+4.0%) | dừng lỗ 0.129229 (−2.0%) | phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần"
+ "last_events": [],
+ "last_notes": [
+  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "last_notes": [],
- "runs": 289,
+ "runs": 290,
  "run_log": [
+  {
+   "t": "2026-12-07 12:46",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "ADAUSDT"
+   ],
+   "cash": 893.32,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-07 12:31",
    "events": [
