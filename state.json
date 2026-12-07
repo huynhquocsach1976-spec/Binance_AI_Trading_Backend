@@ -11,7 +11,7 @@
    "tp": 0.13714053599999998,
    "sl": 0.12922858199999998,
    "why": "phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần",
-   "checked_until": 1796639400000
+   "checked_until": 1796640300000
   },
   {
    "symbol": "BTCUSDT",
@@ -22,7 +22,7 @@
    "tp": 50060.4369096,
    "sl": 47172.3347802,
    "why": "phá đỉnh 24h 48000, khối lượng gấp 2.1 lần",
-   "checked_until": 1796639400000
+   "checked_until": 1796640300000
   }
  ],
  "day": {
@@ -35,8 +35,8 @@
   ]
  },
  "last_report_date": "2026-12-06",
- "runs": 309,
- "last_run_vn": "2026-12-07 17:31",
+ "runs": 310,
+ "last_run_vn": "2026-12-07 17:46",
  "last_events": [],
  "last_notes": [],
  "run_log": [
@@ -3421,6 +3421,18 @@
   },
   {
    "t": "2026-12-07 17:31",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "ADAUSDT",
+    "BTCUSDT"
+   ],
+   "cash": 793.32,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-07 17:46",
    "events": [],
    "notes": [],
    "holding": [
