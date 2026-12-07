@@ -1,9 +1,9 @@
 # Bot trong ngày – TIỀN GIẢ (paper trading)
-Cập nhật: 2026-12-07 12:16 (giờ VN) · bắt đầu 2026-12-02 21:14
+Cập nhật: 2026-12-07 12:31 (giờ VN) · bắt đầu 2026-12-02 21:14
 
 - Vốn giả: 1000 USDT · Lời/lỗ đã chốt: **-6.68 USDT** (-0.67%)
 - Số lệnh: 5 · thắng 1 · thua 4 · tỷ lệ thắng 20.0%
-- Đang giữ: 0 mã
+- Đang giữ: 1 mã
 
 ## Theo tuần
 | Tuần | Lệnh | Thắng | Lời/lỗ (USDT) |
