@@ -12,11 +12,9 @@
   ]
  },
  "last_report_date": "2026-12-06",
- "runs": 325,
- "last_run_vn": "2026-12-07 21:31",
- "last_events": [
-  "BÁN ADAUSDT giá 0.129164 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
- ],
+ "runs": 326,
+ "last_run_vn": "2026-12-07 21:46",
+ "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
@@ -3607,6 +3605,17 @@
    "events": [
     "BÁN ADAUSDT giá 0.129164 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
    ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 988.83,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-07 21:46",
+   "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
    ],
