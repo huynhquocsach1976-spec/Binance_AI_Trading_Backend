@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-07 18:16",
+ "updated_vn": "2026-12-07 18:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -81,7 +81,7 @@
    "tp": 0.13714053599999998,
    "sl": 0.12922858199999998,
    "why": "phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần",
-   "checked_until": 1796642100000
+   "checked_until": 1796643000000
   },
   {
    "symbol": "BTCUSDT",
@@ -92,7 +92,7 @@
    "tp": 50060.4369096,
    "sl": 47172.3347802,
    "why": "phá đỉnh 24h 48000, khối lượng gấp 2.1 lần",
-   "checked_until": 1796642100000
+   "checked_until": 1796643000000
   }
  ],
  "recent": [
@@ -184,8 +184,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 312,
+ "runs": 313,
  "run_log": [
+  {
+   "t": "2026-12-07 18:31",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "ADAUSDT",
+    "BTCUSDT"
+   ],
+   "cash": 793.32,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-07 18:16",
    "events": [],
