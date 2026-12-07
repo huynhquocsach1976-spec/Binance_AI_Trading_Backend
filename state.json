@@ -11,7 +11,7 @@
    "tp": 0.13714053599999998,
    "sl": 0.12922858199999998,
    "why": "phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần",
-   "checked_until": 1796649300000
+   "checked_until": 1796650200000
   }
  ],
  "day": {
@@ -24,8 +24,8 @@
   ]
  },
  "last_report_date": "2026-12-06",
- "runs": 320,
- "last_run_vn": "2026-12-07 20:16",
+ "runs": 321,
+ "last_run_vn": "2026-12-07 20:31",
  "last_events": [],
  "last_notes": [
   "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
@@ -3549,6 +3549,19 @@
   },
   {
    "t": "2026-12-07 20:16",
+   "events": [],
+   "notes": [
+    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "ADAUSDT"
+   ],
+   "cash": 891.07,
+   "trades_today": 2,
+   "pnl_today": -2.2448
+  },
+  {
+   "t": "2026-12-07 20:31",
    "events": [],
    "notes": [
     "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
