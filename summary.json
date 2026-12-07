@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-07 23:31",
+ "updated_vn": "2026-12-07 23:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -212,8 +212,19 @@
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 334,
+ "runs": 335,
  "run_log": [
+  {
+   "t": "2026-12-07 23:46",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 988.83,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
   {
    "t": "2026-12-07 23:31",
    "events": [],
