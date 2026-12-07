@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-07 13:01",
+ "updated_vn": "2026-12-07 13:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 893.3154,
- "in_positions": 100.0,
+ "cash": 793.3154,
+ "in_positions": 200.0,
  "equity_at_cost": 993.3154,
  "realized_pnl": -6.6847,
  "all": {
@@ -81,7 +81,17 @@
    "tp": 0.13714053599999998,
    "sl": 0.12922858199999998,
    "why": "phá đỉnh 24h 0.1314, khối lượng gấp 2.4 lần",
-   "checked_until": 1796623200000
+   "checked_until": 1796624100000
+  },
+  {
+   "symbol": "BTCUSDT",
+   "t": 1796624175037,
+   "entry": 48135.03549,
+   "qty": 0.002075411371011747,
+   "usdt_in": 100.0,
+   "tp": 50060.4369096,
+   "sl": 47172.3347802,
+   "why": "phá đỉnh 24h 48000, khối lượng gấp 2.1 lần"
   }
  ],
  "recent": [
@@ -171,12 +181,26 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA BTCUSDT giá 48135 (100 USDT) | chốt lời 50060.4 (+4.0%) | dừng lỗ 47172.3 (−2.0%) | phá đỉnh 24h 48000, khối lượng gấp 2.1 lần"
  ],
- "runs": 291,
+ "last_notes": [],
+ "runs": 292,
  "run_log": [
+  {
+   "t": "2026-12-07 13:16",
+   "events": [
+    "MUA BTCUSDT giá 48135 (100 USDT) | chốt lời 50060.4 (+4.0%) | dừng lỗ 47172.3 (−2.0%) | phá đỉnh 24h 48000, khối lượng gấp 2.1 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "ADAUSDT",
+    "BTCUSDT"
+   ],
+   "cash": 793.32,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-07 13:01",
    "events": [],
