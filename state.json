@@ -1,31 +1,21 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 888.8257792055001,
- "positions": [
-  {
-   "symbol": "SOLUSDT",
-   "t": 1796755576619,
-   "entry": 60.95046,
-   "qty": 1.6390360302448908,
-   "usdt_in": 100.0,
-   "tp": 63.388478400000004,
-   "sl": 59.7314508,
-   "why": "phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần",
-   "checked_until": 1796767200000
-  }
- ],
+ "cash": 986.5809751565001,
+ "positions": [],
  "day": {
   "date": "2026-12-09",
   "trades": 1,
-  "pnl": 0.0,
+  "pnl": -2.244804048999981,
   "closed_symbols": [
    "SOLUSDT"
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 453,
- "last_run_vn": "2026-12-09 05:01",
- "last_events": [],
+ "runs": 454,
+ "last_run_vn": "2026-12-09 05:16",
+ "last_events": [
+  "BÁN SOLUSDT giá 59.7016 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
@@ -5059,6 +5049,19 @@
    "cash": 888.83,
    "trades_today": 1,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-09 05:16",
+   "events": [
+    "BÁN SOLUSDT giá 59.7016 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 986.58,
+   "trades_today": 1,
+   "pnl_today": -2.2448
   }
  ]
 }

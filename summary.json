@@ -1,32 +1,42 @@
 {
- "updated_vn": "2026-12-09 05:01",
+ "updated_vn": "2026-12-09 05:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 888.8258,
- "in_positions": 100.0,
- "equity_at_cost": 988.8258,
- "realized_pnl": -11.1743,
+ "cash": 986.581,
+ "in_positions": 0,
+ "equity_at_cost": 986.581,
+ "realized_pnl": -13.4191,
  "all": {
-  "trades": 7,
+  "trades": 8,
   "wins": 1,
-  "losses": 6,
-  "win_rate": 14.3,
-  "pnl": -11.1743,
+  "losses": 7,
+  "win_rate": 12.5,
+  "pnl": -13.4191,
   "avg_win": 1.2971,
-  "avg_loss": -2.0786
+  "avg_loss": -2.1023
  },
  "today": {
   "date": "2026-12-09",
-  "trades": 0,
+  "trades": 1,
   "wins": 0,
-  "losses": 0,
-  "win_rate": null,
-  "pnl": 0,
+  "losses": 1,
+  "win_rate": 0.0,
+  "pnl": -2.2448,
   "avg_win": null,
-  "avg_loss": null
+  "avg_loss": -2.2448
  },
  "by_day": [
+  {
+   "date": "2026-12-09",
+   "trades": 1,
+   "wins": 0,
+   "losses": 1,
+   "win_rate": 0.0,
+   "pnl": -2.2448,
+   "avg_win": null,
+   "avg_loss": -2.2448
+  },
   {
    "date": "2026-12-07",
    "trades": 2,
@@ -72,11 +82,11 @@
   {
    "week": "2026-W50",
    "range": "07/12 – 13/12/2026",
-   "trades": 2,
+   "trades": 3,
    "wins": 0,
-   "losses": 2,
+   "losses": 3,
    "win_rate": 0.0,
-   "pnl": -4.4896,
+   "pnl": -6.7344,
    "avg_win": null,
    "avg_loss": -2.2448
   },
@@ -92,20 +102,22 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
-  {
-   "symbol": "SOLUSDT",
-   "t": 1796755576619,
-   "entry": 60.95046,
-   "qty": 1.6390360302448908,
-   "usdt_in": 100.0,
-   "tp": 63.388478400000004,
-   "sl": 59.7314508,
-   "why": "phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần",
-   "checked_until": 1796767200000
-  }
- ],
+ "positions": [],
  "recent": [
+  {
+   "open_vn": "2026-12-09 01:46",
+   "close_vn": "2026-12-09 05:14",
+   "symbol": "SOLUSDT",
+   "entry": "60.95046",
+   "exit": "59.70158507",
+   "qty": "1.63903603",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "208"
+  },
   {
    "open_vn": "2026-12-07 12:31",
    "close_vn": "2026-12-07 21:29",
@@ -220,12 +232,27 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN SOLUSDT giá 59.7016 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 453,
+ "runs": 454,
  "run_log": [
+  {
+   "t": "2026-12-09 05:16",
+   "events": [
+    "BÁN SOLUSDT giá 59.7016 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 986.58,
+   "trades_today": 1,
+   "pnl_today": -2.2448
+  },
   {
    "t": "2026-12-09 05:01",
    "events": [],
