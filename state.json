@@ -10,7 +10,8 @@
    "usdt_in": 100.0,
    "tp": 63.388478400000004,
    "sl": 59.7314508,
-   "why": "phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần"
+   "why": "phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần",
+   "checked_until": 1796757300000
   }
  ],
  "day": {
@@ -22,8 +23,8 @@
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 441,
- "last_run_vn": "2026-12-09 02:01",
+ "runs": 442,
+ "last_run_vn": "2026-12-09 02:16",
  "last_events": [],
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
@@ -4892,6 +4893,19 @@
   },
   {
    "t": "2026-12-09 02:01",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "SOLUSDT"
+   ],
+   "cash": 888.83,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-09 02:16",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
