@@ -22,12 +22,12 @@
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 440,
- "last_run_vn": "2026-12-09 01:46",
- "last_events": [
-  "MUA SOLUSDT giá 60.9505 (100 USDT) | chốt lời 63.3885 (+4.0%) | dừng lỗ 59.7315 (−2.0%) | phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần"
+ "runs": 441,
+ "last_run_vn": "2026-12-09 02:01",
+ "last_events": [],
+ "last_notes": [
+  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "last_notes": [],
  "run_log": [
   {
    "t": "2026-12-04 14:29",
@@ -4883,6 +4883,19 @@
     "MUA SOLUSDT giá 60.9505 (100 USDT) | chốt lời 63.3885 (+4.0%) | dừng lỗ 59.7315 (−2.0%) | phá đỉnh 24h 61.06, khối lượng gấp 2.4 lần"
    ],
    "notes": [],
+   "holding": [
+    "SOLUSDT"
+   ],
+   "cash": 888.83,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-09 02:01",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
    "holding": [
     "SOLUSDT"
    ],
