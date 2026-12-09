@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-09 21:16",
+ "updated_vn": "2026-12-09 21:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -112,7 +112,7 @@
    "tp": 50037.056425200004,
    "sl": 47150.3031699,
    "why": "phá đỉnh 24h 48168, khối lượng gấp 4.7 lần",
-   "checked_until": 1796825700000
+   "checked_until": 1796826600000
   },
   {
    "symbol": "ETHUSDT",
@@ -123,7 +123,7 @@
    "tp": 1523.2900644,
    "sl": 1435.4079453,
    "why": "phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần",
-   "checked_until": 1796825700000
+   "checked_until": 1796826600000
   }
  ],
  "recent": [
@@ -259,8 +259,22 @@
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 519,
+ "runs": 520,
  "run_log": [
+  {
+   "t": "2026-12-09 21:31",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 786.58,
+   "trades_today": 3,
+   "pnl_today": -2.2448
+  },
   {
    "t": "2026-12-09 21:16",
    "events": [],
