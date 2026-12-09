@@ -1,40 +1,40 @@
 {
- "updated_vn": "2026-12-09 21:31",
+ "updated_vn": "2026-12-09 21:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 786.581,
- "in_positions": 200.0,
- "equity_at_cost": 986.581,
- "realized_pnl": -13.4191,
+ "cash": 890.3731,
+ "in_positions": 100.0,
+ "equity_at_cost": 990.3731,
+ "realized_pnl": -9.627,
  "all": {
-  "trades": 8,
-  "wins": 1,
+  "trades": 9,
+  "wins": 2,
   "losses": 7,
-  "win_rate": 12.5,
-  "pnl": -13.4191,
-  "avg_win": 1.2971,
+  "win_rate": 22.2,
+  "pnl": -9.627,
+  "avg_win": 2.5446,
   "avg_loss": -2.1023
  },
  "today": {
   "date": "2026-12-09",
-  "trades": 1,
-  "wins": 0,
+  "trades": 2,
+  "wins": 1,
   "losses": 1,
-  "win_rate": 0.0,
-  "pnl": -2.2448,
-  "avg_win": null,
+  "win_rate": 50.0,
+  "pnl": 1.5473,
+  "avg_win": 3.7921,
   "avg_loss": -2.2448
  },
  "by_day": [
   {
    "date": "2026-12-09",
-   "trades": 1,
-   "wins": 0,
+   "trades": 2,
+   "wins": 1,
    "losses": 1,
-   "win_rate": 0.0,
-   "pnl": -2.2448,
-   "avg_win": null,
+   "win_rate": 50.0,
+   "pnl": 1.5473,
+   "avg_win": 3.7921,
    "avg_loss": -2.2448
   },
   {
@@ -82,12 +82,12 @@
   {
    "week": "2026-W50",
    "range": "07/12 – 13/12/2026",
-   "trades": 3,
-   "wins": 0,
+   "trades": 4,
+   "wins": 1,
    "losses": 3,
-   "win_rate": 0.0,
-   "pnl": -6.7344,
-   "avg_win": null,
+   "win_rate": 25.0,
+   "pnl": -2.9423,
+   "avg_win": 3.7921,
    "avg_loss": -2.2448
   },
   {
@@ -104,17 +104,6 @@
  ],
  "positions": [
   {
-   "symbol": "BTCUSDT",
-   "t": 1796800574459,
-   "entry": 48112.554255,
-   "qty": 0.0020763811347558644,
-   "usdt_in": 100.0,
-   "tp": 50037.056425200004,
-   "sl": 47150.3031699,
-   "why": "phá đỉnh 24h 48168, khối lượng gấp 4.7 lần",
-   "checked_until": 1796826600000
-  },
-  {
    "symbol": "ETHUSDT",
    "t": 1796820375226,
    "entry": 1464.701985,
@@ -123,10 +112,24 @@
    "tp": 1523.2900644,
    "sl": 1435.4079453,
    "why": "phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần",
-   "checked_until": 1796826600000
+   "checked_until": 1796827500000
   }
  ],
  "recent": [
+  {
+   "open_vn": "2026-12-09 14:16",
+   "close_vn": "2026-12-09 21:44",
+   "symbol": "BTCUSDT",
+   "entry": "48112.55426",
+   "exit": "50037.05643",
+   "qty": "0.002076381135",
+   "usdt_in": "100.0000",
+   "usdt_out": "103.7921",
+   "pnl_usdt": "3.7921",
+   "pnl_pct": "3.792",
+   "reason": "CHỐT LỜI",
+   "hold_min": "448"
+  },
   {
    "open_vn": "2026-12-09 01:46",
    "close_vn": "2026-12-09 05:14",
@@ -255,12 +258,29 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN BTCUSDT giá 50037.1 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+ ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 520,
+ "runs": 521,
  "run_log": [
+  {
+   "t": "2026-12-09 21:46",
+   "events": [
+    "BÁN BTCUSDT giá 50037.1 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "ETHUSDT"
+   ],
+   "cash": 890.37,
+   "trades_today": 3,
+   "pnl_today": 1.5473
+  },
   {
    "t": "2026-12-09 21:31",
    "events": [],

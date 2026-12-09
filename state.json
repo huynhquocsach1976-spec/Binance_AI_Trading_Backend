@@ -1,18 +1,7 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 786.5809751565001,
+ "cash": 890.3730791565001,
  "positions": [
-  {
-   "symbol": "BTCUSDT",
-   "t": 1796800574459,
-   "entry": 48112.554255,
-   "qty": 0.0020763811347558644,
-   "usdt_in": 100.0,
-   "tp": 50037.056425200004,
-   "sl": 47150.3031699,
-   "why": "phá đỉnh 24h 48168, khối lượng gấp 4.7 lần",
-   "checked_until": 1796826600000
-  },
   {
    "symbol": "ETHUSDT",
    "t": 1796820375226,
@@ -22,13 +11,13 @@
    "tp": 1523.2900644,
    "sl": 1435.4079453,
    "why": "phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần",
-   "checked_until": 1796826600000
+   "checked_until": 1796827500000
   }
  ],
  "day": {
   "date": "2026-12-09",
   "trades": 3,
-  "pnl": -2.244804048999981,
+  "pnl": 1.5472999510000136,
   "closed_symbols": [
    "SOLUSDT",
    "BTCUSDT",
@@ -36,9 +25,11 @@
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 520,
- "last_run_vn": "2026-12-09 21:31",
- "last_events": [],
+ "runs": 521,
+ "last_run_vn": "2026-12-09 21:46",
+ "last_events": [
+  "BÁN BTCUSDT giá 50037.1 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+ ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
@@ -5871,6 +5862,21 @@
    "cash": 786.58,
    "trades_today": 3,
    "pnl_today": -2.2448
+  },
+  {
+   "t": "2026-12-09 21:46",
+   "events": [
+    "BÁN BTCUSDT giá 50037.1 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "ETHUSDT"
+   ],
+   "cash": 890.37,
+   "trades_today": 3,
+   "pnl_today": 1.5473
   }
  ]
 }
