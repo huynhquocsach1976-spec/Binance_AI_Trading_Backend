@@ -1,23 +1,11 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 890.3730791565001,
- "positions": [
-  {
-   "symbol": "ETHUSDT",
-   "t": 1796820375226,
-   "entry": 1464.701985,
-   "qty": 0.06820500075993276,
-   "usdt_in": 100.0,
-   "tp": 1523.2900644,
-   "sl": 1435.4079453,
-   "why": "phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần",
-   "checked_until": 1796827500000
-  }
- ],
+ "cash": 994.1651831565001,
+ "positions": [],
  "day": {
   "date": "2026-12-09",
   "trades": 3,
-  "pnl": 1.5472999510000136,
+  "pnl": 5.339403951000023,
   "closed_symbols": [
    "SOLUSDT",
    "BTCUSDT",
@@ -25,10 +13,10 @@
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 521,
- "last_run_vn": "2026-12-09 21:46",
+ "runs": 522,
+ "last_run_vn": "2026-12-09 22:01",
  "last_events": [
-  "BÁN BTCUSDT giá 50037.1 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+  "BÁN ETHUSDT giá 1523.29 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
  ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
@@ -5877,6 +5865,19 @@
    "cash": 890.37,
    "trades_today": 3,
    "pnl_today": 1.5473
+  },
+  {
+   "t": "2026-12-09 22:01",
+   "events": [
+    "BÁN ETHUSDT giá 1523.29 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 994.17,
+   "trades_today": 3,
+   "pnl_today": 5.3394
   }
  ]
 }
