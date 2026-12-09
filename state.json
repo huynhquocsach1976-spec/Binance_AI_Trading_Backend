@@ -11,7 +11,7 @@
    "tp": 50037.056425200004,
    "sl": 47150.3031699,
    "why": "phá đỉnh 24h 48168, khối lượng gấp 4.7 lần",
-   "checked_until": 1796820300000
+   "checked_until": 1796821200000
   },
   {
    "symbol": "ETHUSDT",
@@ -35,11 +35,9 @@
   ]
  },
  "last_report_date": "2026-12-08",
- "runs": 513,
- "last_run_vn": "2026-12-09 19:46",
- "last_events": [
-  "MUA ETHUSDT giá 1464.7 (100 USDT) | chốt lời 1523.29 (+4.0%) | dừng lỗ 1435.41 (−2.0%) | phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần"
- ],
+ "runs": 514,
+ "last_run_vn": "2026-12-09 20:01",
+ "last_events": [],
  "last_notes": [],
  "run_log": [
   {
@@ -5772,6 +5770,18 @@
    "events": [
     "MUA ETHUSDT giá 1464.7 (100 USDT) | chốt lời 1523.29 (+4.0%) | dừng lỗ 1435.41 (−2.0%) | phá đỉnh 24h 1464.1, khối lượng gấp 3.2 lần"
    ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 786.58,
+   "trades_today": 3,
+   "pnl_today": -2.2448
+  },
+  {
+   "t": "2026-12-09 20:01",
+   "events": [],
    "notes": [],
    "holding": [
     "BTCUSDT",
