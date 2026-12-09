@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-09 23:46",
+ "updated_vn": "2026-12-10 00:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -17,14 +17,14 @@
   "avg_loss": -2.1023
  },
  "today": {
-  "date": "2026-12-09",
-  "trades": 3,
-  "wins": 2,
-  "losses": 1,
-  "win_rate": 66.7,
-  "pnl": 5.3394,
-  "avg_win": 3.7921,
-  "avg_loss": -2.2448
+  "date": "2026-12-10",
+  "trades": 0,
+  "wins": 0,
+  "losses": 0,
+  "win_rate": null,
+  "pnl": 0,
+  "avg_win": null,
+  "avg_loss": null
  },
  "by_day": [
   {
@@ -262,10 +262,21 @@
  },
  "last_events": [],
  "last_notes": [
-  "Sau 21:00 -> không mở lệnh mới."
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 530,
+ "runs": 531,
  "run_log": [
+  {
+   "t": "2026-12-10 00:01",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 994.17,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-09 23:46",
    "events": [],
