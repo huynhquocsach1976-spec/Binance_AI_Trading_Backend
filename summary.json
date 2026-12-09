@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-09 22:01",
+ "updated_vn": "2026-12-09 22:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -260,14 +260,23 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN ETHUSDT giá 1523.29 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
- ],
+ "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 522,
+ "runs": 523,
  "run_log": [
+  {
+   "t": "2026-12-09 22:16",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 994.17,
+   "trades_today": 3,
+   "pnl_today": 5.3394
+  },
   {
    "t": "2026-12-09 22:01",
    "events": [
