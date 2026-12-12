@@ -11,7 +11,7 @@
    "tp": 464.7066372,
    "sl": 437.89663889999997,
    "why": "phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần",
-   "checked_until": 1797063300000
+   "checked_until": 1797064200000
   },
   {
    "symbol": "LINKUSDT",
@@ -22,7 +22,7 @@
    "tp": 7.57290456,
    "sl": 7.13600622,
    "why": "phá đỉnh 24h 7.275, khối lượng gấp 2.0 lần",
-   "checked_until": 1797063300000
+   "checked_until": 1797064200000
   }
  ],
  "day": {
@@ -35,22 +35,11 @@
   ]
  },
  "last_report_date": "2026-12-11",
- "runs": 788,
- "last_run_vn": "2026-12-12 15:16",
+ "runs": 789,
+ "last_run_vn": "2026-12-12 15:31",
  "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-05 12:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-05 12:31",
    "events": [],
@@ -7945,6 +7934,18 @@
   },
   {
    "t": "2026-12-12 15:16",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BNBUSDT",
+    "LINKUSDT"
+   ],
+   "cash": 794.17,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-12 15:31",
    "events": [],
    "notes": [],
    "holding": [
