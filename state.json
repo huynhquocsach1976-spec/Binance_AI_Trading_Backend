@@ -1,6 +1,6 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 794.1651831565001,
+ "cash": 891.9203791075001,
  "positions": [
   {
    "symbol": "BNBUSDT",
@@ -11,43 +11,25 @@
    "tp": 464.7066372,
    "sl": 437.89663889999997,
    "why": "phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần",
-   "checked_until": 1797099300000
-  },
-  {
-   "symbol": "LINKUSDT",
-   "t": 1797051676459,
-   "entry": 7.281638999999999,
-   "qty": 13.719438714278477,
-   "usdt_in": 100.0,
-   "tp": 7.57290456,
-   "sl": 7.13600622,
-   "why": "phá đỉnh 24h 7.275, khối lượng gấp 2.0 lần",
-   "checked_until": 1797099300000
+   "checked_until": 1797100200000
   }
  ],
  "day": {
   "date": "2026-12-13",
   "trades": 0,
-  "pnl": 0.0,
+  "pnl": -2.244804048999981,
   "closed_symbols": []
  },
  "last_report_date": "2026-12-12",
- "runs": 828,
- "last_run_vn": "2026-12-13 01:16",
- "last_events": [],
- "last_notes": [],
+ "runs": 829,
+ "last_run_vn": "2026-12-13 01:31",
+ "last_events": [
+  "BÁN LINKUSDT giá 7.13244 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
+ "last_notes": [
+  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
  "run_log": [
-  {
-   "t": "2026-12-05 22:01",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-05 22:16",
    "events": [],
@@ -8015,6 +7997,21 @@
    "cash": 794.17,
    "trades_today": 0,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-13 01:31",
+   "events": [
+    "BÁN LINKUSDT giá 7.13244 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 891.92,
+   "trades_today": 0,
+   "pnl_today": -2.2448
   }
  ]
 }
