@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-12 17:46",
+ "updated_vn": "2026-12-12 18:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -112,7 +112,7 @@
    "tp": 464.7066372,
    "sl": 437.89663889999997,
    "why": "phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần",
-   "checked_until": 1797072300000
+   "checked_until": 1797073200000
   },
   {
    "symbol": "LINKUSDT",
@@ -123,7 +123,7 @@
    "tp": 7.57290456,
    "sl": 7.13600622,
    "why": "phá đỉnh 24h 7.275, khối lượng gấp 2.0 lần",
-   "checked_until": 1797072300000
+   "checked_until": 1797073200000
   }
  ],
  "recent": [
@@ -285,8 +285,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 798,
+ "runs": 799,
  "run_log": [
+  {
+   "t": "2026-12-12 18:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BNBUSDT",
+    "LINKUSDT"
+   ],
+   "cash": 794.17,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-12 17:46",
    "events": [],
@@ -8192,17 +8204,6 @@
   },
   {
    "t": "2026-12-05 15:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-05 14:46",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
