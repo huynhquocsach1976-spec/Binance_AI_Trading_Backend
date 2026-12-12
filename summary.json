@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-12 07:01",
+ "updated_vn": "2026-12-12 07:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 994.1652,
- "in_positions": 0,
+ "cash": 894.1652,
+ "in_positions": 100.0,
  "equity_at_cost": 994.1652,
  "realized_pnl": -5.8349,
  "all": {
@@ -102,7 +102,18 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "BNBUSDT",
+   "t": 1797034581810,
+   "entry": 446.833305,
+   "qty": 0.22357330772378306,
+   "usdt_in": 100.0,
+   "tp": 464.7066372,
+   "sl": 437.89663889999997,
+   "why": "phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần"
+  }
+ ],
  "recent": [
   {
    "open_vn": "2026-12-09 19:46",
@@ -260,12 +271,25 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA BNBUSDT giá 446.833 (100 USDT) | chốt lời 464.707 (+4.0%) | dừng lỗ 437.897 (−2.0%) | phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần"
  ],
- "runs": 754,
+ "last_notes": [],
+ "runs": 755,
  "run_log": [
+  {
+   "t": "2026-12-12 07:16",
+   "events": [
+    "MUA BNBUSDT giá 446.833 (100 USDT) | chốt lời 464.707 (+4.0%) | dừng lỗ 437.897 (−2.0%) | phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 894.17,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-12 07:01",
    "events": [],
@@ -8105,17 +8129,6 @@
   },
   {
    "t": "2026-12-05 04:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-05 04:01",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
