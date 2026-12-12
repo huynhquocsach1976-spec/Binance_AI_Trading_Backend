@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-12 11:35",
+ "updated_vn": "2026-12-12 11:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -112,7 +112,7 @@
    "tp": 464.7066372,
    "sl": 437.89663889999997,
    "why": "phá đỉnh 24h 445.99, khối lượng gấp 2.7 lần",
-   "checked_until": 1797049800000
+   "checked_until": 1797050700000
   }
  ],
  "recent": [
@@ -276,8 +276,21 @@
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 773,
+ "runs": 774,
  "run_log": [
+  {
+   "t": "2026-12-12 11:46",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 894.17,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-12 11:35",
    "events": [],
@@ -8155,17 +8168,6 @@
   },
   {
    "t": "2026-12-05 09:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-05 08:46",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
