@@ -1,32 +1,46 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 992.5962792028411,
- "positions": [],
+ "cash": 792.5962792028411,
+ "positions": [
+  {
+   "symbol": "BTCUSDT",
+   "t": 1797138974406,
+   "entry": 48468.912345,
+   "qty": 0.002061114953207849,
+   "usdt_in": 100.0,
+   "tp": 50407.6688388,
+   "sl": 47499.5340981,
+   "why": "phá đỉnh 24h 48288, khối lượng gấp 5.0 lần"
+  },
+  {
+   "symbol": "ETHUSDT",
+   "t": 1797138974406,
+   "entry": 1488.0936749999998,
+   "qty": 0.0671328705163672,
+   "usdt_in": 100.0,
+   "tp": 1547.6174219999998,
+   "sl": 1458.3318014999998,
+   "why": "phá đỉnh 24h 1479.44, khối lượng gấp 7.6 lần"
+  }
+ ],
  "day": {
   "date": "2026-12-13",
-  "trades": 0,
+  "trades": 2,
   "pnl": -1.5689039536590315,
-  "closed_symbols": []
+  "closed_symbols": [
+   "BTCUSDT",
+   "ETHUSDT"
+  ]
  },
  "last_report_date": "2026-12-12",
- "runs": 872,
- "last_run_vn": "2026-12-13 12:01",
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "runs": 873,
+ "last_run_vn": "2026-12-13 12:16",
+ "last_events": [
+  "MUA BTCUSDT giá 48468.9 (100 USDT) | chốt lời 50407.7 (+4.0%) | dừng lỗ 47499.5 (−2.0%) | phá đỉnh 24h 48288, khối lượng gấp 5.0 lần",
+  "MUA ETHUSDT giá 1488.09 (100 USDT) | chốt lời 1547.62 (+4.0%) | dừng lỗ 1458.33 (−2.0%) | phá đỉnh 24h 1479.44, khối lượng gấp 7.6 lần"
  ],
+ "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-06 08:31",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.8,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-06 08:46",
    "events": [],
@@ -8047,6 +8061,21 @@
    "holding": [],
    "cash": 992.6,
    "trades_today": 0,
+   "pnl_today": -1.5689
+  },
+  {
+   "t": "2026-12-13 12:16",
+   "events": [
+    "MUA BTCUSDT giá 48468.9 (100 USDT) | chốt lời 50407.7 (+4.0%) | dừng lỗ 47499.5 (−2.0%) | phá đỉnh 24h 48288, khối lượng gấp 5.0 lần",
+    "MUA ETHUSDT giá 1488.09 (100 USDT) | chốt lời 1547.62 (+4.0%) | dừng lỗ 1458.33 (−2.0%) | phá đỉnh 24h 1479.44, khối lượng gấp 7.6 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 792.6,
+   "trades_today": 2,
    "pnl_today": -1.5689
   }
  ]
