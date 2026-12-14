@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-14 17:16",
+ "updated_vn": "2026-12-14 17:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -351,8 +351,19 @@
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 991,
+ "runs": 992,
  "run_log": [
+  {
+   "t": "2026-12-14 17:31",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 988.11,
+   "trades_today": 0,
+   "pnl_today": -2.2448
+  },
   {
    "t": "2026-12-14 17:16",
    "events": [],
@@ -8499,20 +8510,6 @@
   {
    "t": "2026-12-07 13:31",
    "events": [],
-   "notes": [],
-   "holding": [
-    "ADAUSDT",
-    "BTCUSDT"
-   ],
-   "cash": 793.32,
-   "trades_today": 2,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-07 13:16",
-   "events": [
-    "MUA BTCUSDT giá 48135 (100 USDT) | chốt lời 50060.4 (+4.0%) | dừng lỗ 47172.3 (−2.0%) | phá đỉnh 24h 48000, khối lượng gấp 2.1 lần"
-   ],
    "notes": [],
    "holding": [
     "ADAUSDT",
