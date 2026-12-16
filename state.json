@@ -9,26 +9,13 @@
   "closed_symbols": []
  },
  "last_report_date": "2026-12-15",
- "runs": 1149,
- "last_run_vn": "2026-12-16 08:16",
+ "runs": 1150,
+ "last_run_vn": "2026-12-16 08:31",
  "last_events": [],
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-09 04:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "SOLUSDT"
-   ],
-   "cash": 888.83,
-   "trades_today": 1,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-09 04:31",
    "events": [],
@@ -8109,6 +8096,17 @@
   },
   {
    "t": "2026-12-16 08:16",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 988.11,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-16 08:31",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
