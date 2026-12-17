@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-17 19:16",
+ "updated_vn": "2026-12-17 19:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -153,7 +153,7 @@
    "tp": 46975.357540799996,
    "sl": 44265.2407596,
    "why": "phá đỉnh 24h 45240, khối lượng gấp 2.9 lần",
-   "checked_until": 1797509700000
+   "checked_until": 1797510600000
   },
   {
    "symbol": "ETHUSDT",
@@ -164,7 +164,7 @@
    "tp": 1478.9535071999999,
    "sl": 1393.6292663999998,
    "why": "phá đỉnh 24h 1416.66, khối lượng gấp 3.7 lần",
-   "checked_until": 1797509700000
+   "checked_until": 1797510600000
   }
  ],
  "recent": [
@@ -396,8 +396,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 1294,
+ "runs": 1295,
  "run_log": [
+  {
+   "t": "2026-12-17 19:31",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 791.9,
+   "trades_today": 3,
+   "pnl_today": 3.7921
+  },
   {
    "t": "2026-12-17 19:16",
    "events": [],
@@ -8460,17 +8472,6 @@
   },
   {
    "t": "2026-12-10 16:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 994.17,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-10 15:46",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
