@@ -11,7 +11,7 @@
    "tp": 46975.357540799996,
    "sl": 44265.2407596,
    "why": "phá đỉnh 24h 45240, khối lượng gấp 2.9 lần",
-   "checked_until": 1797504300000
+   "checked_until": 1797505200000
   },
   {
    "symbol": "ETHUSDT",
@@ -35,25 +35,11 @@
   ]
  },
  "last_report_date": "2026-12-16",
- "runs": 1288,
- "last_run_vn": "2026-12-17 17:46",
- "last_events": [
-  "BÁN LINKUSDT giá 7.50423 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
-  "MUA ETHUSDT giá 1422.07 (100 USDT) | chốt lời 1478.95 (+4.0%) | dừng lỗ 1393.63 (−2.0%) | phá đỉnh 24h 1416.66, khối lượng gấp 3.7 lần"
- ],
+ "runs": 1289,
+ "last_run_vn": "2026-12-17 18:01",
+ "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-10 14:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 994.17,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-10 14:31",
    "events": [],
@@ -8110,6 +8096,18 @@
     "BÁN LINKUSDT giá 7.50423 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
     "MUA ETHUSDT giá 1422.07 (100 USDT) | chốt lời 1478.95 (+4.0%) | dừng lỗ 1393.63 (−2.0%) | phá đỉnh 24h 1416.66, khối lượng gấp 3.7 lần"
    ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 791.9,
+   "trades_today": 3,
+   "pnl_today": 3.7921
+  },
+  {
+   "t": "2026-12-17 18:01",
+   "events": [],
    "notes": [],
    "holding": [
     "BTCUSDT",
