@@ -11,7 +11,7 @@
    "tp": 47900.681571600006,
    "sl": 45137.1807117,
    "why": "phá đỉnh 24h 46024.4, khối lượng gấp 3.8 lần",
-   "checked_until": 1797656400000
+   "checked_until": 1797657300000
   },
   {
    "symbol": "ETHUSDT",
@@ -22,7 +22,7 @@
    "tp": 1593.7436736000002,
    "sl": 1501.7969232,
    "why": "phá đỉnh 24h 1511.53, khối lượng gấp 5.4 lần",
-   "checked_until": 1797656400000
+   "checked_until": 1797657300000
   }
  ],
  "day": {
@@ -35,24 +35,11 @@
   ]
  },
  "last_report_date": "2026-12-18",
- "runs": 1465,
- "last_run_vn": "2026-12-19 12:01",
+ "runs": 1466,
+ "last_run_vn": "2026-12-19 12:16",
  "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-12 10:01",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 894.17,
-   "trades_today": 1,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-12 10:16",
    "events": [],
@@ -8217,6 +8204,18 @@
   },
   {
    "t": "2026-12-19 12:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 793.68,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-19 12:16",
    "events": [],
    "notes": [],
    "holding": [
