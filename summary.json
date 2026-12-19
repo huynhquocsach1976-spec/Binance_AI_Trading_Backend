@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-20 05:16",
+ "updated_vn": "2026-12-20 05:25",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -461,15 +461,23 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN BTCUSDT giá 47055.5 (HẾT GIỜ) -> LỜI +1.96 USDT (+1.96%)",
-  "BÁN ETHUSDT giá 1556.39 (HẾT GIỜ) -> LỜI +1.36 USDT (+1.36%)"
- ],
+ "last_events": [],
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 1537,
+ "runs": 1538,
  "run_log": [
+  {
+   "t": "2026-12-20 05:25",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.0,
+   "trades_today": 0,
+   "pnl_today": 3.3203
+  },
   {
    "t": "2026-12-20 05:16",
    "events": [
@@ -8615,19 +8623,6 @@
   },
   {
    "t": "2026-12-13 03:46",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 891.92,
-   "trades_today": 0,
-   "pnl_today": -2.2448
-  },
-  {
-   "t": "2026-12-13 03:31",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
