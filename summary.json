@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-20 02:16",
+ "updated_vn": "2026-12-20 02:22",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -448,8 +448,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 1524,
+ "runs": 1525,
  "run_log": [
+  {
+   "t": "2026-12-20 02:22",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 793.68,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-20 02:16",
    "events": [],
@@ -8606,18 +8618,6 @@
   },
   {
    "t": "2026-12-13 00:46",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BNBUSDT",
-    "LINKUSDT"
-   ],
-   "cash": 794.17,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-13 00:31",
    "events": [],
    "notes": [],
    "holding": [
