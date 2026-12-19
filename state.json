@@ -35,23 +35,11 @@
   ]
  },
  "last_report_date": "2026-12-18",
- "runs": 1487,
- "last_run_vn": "2026-12-19 17:31",
+ "runs": 1488,
+ "last_run_vn": "2026-12-19 17:39",
  "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-12 15:16",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BNBUSDT",
-    "LINKUSDT"
-   ],
-   "cash": 794.17,
-   "trades_today": 2,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-12 15:31",
    "events": [],
@@ -8206,6 +8194,18 @@
   },
   {
    "t": "2026-12-19 17:31",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 793.68,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-19 17:39",
    "events": [],
    "notes": [],
    "holding": [
