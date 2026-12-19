@@ -1,55 +1,24 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 793.682954723229,
- "positions": [
-  {
-   "symbol": "BTCUSDT",
-   "t": 1797631297133,
-   "entry": 46058.347665,
-   "qty": 0.00216898792650164,
-   "usdt_in": 100.0,
-   "tp": 47900.681571600006,
-   "sl": 45137.1807117,
-   "why": "phá đỉnh 24h 46024.4, khối lượng gấp 3.8 lần",
-   "checked_until": 1797717600000
-  },
-  {
-   "symbol": "ETHUSDT",
-   "t": 1797631297133,
-   "entry": 1532.44584,
-   "qty": 0.0651899058305382,
-   "usdt_in": 100.0,
-   "tp": 1593.7436736000002,
-   "sl": 1501.7969232,
-   "why": "phá đỉnh 24h 1511.53, khối lượng gấp 5.4 lần",
-   "checked_until": 1797717600000
-  }
- ],
+ "cash": 997.0032747543087,
+ "positions": [],
  "day": {
   "date": "2026-12-20",
   "trades": 0,
-  "pnl": 0.0,
+  "pnl": 3.3203200310795893,
   "closed_symbols": []
  },
  "last_report_date": "2026-12-19",
- "runs": 1536,
- "last_run_vn": "2026-12-20 05:01",
- "last_events": [],
- "last_notes": [],
+ "runs": 1537,
+ "last_run_vn": "2026-12-20 05:16",
+ "last_events": [
+  "BÁN BTCUSDT giá 47055.5 (HẾT GIỜ) -> LỜI +1.96 USDT (+1.96%)",
+  "BÁN ETHUSDT giá 1556.39 (HẾT GIỜ) -> LỜI +1.36 USDT (+1.36%)"
+ ],
+ "last_notes": [
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
  "run_log": [
-  {
-   "t": "2026-12-13 03:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 891.92,
-   "trades_today": 0,
-   "pnl_today": -2.2448
-  },
   {
    "t": "2026-12-13 03:31",
    "events": [],
@@ -8204,6 +8173,20 @@
    "cash": 793.68,
    "trades_today": 0,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-20 05:16",
+   "events": [
+    "BÁN BTCUSDT giá 47055.5 (HẾT GIỜ) -> LỜI +1.96 USDT (+1.96%)",
+    "BÁN ETHUSDT giá 1556.39 (HẾT GIỜ) -> LỜI +1.36 USDT (+1.36%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.0,
+   "trades_today": 0,
+   "pnl_today": 3.3203
   }
  ]
 }
