@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-19 11:46",
+ "updated_vn": "2026-12-19 11:57",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -448,8 +448,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 1463,
+ "runs": 1464,
  "run_log": [
+  {
+   "t": "2026-12-19 11:57",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 793.68,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-19 11:46",
    "events": [],
@@ -8615,19 +8627,6 @@
   },
   {
    "t": "2026-12-12 09:46",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 894.17,
-   "trades_today": 1,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-12 09:31",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
