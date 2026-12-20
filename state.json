@@ -12,28 +12,13 @@
   ]
  },
  "last_report_date": "2026-12-19",
- "runs": 1605,
- "last_run_vn": "2026-12-20 21:16",
- "last_events": [
-  "BÁN SOLUSDT giá 59.7408 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
-  "BÁN DOGEUSDT giá 0.0498036 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
- ],
+ "runs": 1606,
+ "last_run_vn": "2026-12-20 21:31",
+ "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
-  {
-   "t": "2026-12-13 20:16",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
   {
    "t": "2026-12-13 20:31",
    "events": [],
@@ -8125,6 +8110,17 @@
     "BÁN SOLUSDT giá 59.7408 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
     "BÁN DOGEUSDT giá 0.0498036 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
    ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 992.51,
+   "trades_today": 2,
+   "pnl_today": -1.1693
+  },
+  {
+   "t": "2026-12-20 21:31",
+   "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
    ],
