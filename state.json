@@ -9,26 +9,13 @@
   "closed_symbols": []
  },
  "last_report_date": "2026-12-19",
- "runs": 1552,
- "last_run_vn": "2026-12-20 08:31",
+ "runs": 1553,
+ "last_run_vn": "2026-12-20 08:46",
  "last_events": [],
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-13 07:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 891.92,
-   "trades_today": 0,
-   "pnl_today": -2.2448
-  },
   {
    "t": "2026-12-13 07:31",
    "events": [
@@ -8146,6 +8133,17 @@
   },
   {
    "t": "2026-12-20 08:31",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.0,
+   "trades_today": 0,
+   "pnl_today": 3.3203
+  },
+  {
+   "t": "2026-12-20 08:46",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
