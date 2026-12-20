@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-20 16:31",
+ "updated_vn": "2026-12-20 16:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -465,8 +465,19 @@
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 1585,
+ "runs": 1586,
  "run_log": [
+  {
+   "t": "2026-12-20 16:46",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 997.0,
+   "trades_today": 0,
+   "pnl_today": 3.3203
+  },
   {
    "t": "2026-12-20 16:31",
    "events": [],
@@ -8564,18 +8575,6 @@
   },
   {
    "t": "2026-12-13 15:32",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
-  {
-   "t": "2026-12-13 15:31",
    "events": [],
    "notes": [],
    "holding": [
