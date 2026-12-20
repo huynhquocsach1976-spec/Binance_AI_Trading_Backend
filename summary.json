@@ -1,41 +1,41 @@
 {
- "updated_vn": "2026-12-20 21:01",
+ "updated_vn": "2026-12-20 21:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 797.0033,
- "in_positions": 200.0,
- "equity_at_cost": 997.0033,
- "realized_pnl": -2.9968,
+ "cash": 992.5137,
+ "in_positions": 0,
+ "equity_at_cost": 992.5137,
+ "realized_pnl": -7.4864,
  "all": {
-  "trades": 20,
+  "trades": 22,
   "wins": 9,
-  "losses": 11,
-  "win_rate": 45.0,
-  "pnl": -2.9968,
+  "losses": 13,
+  "win_rate": 40.9,
+  "pnl": -7.4864,
   "avg_win": 2.2998,
-  "avg_loss": -2.1541
+  "avg_loss": -2.1681
  },
  "today": {
   "date": "2026-12-20",
-  "trades": 2,
+  "trades": 4,
   "wins": 2,
-  "losses": 0,
-  "win_rate": 100.0,
-  "pnl": 3.3203,
+  "losses": 2,
+  "win_rate": 50.0,
+  "pnl": -1.1693,
   "avg_win": 1.6602,
-  "avg_loss": null
+  "avg_loss": -2.2448
  },
  "by_day": [
   {
    "date": "2026-12-20",
-   "trades": 2,
+   "trades": 4,
    "wins": 2,
-   "losses": 0,
-   "win_rate": 100.0,
-   "pnl": 3.3203,
+   "losses": 2,
+   "win_rate": 50.0,
+   "pnl": -1.1693,
    "avg_win": 1.6602,
-   "avg_loss": null
+   "avg_loss": -2.2448
   },
   {
    "date": "2026-12-18",
@@ -132,11 +132,11 @@
   {
    "week": "2026-W51",
    "range": "14/12 – 20/12/2026",
-   "trades": 7,
+   "trades": 9,
    "wins": 5,
-   "losses": 2,
-   "win_rate": 71.4,
-   "pnl": 6.6518,
+   "losses": 4,
+   "win_rate": 55.6,
+   "pnl": 2.1622,
    "avg_win": 2.2283,
    "avg_loss": -2.2448
   },
@@ -163,31 +163,36 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
+ "positions": [],
+ "recent": [
   {
-   "symbol": "SOLUSDT",
-   "t": 1797772578271,
-   "entry": 60.99048,
-   "qty": 1.6379605472854126,
-   "usdt_in": 100.0,
-   "tp": 63.4300992,
-   "sl": 59.7706704,
-   "why": "phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
-   "checked_until": 1797775200000
+   "open_vn": "2026-12-20 20:16",
+   "close_vn": "2026-12-20 21:14",
+   "symbol": "DOGEUSDT",
+   "entry": "0.05084541",
+   "exit": "0.04980358755",
+   "qty": "1964.779122",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "58"
   },
   {
-   "symbol": "DOGEUSDT",
-   "t": 1797772578271,
-   "entry": 0.050845409999999994,
-   "qty": 1964.7791216552293,
-   "usdt_in": 100.0,
-   "tp": 0.05287922639999999,
-   "sl": 0.049828501799999994,
-   "why": "phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần",
-   "checked_until": 1797775200000
-  }
- ],
- "recent": [
+   "open_vn": "2026-12-20 20:16",
+   "close_vn": "2026-12-20 21:14",
+   "symbol": "SOLUSDT",
+   "entry": "60.99048",
+   "exit": "59.74078506",
+   "qty": "1.637960547",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "58"
+  },
   {
    "open_vn": "2026-12-19 05:01",
    "close_vn": "2026-12-20 05:16",
@@ -484,12 +489,29 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN SOLUSDT giá 59.7408 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
+  "BÁN DOGEUSDT giá 0.0498036 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 1604,
+ "runs": 1605,
  "run_log": [
+  {
+   "t": "2026-12-20 21:16",
+   "events": [
+    "BÁN SOLUSDT giá 59.7408 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
+    "BÁN DOGEUSDT giá 0.0498036 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 992.51,
+   "trades_today": 2,
+   "pnl_today": -1.1693
+  },
   {
    "t": "2026-12-20 21:01",
    "events": [],
@@ -8577,18 +8599,6 @@
   },
   {
    "t": "2026-12-13 20:16",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
-  {
-   "t": "2026-12-13 20:01",
    "events": [],
    "notes": [],
    "holding": [
