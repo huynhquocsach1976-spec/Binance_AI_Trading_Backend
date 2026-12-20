@@ -12,27 +12,13 @@
   ]
  },
  "last_report_date": "2026-12-19",
- "runs": 1608,
- "last_run_vn": "2026-12-20 22:01",
+ "runs": 1609,
+ "last_run_vn": "2026-12-20 22:16",
  "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
-  {
-   "t": "2026-12-13 21:01",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
   {
    "t": "2026-12-13 21:16",
    "events": [],
@@ -8118,6 +8104,17 @@
   },
   {
    "t": "2026-12-20 22:01",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 992.51,
+   "trades_today": 2,
+   "pnl_today": -1.1693
+  },
+  {
+   "t": "2026-12-20 22:16",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
