@@ -9,28 +9,13 @@
   "closed_symbols": []
  },
  "last_report_date": "2026-12-20",
- "runs": 1619,
- "last_run_vn": "2026-12-21 00:46",
+ "runs": 1620,
+ "last_run_vn": "2026-12-21 00:51",
  "last_events": [],
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-13 23:46",
-   "events": [
-    "BÁN BTCUSDT giá 47475.8 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
-   ],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [
-    "ETHUSDT"
-   ],
-   "cash": 890.35,
-   "trades_today": 2,
-   "pnl_today": -3.8137
-  },
   {
    "t": "2026-12-14 00:01",
    "events": [],
@@ -8082,6 +8067,17 @@
   },
   {
    "t": "2026-12-21 00:46",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 992.51,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-21 00:51",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
