@@ -1,33 +1,46 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 997.0032747543087,
- "positions": [],
+ "cash": 797.0032747543087,
+ "positions": [
+  {
+   "symbol": "SOLUSDT",
+   "t": 1797772578271,
+   "entry": 60.99048,
+   "qty": 1.6379605472854126,
+   "usdt_in": 100.0,
+   "tp": 63.4300992,
+   "sl": 59.7706704,
+   "why": "phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần"
+  },
+  {
+   "symbol": "DOGEUSDT",
+   "t": 1797772578271,
+   "entry": 0.050845409999999994,
+   "qty": 1964.7791216552293,
+   "usdt_in": 100.0,
+   "tp": 0.05287922639999999,
+   "sl": 0.049828501799999994,
+   "why": "phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần"
+  }
+ ],
  "day": {
   "date": "2026-12-20",
-  "trades": 0,
+  "trades": 2,
   "pnl": 3.3203200310795893,
-  "closed_symbols": []
+  "closed_symbols": [
+   "SOLUSDT",
+   "DOGEUSDT"
+  ]
  },
  "last_report_date": "2026-12-19",
- "runs": 1600,
- "last_run_vn": "2026-12-20 20:12",
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "runs": 1601,
+ "last_run_vn": "2026-12-20 20:16",
+ "last_events": [
+  "MUA SOLUSDT giá 60.9905 (100 USDT) | chốt lời 63.4301 (+4.0%) | dừng lỗ 59.7707 (−2.0%) | phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
+  "MUA DOGEUSDT giá 0.0508454 (100 USDT) | chốt lời 0.0528792 (+4.0%) | dừng lỗ 0.0498285 (−2.0%) | phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần"
  ],
+ "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-13 19:01",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
   {
    "t": "2026-12-13 19:16",
    "events": [],
@@ -8118,6 +8131,21 @@
    "holding": [],
    "cash": 997.0,
    "trades_today": 0,
+   "pnl_today": 3.3203
+  },
+  {
+   "t": "2026-12-20 20:16",
+   "events": [
+    "MUA SOLUSDT giá 60.9905 (100 USDT) | chốt lời 63.4301 (+4.0%) | dừng lỗ 59.7707 (−2.0%) | phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
+    "MUA DOGEUSDT giá 0.0508454 (100 USDT) | chốt lời 0.0528792 (+4.0%) | dừng lỗ 0.0498285 (−2.0%) | phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "SOLUSDT",
+    "DOGEUSDT"
+   ],
+   "cash": 797.0,
+   "trades_today": 2,
    "pnl_today": 3.3203
   }
  ]
