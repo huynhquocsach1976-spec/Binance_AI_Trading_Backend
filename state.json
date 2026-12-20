@@ -11,7 +11,7 @@
    "tp": 63.4300992,
    "sl": 59.7706704,
    "why": "phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
-   "checked_until": 1797774300000
+   "checked_until": 1797775200000
   },
   {
    "symbol": "DOGEUSDT",
@@ -22,7 +22,7 @@
    "tp": 0.05287922639999999,
    "sl": 0.049828501799999994,
    "why": "phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần",
-   "checked_until": 1797774300000
+   "checked_until": 1797775200000
   }
  ],
  "day": {
@@ -35,23 +35,13 @@
   ]
  },
  "last_report_date": "2026-12-19",
- "runs": 1603,
- "last_run_vn": "2026-12-20 20:46",
+ "runs": 1604,
+ "last_run_vn": "2026-12-20 21:01",
  "last_events": [],
- "last_notes": [],
+ "last_notes": [
+  "Sau 21:00 -> không mở lệnh mới."
+ ],
  "run_log": [
-  {
-   "t": "2026-12-13 19:46",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
   {
    "t": "2026-12-13 20:01",
    "events": [],
@@ -8139,6 +8129,20 @@
    "t": "2026-12-20 20:46",
    "events": [],
    "notes": [],
+   "holding": [
+    "SOLUSDT",
+    "DOGEUSDT"
+   ],
+   "cash": 797.0,
+   "trades_today": 2,
+   "pnl_today": 3.3203
+  },
+  {
+   "t": "2026-12-20 21:01",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
    "holding": [
     "SOLUSDT",
     "DOGEUSDT"
