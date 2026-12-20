@@ -33,26 +33,11 @@
   ]
  },
  "last_report_date": "2026-12-19",
- "runs": 1601,
- "last_run_vn": "2026-12-20 20:16",
- "last_events": [
-  "MUA SOLUSDT giá 60.9905 (100 USDT) | chốt lời 63.4301 (+4.0%) | dừng lỗ 59.7707 (−2.0%) | phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
-  "MUA DOGEUSDT giá 0.0508454 (100 USDT) | chốt lời 0.0528792 (+4.0%) | dừng lỗ 0.0498285 (−2.0%) | phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần"
- ],
+ "runs": 1602,
+ "last_run_vn": "2026-12-20 20:31",
+ "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-13 19:16",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 792.6,
-   "trades_today": 2,
-   "pnl_today": -1.5689
-  },
   {
    "t": "2026-12-13 19:31",
    "events": [],
@@ -8139,6 +8124,18 @@
     "MUA SOLUSDT giá 60.9905 (100 USDT) | chốt lời 63.4301 (+4.0%) | dừng lỗ 59.7707 (−2.0%) | phá đỉnh 24h 60.69, khối lượng gấp 9.9 lần",
     "MUA DOGEUSDT giá 0.0508454 (100 USDT) | chốt lời 0.0528792 (+4.0%) | dừng lỗ 0.0498285 (−2.0%) | phá đỉnh 24h 0.05051, khối lượng gấp 8.0 lần"
    ],
+   "notes": [],
+   "holding": [
+    "SOLUSDT",
+    "DOGEUSDT"
+   ],
+   "cash": 797.0,
+   "trades_today": 2,
+   "pnl_today": 3.3203
+  },
+  {
+   "t": "2026-12-20 20:31",
+   "events": [],
    "notes": [],
    "holding": [
     "SOLUSDT",
