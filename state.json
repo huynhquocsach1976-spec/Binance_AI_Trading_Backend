@@ -11,7 +11,7 @@
    "tp": 0.050371573200000005,
    "sl": 0.0474655209,
    "why": "phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần",
-   "checked_until": 1797972300000
+   "checked_until": 1797973200000
   },
   {
    "symbol": "BTCUSDT",
@@ -21,7 +21,8 @@
    "usdt_in": 100.0,
    "tp": 48218.2378704,
    "sl": 45436.4164548,
-   "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần"
+   "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần",
+   "checked_until": 1797973200000
   }
  ],
  "day": {
@@ -34,22 +35,11 @@
   ]
  },
  "last_report_date": "2026-12-22",
- "runs": 1832,
- "last_run_vn": "2026-12-23 03:46",
+ "runs": 1833,
+ "last_run_vn": "2026-12-23 04:01",
  "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-16 04:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-16 04:31",
    "events": [],
@@ -8032,6 +8022,18 @@
   },
   {
    "t": "2026-12-23 03:46",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "DOGEUSDT",
+    "BTCUSDT"
+   ],
+   "cash": 792.51,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-23 04:01",
    "events": [],
    "notes": [],
    "holding": [
