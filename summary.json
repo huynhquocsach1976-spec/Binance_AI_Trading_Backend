@@ -1,32 +1,42 @@
 {
- "updated_vn": "2026-12-23 04:01",
+ "updated_vn": "2026-12-23 04:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 792.5137,
+ "cash": 796.3058,
  "in_positions": 200.0,
- "equity_at_cost": 992.5137,
- "realized_pnl": -7.4864,
+ "equity_at_cost": 996.3058,
+ "realized_pnl": -3.6943,
  "all": {
-  "trades": 22,
-  "wins": 9,
+  "trades": 23,
+  "wins": 10,
   "losses": 13,
-  "win_rate": 40.9,
-  "pnl": -7.4864,
-  "avg_win": 2.2998,
+  "win_rate": 43.5,
+  "pnl": -3.6943,
+  "avg_win": 2.4491,
   "avg_loss": -2.1681
  },
  "today": {
   "date": "2026-12-23",
-  "trades": 0,
-  "wins": 0,
+  "trades": 1,
+  "wins": 1,
   "losses": 0,
-  "win_rate": null,
-  "pnl": 0,
-  "avg_win": null,
+  "win_rate": 100.0,
+  "pnl": 3.7921,
+  "avg_win": 3.7921,
   "avg_loss": null
  },
  "by_day": [
+  {
+   "date": "2026-12-23",
+   "trades": 1,
+   "wins": 1,
+   "losses": 0,
+   "win_rate": 100.0,
+   "pnl": 3.7921,
+   "avg_win": 3.7921,
+   "avg_loss": null
+  },
   {
    "date": "2026-12-20",
    "trades": 4,
@@ -130,6 +140,17 @@
  ],
  "by_week": [
   {
+   "week": "2026-W52",
+   "range": "21/12 – 27/12/2026",
+   "trades": 1,
+   "wins": 1,
+   "losses": 0,
+   "win_rate": 100.0,
+   "pnl": 3.7921,
+   "avg_win": 3.7921,
+   "avg_loss": null
+  },
+  {
    "week": "2026-W51",
    "range": "14/12 – 20/12/2026",
    "trades": 9,
@@ -165,17 +186,6 @@
  ],
  "positions": [
   {
-   "symbol": "DOGEUSDT",
-   "t": 1797969685628,
-   "entry": 0.048434205,
-   "qty": 2062.5919223821265,
-   "usdt_in": 100.0,
-   "tp": 0.050371573200000005,
-   "sl": 0.0474655209,
-   "why": "phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần",
-   "checked_until": 1797973200000
-  },
-  {
    "symbol": "BTCUSDT",
    "t": 1797971477262,
    "entry": 46363.690259999996,
@@ -184,10 +194,34 @@
    "tp": 48218.2378704,
    "sl": 45436.4164548,
    "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần",
-   "checked_until": 1797973200000
+   "checked_until": 1797974100000
+  },
+  {
+   "symbol": "ETHUSDT",
+   "t": 1797974180801,
+   "entry": 1529.46435,
+   "qty": 0.06531698499543322,
+   "usdt_in": 100.0,
+   "tp": 1590.642924,
+   "sl": 1498.875063,
+   "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
   }
  ],
  "recent": [
+  {
+   "open_vn": "2026-12-23 03:01",
+   "close_vn": "2026-12-23 04:14",
+   "symbol": "DOGEUSDT",
+   "entry": "0.048434205",
+   "exit": "0.0503715732",
+   "qty": "2062.591922",
+   "usdt_in": "100.0000",
+   "usdt_out": "103.7921",
+   "pnl_usdt": "3.7921",
+   "pnl_pct": "3.792",
+   "reason": "CHỐT LỜI",
+   "hold_min": "73"
+  },
   {
    "open_vn": "2026-12-20 20:16",
    "close_vn": "2026-12-20 21:14",
@@ -512,10 +546,28 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN DOGEUSDT giá 0.0503716 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+  "MUA ETHUSDT giá 1529.46 (100 USDT) | chốt lời 1590.64 (+4.0%) | dừng lỗ 1498.88 (−2.0%) | phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
+ ],
  "last_notes": [],
- "runs": 1833,
+ "runs": 1834,
  "run_log": [
+  {
+   "t": "2026-12-23 04:16",
+   "events": [
+    "BÁN DOGEUSDT giá 0.0503716 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+    "MUA ETHUSDT giá 1529.46 (100 USDT) | chốt lời 1590.64 (+4.0%) | dừng lỗ 1498.88 (−2.0%) | phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 796.31,
+   "trades_today": 3,
+   "pnl_today": 3.7921
+  },
   {
    "t": "2026-12-23 04:01",
    "events": [],
@@ -8500,17 +8552,6 @@
   },
   {
    "t": "2026-12-16 04:46",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-16 04:31",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."

@@ -1,18 +1,7 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 792.5136666563087,
+ "cash": 796.3057706563087,
  "positions": [
-  {
-   "symbol": "DOGEUSDT",
-   "t": 1797969685628,
-   "entry": 0.048434205,
-   "qty": 2062.5919223821265,
-   "usdt_in": 100.0,
-   "tp": 0.050371573200000005,
-   "sl": 0.0474655209,
-   "why": "phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần",
-   "checked_until": 1797973200000
-  },
   {
    "symbol": "BTCUSDT",
    "t": 1797971477262,
@@ -22,35 +11,38 @@
    "tp": 48218.2378704,
    "sl": 45436.4164548,
    "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần",
-   "checked_until": 1797973200000
+   "checked_until": 1797974100000
+  },
+  {
+   "symbol": "ETHUSDT",
+   "t": 1797974180801,
+   "entry": 1529.46435,
+   "qty": 0.06531698499543322,
+   "usdt_in": 100.0,
+   "tp": 1590.642924,
+   "sl": 1498.875063,
+   "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
   }
  ],
  "day": {
   "date": "2026-12-23",
-  "trades": 2,
-  "pnl": 0.0,
+  "trades": 3,
+  "pnl": 3.792104000000009,
   "closed_symbols": [
    "DOGEUSDT",
-   "BTCUSDT"
+   "BTCUSDT",
+   "ETHUSDT"
   ]
  },
  "last_report_date": "2026-12-22",
- "runs": 1833,
- "last_run_vn": "2026-12-23 04:01",
- "last_events": [],
+ "runs": 1834,
+ "last_run_vn": "2026-12-23 04:16",
+ "last_events": [
+  "BÁN DOGEUSDT giá 0.0503716 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+  "MUA ETHUSDT giá 1529.46 (100 USDT) | chốt lời 1590.64 (+4.0%) | dừng lỗ 1498.88 (−2.0%) | phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
+ ],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-16 04:31",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-16 04:46",
    "events": [],
@@ -8043,6 +8035,21 @@
    "cash": 792.51,
    "trades_today": 2,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-23 04:16",
+   "events": [
+    "BÁN DOGEUSDT giá 0.0503716 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+    "MUA ETHUSDT giá 1529.46 (100 USDT) | chốt lời 1590.64 (+4.0%) | dừng lỗ 1498.88 (−2.0%) | phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 796.31,
+   "trades_today": 3,
+   "pnl_today": 3.7921
   }
  ]
 }
