@@ -1,18 +1,7 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 796.3057706563087,
+ "cash": 800.0978746563087,
  "positions": [
-  {
-   "symbol": "BTCUSDT",
-   "t": 1797971477262,
-   "entry": 46363.690259999996,
-   "qty": 0.0021547033775736386,
-   "usdt_in": 100.0,
-   "tp": 48218.2378704,
-   "sl": 45436.4164548,
-   "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần",
-   "checked_until": 1797975900000
-  },
   {
    "symbol": "ETHUSDT",
    "t": 1797974180801,
@@ -22,36 +11,39 @@
    "tp": 1590.642924,
    "sl": 1498.875063,
    "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần",
-   "checked_until": 1797975900000
+   "checked_until": 1797976800000
+  },
+  {
+   "symbol": "SOLUSDT",
+   "t": 1797976877191,
+   "entry": 61.210589999999996,
+   "qty": 1.6320705289721928,
+   "usdt_in": 100.0,
+   "tp": 63.6590136,
+   "sl": 59.9863782,
+   "why": "phá đỉnh 24h 60.76, khối lượng gấp 3.5 lần"
   }
  ],
  "day": {
   "date": "2026-12-23",
-  "trades": 3,
-  "pnl": 3.792104000000009,
+  "trades": 4,
+  "pnl": 7.584208000000018,
   "closed_symbols": [
    "DOGEUSDT",
    "BTCUSDT",
-   "ETHUSDT"
+   "ETHUSDT",
+   "SOLUSDT"
   ]
  },
  "last_report_date": "2026-12-22",
- "runs": 1836,
- "last_run_vn": "2026-12-23 04:46",
- "last_events": [],
+ "runs": 1837,
+ "last_run_vn": "2026-12-23 05:01",
+ "last_events": [
+  "BÁN BTCUSDT giá 48218.2 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+  "MUA SOLUSDT giá 61.2106 (100 USDT) | chốt lời 63.659 (+4.0%) | dừng lỗ 59.9864 (−2.0%) | phá đỉnh 24h 60.76, khối lượng gấp 3.5 lần"
+ ],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-16 05:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-16 05:31",
    "events": [],
@@ -8050,6 +8042,21 @@
    "cash": 796.31,
    "trades_today": 3,
    "pnl_today": 3.7921
+  },
+  {
+   "t": "2026-12-23 05:01",
+   "events": [
+    "BÁN BTCUSDT giá 48218.2 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
+    "MUA SOLUSDT giá 61.2106 (100 USDT) | chốt lời 63.659 (+4.0%) | dừng lỗ 59.9864 (−2.0%) | phá đỉnh 24h 60.76, khối lượng gấp 3.5 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "cash": 800.1,
+   "trades_today": 4,
+   "pnl_today": 7.5842
   }
  ]
 }
