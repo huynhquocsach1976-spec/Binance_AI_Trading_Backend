@@ -11,7 +11,7 @@
    "tp": 1590.642924,
    "sl": 1498.875063,
    "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần",
-   "checked_until": 1797981300000
+   "checked_until": 1797982200000
   },
   {
    "symbol": "SOLUSDT",
@@ -22,7 +22,7 @@
    "tp": 63.6590136,
    "sl": 59.9863782,
    "why": "phá đỉnh 24h 60.76, khối lượng gấp 3.5 lần",
-   "checked_until": 1797981300000
+   "checked_until": 1797982200000
   }
  ],
  "day": {
@@ -37,22 +37,11 @@
   ]
  },
  "last_report_date": "2026-12-22",
- "runs": 1843,
- "last_run_vn": "2026-12-23 06:16",
+ "runs": 1844,
+ "last_run_vn": "2026-12-23 06:31",
  "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-16 07:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-16 07:16",
    "events": [],
@@ -8052,6 +8041,18 @@
   },
   {
    "t": "2026-12-23 06:16",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "cash": 800.1,
+   "trades_today": 4,
+   "pnl_today": 7.5842
+  },
+  {
+   "t": "2026-12-23 06:31",
    "events": [],
    "notes": [],
    "holding": [
