@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-23 04:16",
+ "updated_vn": "2026-12-23 04:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -194,7 +194,7 @@
    "tp": 48218.2378704,
    "sl": 45436.4164548,
    "why": "phá đỉnh 24h 45917.1, khối lượng gấp 4.7 lần",
-   "checked_until": 1797974100000
+   "checked_until": 1797975000000
   },
   {
    "symbol": "ETHUSDT",
@@ -546,13 +546,22 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN DOGEUSDT giá 0.0503716 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
-  "MUA ETHUSDT giá 1529.46 (100 USDT) | chốt lời 1590.64 (+4.0%) | dừng lỗ 1498.88 (−2.0%) | phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần"
- ],
+ "last_events": [],
  "last_notes": [],
- "runs": 1834,
+ "runs": 1835,
  "run_log": [
+  {
+   "t": "2026-12-23 04:31",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 796.31,
+   "trades_today": 3,
+   "pnl_today": 3.7921
+  },
   {
    "t": "2026-12-23 04:16",
    "events": [
@@ -8541,17 +8550,6 @@
   },
   {
    "t": "2026-12-16 05:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-16 04:46",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
