@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-23 03:01",
+ "updated_vn": "2026-12-23 03:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -500,12 +500,25 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "MUA DOGEUSDT giá 0.0484342 (100 USDT) | chốt lời 0.0503716 (+4.0%) | dừng lỗ 0.0474655 (−2.0%) | phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần"
+ "last_events": [],
+ "last_notes": [
+  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "last_notes": [],
- "runs": 1829,
+ "runs": 1830,
  "run_log": [
+  {
+   "t": "2026-12-23 03:16",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "DOGEUSDT"
+   ],
+   "cash": 892.51,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-23 03:01",
    "events": [
@@ -8483,17 +8496,6 @@
   },
   {
    "t": "2026-12-16 03:46",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-16 03:31",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
