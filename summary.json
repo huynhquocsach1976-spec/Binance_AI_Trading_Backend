@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-23 02:46",
+ "updated_vn": "2026-12-23 03:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 992.5137,
- "in_positions": 0,
+ "cash": 892.5137,
+ "in_positions": 100.0,
  "equity_at_cost": 992.5137,
  "realized_pnl": -7.4864,
  "all": {
@@ -163,7 +163,18 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "DOGEUSDT",
+   "t": 1797969685628,
+   "entry": 0.048434205,
+   "qty": 2062.5919223821265,
+   "usdt_in": 100.0,
+   "tp": 0.050371573200000005,
+   "sl": 0.0474655209,
+   "why": "phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần"
+  }
+ ],
  "recent": [
   {
    "open_vn": "2026-12-20 20:16",
@@ -489,12 +500,25 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA DOGEUSDT giá 0.0484342 (100 USDT) | chốt lời 0.0503716 (+4.0%) | dừng lỗ 0.0474655 (−2.0%) | phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần"
  ],
- "runs": 1828,
+ "last_notes": [],
+ "runs": 1829,
  "run_log": [
+  {
+   "t": "2026-12-23 03:01",
+   "events": [
+    "MUA DOGEUSDT giá 0.0484342 (100 USDT) | chốt lời 0.0503716 (+4.0%) | dừng lỗ 0.0474655 (−2.0%) | phá đỉnh 24h 0.04825, khối lượng gấp 2.2 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "DOGEUSDT"
+   ],
+   "cash": 892.51,
+   "trades_today": 1,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-23 02:46",
    "events": [],
@@ -8470,17 +8494,6 @@
   },
   {
    "t": "2026-12-16 03:31",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-16 03:16",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
