@@ -1,39 +1,39 @@
 {
- "updated_vn": "2026-12-23 21:16",
+ "updated_vn": "2026-12-23 21:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 897.8531,
- "in_positions": 100.0,
- "equity_at_cost": 997.8531,
- "realized_pnl": -2.147,
+ "cash": 995.6083,
+ "in_positions": 0,
+ "equity_at_cost": 995.6083,
+ "realized_pnl": -4.3918,
  "all": {
-  "trades": 25,
+  "trades": 26,
   "wins": 11,
-  "losses": 14,
-  "win_rate": 44.0,
-  "pnl": -2.147,
+  "losses": 15,
+  "win_rate": 42.3,
+  "pnl": -4.3918,
   "avg_win": 2.5712,
-  "avg_loss": -2.1736
+  "avg_loss": -2.1783
  },
  "today": {
   "date": "2026-12-23",
-  "trades": 3,
+  "trades": 4,
   "wins": 2,
-  "losses": 1,
-  "win_rate": 66.7,
-  "pnl": 5.3394,
+  "losses": 2,
+  "win_rate": 50.0,
+  "pnl": 3.0946,
   "avg_win": 3.7921,
   "avg_loss": -2.2448
  },
  "by_day": [
   {
    "date": "2026-12-23",
-   "trades": 3,
+   "trades": 4,
    "wins": 2,
-   "losses": 1,
-   "win_rate": 66.7,
-   "pnl": 5.3394,
+   "losses": 2,
+   "win_rate": 50.0,
+   "pnl": 3.0946,
    "avg_win": 3.7921,
    "avg_loss": -2.2448
   },
@@ -142,11 +142,11 @@
   {
    "week": "2026-W52",
    "range": "21/12 – 27/12/2026",
-   "trades": 3,
+   "trades": 4,
    "wins": 2,
-   "losses": 1,
-   "win_rate": 66.7,
-   "pnl": 5.3394,
+   "losses": 2,
+   "win_rate": 50.0,
+   "pnl": 3.0946,
    "avg_win": 3.7921,
    "avg_loss": -2.2448
   },
@@ -184,20 +184,22 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
-  {
-   "symbol": "ETHUSDT",
-   "t": 1797974180801,
-   "entry": 1529.46435,
-   "qty": 0.06531698499543322,
-   "usdt_in": 100.0,
-   "tp": 1590.642924,
-   "sl": 1498.875063,
-   "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần",
-   "checked_until": 1798035300000
-  }
- ],
+ "positions": [],
  "recent": [
+  {
+   "open_vn": "2026-12-23 04:16",
+   "close_vn": "2026-12-23 21:29",
+   "symbol": "ETHUSDT",
+   "entry": "1529.46435",
+   "exit": "1498.125625",
+   "qty": "0.065316985",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "1033"
+  },
   {
    "open_vn": "2026-12-23 05:01",
    "close_vn": "2026-12-23 07:29",
@@ -564,12 +566,27 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN ETHUSDT giá 1498.13 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 1905,
+ "runs": 1906,
  "run_log": [
+  {
+   "t": "2026-12-23 21:31",
+   "events": [
+    "BÁN ETHUSDT giá 1498.13 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 995.61,
+   "trades_today": 4,
+   "pnl_today": 3.0946
+  },
   {
    "t": "2026-12-23 21:16",
    "events": [],
@@ -8692,17 +8709,6 @@
   },
   {
    "t": "2026-12-16 22:31",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-16 22:16",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."

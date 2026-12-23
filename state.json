@@ -1,23 +1,11 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 897.8530706073087,
- "positions": [
-  {
-   "symbol": "ETHUSDT",
-   "t": 1797974180801,
-   "entry": 1529.46435,
-   "qty": 0.06531698499543322,
-   "usdt_in": 100.0,
-   "tp": 1590.642924,
-   "sl": 1498.875063,
-   "why": "phá đỉnh 24h 1526.22, khối lượng gấp 3.0 lần",
-   "checked_until": 1798035300000
-  }
- ],
+ "cash": 995.6082665583087,
+ "positions": [],
  "day": {
   "date": "2026-12-23",
   "trades": 4,
-  "pnl": 5.339403951000037,
+  "pnl": 3.0945999020000556,
   "closed_symbols": [
    "DOGEUSDT",
    "BTCUSDT",
@@ -26,24 +14,15 @@
   ]
  },
  "last_report_date": "2026-12-22",
- "runs": 1905,
- "last_run_vn": "2026-12-23 21:16",
- "last_events": [],
+ "runs": 1906,
+ "last_run_vn": "2026-12-23 21:31",
+ "last_events": [
+  "BÁN ETHUSDT giá 1498.13 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
-  {
-   "t": "2026-12-16 22:16",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [],
-   "cash": 988.11,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-16 22:31",
    "events": [],
@@ -8174,6 +8153,19 @@
    "cash": 897.85,
    "trades_today": 4,
    "pnl_today": 5.3394
+  },
+  {
+   "t": "2026-12-23 21:31",
+   "events": [
+    "BÁN ETHUSDT giá 1498.13 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [],
+   "cash": 995.61,
+   "trades_today": 4,
+   "pnl_today": 3.0946
   }
  ]
 }
