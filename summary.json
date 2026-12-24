@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-24 22:16",
+ "updated_vn": "2026-12-24 22:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -204,7 +204,7 @@
    "tp": 478.327044,
    "sl": 450.731253,
    "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798125300000
+   "checked_until": 1798126200000
   }
  ],
  "recent": [
@@ -602,14 +602,25 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [
-  "BÁN BTCUSDT giá 49607.8 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)"
- ],
+ "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
- "runs": 2009,
+ "runs": 2010,
  "run_log": [
+  {
+   "t": "2026-12-24 22:31",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 899.4,
+   "trades_today": 2,
+   "pnl_today": 3.7921
+  },
   {
    "t": "2026-12-24 22:16",
    "events": [
@@ -8705,19 +8716,6 @@
   },
   {
    "t": "2026-12-17 23:31",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [
-    "BTCUSDT"
-   ],
-   "cash": 895.69,
-   "trades_today": 3,
-   "pnl_today": 7.5842
-  },
-  {
-   "t": "2026-12-17 23:16",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
