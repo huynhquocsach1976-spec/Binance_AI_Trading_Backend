@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-24 16:46",
+ "updated_vn": "2026-12-24 17:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -194,7 +194,7 @@
    "tp": 49607.83152,
    "sl": 46745.841239999994,
    "why": "phá đỉnh 24h 47612.5, khối lượng gấp 2.3 lần",
-   "checked_until": 1798105500000
+   "checked_until": 1798106400000
   },
   {
    "symbol": "BNBUSDT",
@@ -205,7 +205,7 @@
    "tp": 478.327044,
    "sl": 450.731253,
    "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798105500000
+   "checked_until": 1798106400000
   }
  ],
  "recent": [
@@ -591,8 +591,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 1987,
+ "runs": 1988,
  "run_log": [
+  {
+   "t": "2026-12-24 17:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 795.61,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-24 16:46",
    "events": [],
@@ -8693,21 +8705,6 @@
   {
    "t": "2026-12-17 18:01",
    "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 791.9,
-   "trades_today": 3,
-   "pnl_today": 3.7921
-  },
-  {
-   "t": "2026-12-17 17:46",
-   "events": [
-    "BÁN LINKUSDT giá 7.50423 (CHỐT LỜI) -> LỜI +3.79 USDT (+3.79%)",
-    "MUA ETHUSDT giá 1422.07 (100 USDT) | chốt lời 1478.95 (+4.0%) | dừng lỗ 1393.63 (−2.0%) | phá đỉnh 24h 1416.66, khối lượng gấp 3.7 lần"
-   ],
    "notes": [],
    "holding": [
     "BTCUSDT",
