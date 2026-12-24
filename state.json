@@ -11,7 +11,7 @@
    "tp": 478.327044,
    "sl": 450.731253,
    "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798151400000
+   "checked_until": 1798152300000
   }
  ],
  "day": {
@@ -21,26 +21,13 @@
   "closed_symbols": []
  },
  "last_report_date": "2026-12-24",
- "runs": 2040,
- "last_run_vn": "2026-12-25 05:31",
+ "runs": 2041,
+ "last_run_vn": "2026-12-25 05:46",
  "last_events": [],
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-18 06:31",
-   "events": [],
-   "notes": [
-    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BTCUSDT"
-   ],
-   "cash": 893.45,
-   "trades_today": 1,
-   "pnl_today": -2.2448
-  },
   {
    "t": "2026-12-18 06:46",
    "events": [],
@@ -8157,6 +8144,19 @@
   },
   {
    "t": "2026-12-25 05:31",
+   "events": [],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 899.4,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-25 05:46",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
