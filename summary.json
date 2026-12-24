@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-24 16:31",
+ "updated_vn": "2026-12-24 16:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -194,7 +194,7 @@
    "tp": 49607.83152,
    "sl": 46745.841239999994,
    "why": "phá đỉnh 24h 47612.5, khối lượng gấp 2.3 lần",
-   "checked_until": 1798104600000
+   "checked_until": 1798105500000
   },
   {
    "symbol": "BNBUSDT",
@@ -205,7 +205,7 @@
    "tp": 478.327044,
    "sl": 450.731253,
    "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798104600000
+   "checked_until": 1798105500000
   }
  ],
  "recent": [
@@ -591,8 +591,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 1986,
+ "runs": 1987,
  "run_log": [
+  {
+   "t": "2026-12-24 16:46",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 795.61,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-24 16:31",
    "events": [],
@@ -8704,18 +8716,6 @@
    "cash": 791.9,
    "trades_today": 3,
    "pnl_today": 3.7921
-  },
-  {
-   "t": "2026-12-17 17:31",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "LINKUSDT"
-   ],
-   "cash": 788.11,
-   "trades_today": 2,
-   "pnl_today": 0.0
   }
  ]
 }
