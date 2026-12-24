@@ -11,7 +11,7 @@
    "tp": 478.327044,
    "sl": 450.731253,
    "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798129800000
+   "checked_until": 1798130700000
   }
  ],
  "day": {
@@ -24,25 +24,13 @@
   ]
  },
  "last_report_date": "2026-12-24",
- "runs": 2015,
- "last_run_vn": "2026-12-24 23:31",
+ "runs": 2016,
+ "last_run_vn": "2026-12-24 23:46",
  "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
-  {
-   "t": "2026-12-18 00:31",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 795.69,
-   "trades_today": 1,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-18 00:46",
    "events": [],
@@ -8138,6 +8126,19 @@
   },
   {
    "t": "2026-12-24 23:31",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "BNBUSDT"
+   ],
+   "cash": 899.4,
+   "trades_today": 2,
+   "pnl_today": 3.7921
+  },
+  {
+   "t": "2026-12-24 23:46",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
