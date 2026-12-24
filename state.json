@@ -11,7 +11,7 @@
    "tp": 49607.83152,
    "sl": 46745.841239999994,
    "why": "phá đỉnh 24h 47612.5, khối lượng gấp 2.3 lần",
-   "checked_until": 1798098300000
+   "checked_until": 1798099200000
   },
   {
    "symbol": "BNBUSDT",
@@ -34,25 +34,11 @@
   ]
  },
  "last_report_date": "2026-12-23",
- "runs": 1978,
- "last_run_vn": "2026-12-24 14:46",
- "last_events": [
-  "MUA BNBUSDT giá 459.93 (100 USDT) | chốt lời 478.327 (+4.0%) | dừng lỗ 450.731 (−2.0%) | phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần"
- ],
+ "runs": 1979,
+ "last_run_vn": "2026-12-24 15:01",
+ "last_events": [],
  "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-17 15:46",
-   "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "LINKUSDT"
-   ],
-   "cash": 788.11,
-   "trades_today": 2,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-17 16:01",
    "events": [],
@@ -8156,6 +8142,18 @@
    "events": [
     "MUA BNBUSDT giá 459.93 (100 USDT) | chốt lời 478.327 (+4.0%) | dừng lỗ 450.731 (−2.0%) | phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần"
    ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 795.61,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-24 15:01",
+   "events": [],
    "notes": [],
    "holding": [
     "BTCUSDT",
