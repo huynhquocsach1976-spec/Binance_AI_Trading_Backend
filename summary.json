@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-26 04:01",
+ "updated_vn": "2026-12-26 04:16",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -646,8 +646,19 @@
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 2134,
+ "runs": 2135,
  "run_log": [
+  {
+   "t": "2026-12-26 04:16",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 995.91,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-26 04:01",
    "events": [],
@@ -8837,21 +8848,6 @@
   {
    "t": "2026-12-19 05:16",
    "events": [],
-   "notes": [],
-   "holding": [
-    "BTCUSDT",
-    "ETHUSDT"
-   ],
-   "cash": 793.68,
-   "trades_today": 2,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-19 05:01",
-   "events": [
-    "MUA BTCUSDT giá 46058.3 (100 USDT) | chốt lời 47900.7 (+4.0%) | dừng lỗ 45137.2 (−2.0%) | phá đỉnh 24h 46024.4, khối lượng gấp 3.8 lần",
-    "MUA ETHUSDT giá 1532.45 (100 USDT) | chốt lời 1593.74 (+4.0%) | dừng lỗ 1501.8 (−2.0%) | phá đỉnh 24h 1511.53, khối lượng gấp 5.4 lần"
-   ],
    "notes": [],
    "holding": [
     "BTCUSDT",
