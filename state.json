@@ -12,26 +12,13 @@
   ]
  },
  "last_report_date": "2026-12-24",
- "runs": 2102,
- "last_run_vn": "2026-12-25 20:31",
- "last_events": [
-  "BÁN SOLUSDT giá 61.3578 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
- ],
+ "runs": 2103,
+ "last_run_vn": "2026-12-25 20:46",
+ "last_events": [],
  "last_notes": [
   "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-18 21:16",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [],
-   "cash": 993.68,
-   "trades_today": 1,
-   "pnl_today": -2.0079
-  },
   {
    "t": "2026-12-18 21:31",
    "events": [],
@@ -8226,6 +8213,17 @@
    "events": [
     "BÁN SOLUSDT giá 61.3578 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
    ],
+   "notes": [
+    "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 995.91,
+   "trades_today": 2,
+   "pnl_today": -3.488
+  },
+  {
+   "t": "2026-12-25 20:46",
+   "events": [],
    "notes": [
     "Quét 6 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
    ],
