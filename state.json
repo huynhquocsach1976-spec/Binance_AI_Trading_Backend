@@ -1,32 +1,46 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 1000.402008344408,
- "positions": [],
+ "cash": 800.402008344408,
+ "positions": [
+  {
+   "symbol": "ETHUSDT",
+   "t": 1798195579986,
+   "entry": 1620.6299099999999,
+   "qty": 0.061642697930954525,
+   "usdt_in": 100.0,
+   "tp": 1685.4551064,
+   "sl": 1588.2173117999998,
+   "why": "phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần"
+  },
+  {
+   "symbol": "SOLUSDT",
+   "t": 1798195579986,
+   "entry": 62.641304999999996,
+   "qty": 1.5947943613243691,
+   "usdt_in": 100.0,
+   "tp": 65.1469572,
+   "sl": 61.388478899999996,
+   "why": "phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
+  }
+ ],
  "day": {
   "date": "2026-12-25",
-  "trades": 0,
+  "trades": 2,
   "pnl": 1.0016377860993515,
-  "closed_symbols": []
+  "closed_symbols": [
+   "ETHUSDT",
+   "SOLUSDT"
+  ]
  },
  "last_report_date": "2026-12-24",
- "runs": 2090,
- "last_run_vn": "2026-12-25 17:31",
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "runs": 2091,
+ "last_run_vn": "2026-12-25 17:46",
+ "last_events": [
+  "MUA ETHUSDT giá 1620.63 (100 USDT) | chốt lời 1685.46 (+4.0%) | dừng lỗ 1588.22 (−2.0%) | phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần",
+  "MUA SOLUSDT giá 62.6413 (100 USDT) | chốt lời 65.147 (+4.0%) | dừng lỗ 61.3885 (−2.0%) | phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
  ],
+ "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-18 18:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 993.68,
-   "trades_today": 1,
-   "pnl_today": -2.0079
-  },
   {
    "t": "2026-12-18 18:31",
    "events": [],
@@ -8208,6 +8222,21 @@
    "holding": [],
    "cash": 1000.4,
    "trades_today": 0,
+   "pnl_today": 1.0016
+  },
+  {
+   "t": "2026-12-25 17:46",
+   "events": [
+    "MUA ETHUSDT giá 1620.63 (100 USDT) | chốt lời 1685.46 (+4.0%) | dừng lỗ 1588.22 (−2.0%) | phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần",
+    "MUA SOLUSDT giá 62.6413 (100 USDT) | chốt lời 65.147 (+4.0%) | dừng lỗ 61.3885 (−2.0%) | phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "cash": 800.4,
+   "trades_today": 2,
    "pnl_today": 1.0016
   }
  ]

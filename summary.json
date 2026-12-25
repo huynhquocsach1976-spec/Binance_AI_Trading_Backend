@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-25 17:31",
+ "updated_vn": "2026-12-25 17:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 1000.402,
- "in_positions": 0,
+ "cash": 800.402,
+ "in_positions": 200.0,
  "equity_at_cost": 1000.402,
  "realized_pnl": 0.4019,
  "all": {
@@ -204,7 +204,28 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [],
+ "positions": [
+  {
+   "symbol": "ETHUSDT",
+   "t": 1798195579986,
+   "entry": 1620.6299099999999,
+   "qty": 0.061642697930954525,
+   "usdt_in": 100.0,
+   "tp": 1685.4551064,
+   "sl": 1588.2173117999998,
+   "why": "phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần"
+  },
+  {
+   "symbol": "SOLUSDT",
+   "t": 1798195579986,
+   "entry": 62.641304999999996,
+   "qty": 1.5947943613243691,
+   "usdt_in": 100.0,
+   "tp": 65.1469572,
+   "sl": 61.388478899999996,
+   "why": "phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
+  }
+ ],
  "recent": [
   {
    "open_vn": "2026-12-24 14:46",
@@ -614,12 +635,28 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA ETHUSDT giá 1620.63 (100 USDT) | chốt lời 1685.46 (+4.0%) | dừng lỗ 1588.22 (−2.0%) | phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần",
+  "MUA SOLUSDT giá 62.6413 (100 USDT) | chốt lời 65.147 (+4.0%) | dừng lỗ 61.3885 (−2.0%) | phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
  ],
- "runs": 2090,
+ "last_notes": [],
+ "runs": 2091,
  "run_log": [
+  {
+   "t": "2026-12-25 17:46",
+   "events": [
+    "MUA ETHUSDT giá 1620.63 (100 USDT) | chốt lời 1685.46 (+4.0%) | dừng lỗ 1588.22 (−2.0%) | phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần",
+    "MUA SOLUSDT giá 62.6413 (100 USDT) | chốt lời 65.147 (+4.0%) | dừng lỗ 61.3885 (−2.0%) | phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "ETHUSDT",
+    "SOLUSDT"
+   ],
+   "cash": 800.4,
+   "trades_today": 2,
+   "pnl_today": 1.0016
+  },
   {
    "t": "2026-12-25 17:31",
    "events": [],
@@ -8794,17 +8831,6 @@
   },
   {
    "t": "2026-12-18 18:31",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 993.68,
-   "trades_today": 1,
-   "pnl_today": -2.0079
-  },
-  {
-   "t": "2026-12-18 18:16",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
