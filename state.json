@@ -1,44 +1,23 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 899.4003705583087,
- "positions": [
-  {
-   "symbol": "BNBUSDT",
-   "t": 1798098377349,
-   "entry": 459.92985,
-   "qty": 0.21720703711663858,
-   "usdt_in": 100.0,
-   "tp": 478.327044,
-   "sl": 450.731253,
-   "why": "phá đỉnh 24h 458.9, khối lượng gấp 2.1 lần",
-   "checked_until": 1798183800000
-  }
- ],
+ "cash": 1000.402008344408,
+ "positions": [],
  "day": {
   "date": "2026-12-25",
   "trades": 0,
-  "pnl": 0.0,
+  "pnl": 1.0016377860993515,
   "closed_symbols": []
  },
  "last_report_date": "2026-12-24",
- "runs": 2077,
- "last_run_vn": "2026-12-25 14:31",
- "last_events": [],
+ "runs": 2078,
+ "last_run_vn": "2026-12-25 14:46",
+ "last_events": [
+  "BÁN BNBUSDT giá 465.467 (HẾT GIỜ) -> LỜI +1.00 USDT (+1.00%)"
+ ],
  "last_notes": [
-  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-18 15:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 993.68,
-   "trades_today": 1,
-   "pnl_today": -2.0079
-  },
   {
    "t": "2026-12-18 15:31",
    "events": [],
@@ -8219,6 +8198,19 @@
    "cash": 899.4,
    "trades_today": 0,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-25 14:46",
+   "events": [
+    "BÁN BNBUSDT giá 465.467 (HẾT GIỜ) -> LỜI +1.00 USDT (+1.00%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 1000.4,
+   "trades_today": 0,
+   "pnl_today": 1.0016
   }
  ]
 }
