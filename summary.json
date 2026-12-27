@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-27 20:46",
+ "updated_vn": "2026-12-27 21:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -214,7 +214,7 @@
    "tp": 488.940348,
    "sl": 460.73225099999996,
    "why": "phá đỉnh 24h 470, khối lượng gấp 3.4 lần",
-   "checked_until": 1798379100000
+   "checked_until": 1798380000000
   },
   {
    "symbol": "ETHUSDT",
@@ -225,7 +225,7 @@
    "tp": 1656.6014867999997,
    "sl": 1561.0283240999997,
    "why": "phá đỉnh 24h 1592, khối lượng gấp 3.4 lần",
-   "checked_until": 1798379100000
+   "checked_until": 1798380000000
   }
  ],
  "recent": [
@@ -666,9 +666,25 @@
   "DAY_END": "23:30"
  },
  "last_events": [],
- "last_notes": [],
- "runs": 2304,
+ "last_notes": [
+  "Sau 21:00 -> không mở lệnh mới."
+ ],
+ "runs": 2305,
  "run_log": [
+  {
+   "t": "2026-12-27 21:01",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "BNBUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 795.91,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-27 20:46",
    "events": [],
@@ -8749,20 +8765,6 @@
   {
    "t": "2026-12-20 21:31",
    "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [],
-   "cash": 992.51,
-   "trades_today": 2,
-   "pnl_today": -1.1693
-  },
-  {
-   "t": "2026-12-20 21:16",
-   "events": [
-    "BÁN SOLUSDT giá 59.7408 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)",
-    "BÁN DOGEUSDT giá 0.0498036 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
-   ],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
    ],
