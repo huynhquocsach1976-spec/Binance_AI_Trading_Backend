@@ -1,10 +1,10 @@
 {
- "updated_vn": "2026-12-27 14:31",
+ "updated_vn": "2026-12-27 14:46",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 895.9124,
- "in_positions": 100.0,
+ "cash": 795.9124,
+ "in_positions": 200.0,
  "equity_at_cost": 995.9124,
  "realized_pnl": -4.0877,
  "all": {
@@ -213,7 +213,18 @@
    "usdt_in": 100.0,
    "tp": 488.940348,
    "sl": 460.73225099999996,
-   "why": "phá đỉnh 24h 470, khối lượng gấp 3.4 lần"
+   "why": "phá đỉnh 24h 470, khối lượng gấp 3.4 lần",
+   "checked_until": 1798357500000
+  },
+  {
+   "symbol": "ETHUSDT",
+   "t": 1798357592334,
+   "entry": 1592.8860449999997,
+   "qty": 0.06271635081089559,
+   "usdt_in": 100.0,
+   "tp": 1656.6014867999997,
+   "sl": 1561.0283240999997,
+   "why": "phá đỉnh 24h 1592, khối lượng gấp 3.4 lần"
   }
  ],
  "recent": [
@@ -653,12 +664,26 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "MUA ETHUSDT giá 1592.89 (100 USDT) | chốt lời 1656.6 (+4.0%) | dừng lỗ 1561.03 (−2.0%) | phá đỉnh 24h 1592, khối lượng gấp 3.4 lần"
  ],
- "runs": 2278,
+ "last_notes": [],
+ "runs": 2279,
  "run_log": [
+  {
+   "t": "2026-12-27 14:46",
+   "events": [
+    "MUA ETHUSDT giá 1592.89 (100 USDT) | chốt lời 1656.6 (+4.0%) | dừng lỗ 1561.03 (−2.0%) | phá đỉnh 24h 1592, khối lượng gấp 3.4 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BNBUSDT",
+    "ETHUSDT"
+   ],
+   "cash": 795.91,
+   "trades_today": 2,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-27 14:31",
    "events": [],
@@ -8722,17 +8747,6 @@
   },
   {
    "t": "2026-12-20 15:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 997.0,
-   "trades_today": 0,
-   "pnl_today": 3.3203
-  },
-  {
-   "t": "2026-12-20 15:01",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
