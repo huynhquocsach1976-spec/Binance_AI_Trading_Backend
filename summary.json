@@ -1,39 +1,39 @@
 {
- "updated_vn": "2026-12-28 09:46",
+ "updated_vn": "2026-12-28 10:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 893.6676,
- "in_positions": 100.0,
- "equity_at_cost": 993.6676,
- "realized_pnl": -6.3325,
+ "cash": 991.4228,
+ "in_positions": 0,
+ "equity_at_cost": 991.4228,
+ "realized_pnl": -8.5773,
  "all": {
-  "trades": 31,
+  "trades": 32,
   "wins": 13,
-  "losses": 18,
-  "win_rate": 41.9,
-  "pnl": -6.3325,
+  "losses": 19,
+  "win_rate": 40.6,
+  "pnl": -8.5773,
   "avg_win": 2.5443,
-  "avg_loss": -2.1894
+  "avg_loss": -2.1923
  },
  "today": {
   "date": "2026-12-28",
-  "trades": 1,
+  "trades": 2,
   "wins": 0,
-  "losses": 1,
+  "losses": 2,
   "win_rate": 0.0,
-  "pnl": -2.2448,
+  "pnl": -4.4896,
   "avg_win": null,
   "avg_loss": -2.2448
  },
  "by_day": [
   {
    "date": "2026-12-28",
-   "trades": 1,
+   "trades": 2,
    "wins": 0,
-   "losses": 1,
+   "losses": 2,
    "win_rate": 0.0,
-   "pnl": -2.2448,
+   "pnl": -4.4896,
    "avg_win": null,
    "avg_loss": -2.2448
   },
@@ -172,11 +172,11 @@
   {
    "week": "2026-W53",
    "range": "28/12 – 03/01/2027",
-   "trades": 1,
+   "trades": 2,
    "wins": 0,
-   "losses": 1,
+   "losses": 2,
    "win_rate": 0.0,
-   "pnl": -2.2448,
+   "pnl": -4.4896,
    "avg_win": null,
    "avg_loss": -2.2448
   },
@@ -225,20 +225,22 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
-  {
-   "symbol": "BNBUSDT",
-   "t": 1798355778551,
-   "entry": 470.13494999999995,
-   "qty": 0.21249217910729679,
-   "usdt_in": 100.0,
-   "tp": 488.940348,
-   "sl": 460.73225099999996,
-   "why": "phá đỉnh 24h 470, khối lượng gấp 3.4 lần",
-   "checked_until": 1798425900000
-  }
- ],
+ "positions": [],
  "recent": [
+  {
+   "open_vn": "2026-12-27 14:16",
+   "close_vn": "2026-12-28 09:59",
+   "symbol": "BNBUSDT",
+   "entry": "470.13495",
+   "exit": "460.5018849",
+   "qty": "0.2124921791",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "1183"
+  },
   {
    "open_vn": "2026-12-27 14:46",
    "close_vn": "2026-12-28 09:29",
@@ -689,12 +691,27 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [
-  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "last_events": [
+  "BÁN BNBUSDT giá 460.502 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
  ],
- "runs": 2359,
+ "last_notes": [
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
+ "runs": 2360,
  "run_log": [
+  {
+   "t": "2026-12-28 10:01",
+   "events": [
+    "BÁN BNBUSDT giá 460.502 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 991.42,
+   "trades_today": 0,
+   "pnl_today": -4.4896
+  },
   {
    "t": "2026-12-28 09:46",
    "events": [],
@@ -8859,17 +8876,6 @@
   },
   {
    "t": "2026-12-21 10:31",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 992.51,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-21 10:16",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
