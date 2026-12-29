@@ -1,32 +1,34 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 991.4227921484081,
- "positions": [],
+ "cash": 891.4227921484081,
+ "positions": [
+  {
+   "symbol": "ADAUSDT",
+   "t": 1798515981345,
+   "entry": 0.12576285,
+   "qty": 794.3522272276749,
+   "usdt_in": 100.0,
+   "tp": 0.13079336400000002,
+   "sl": 0.123247593,
+   "why": "phá đỉnh 24h 0.1252, khối lượng gấp 3.2 lần"
+  }
+ ],
  "day": {
   "date": "2026-12-29",
-  "trades": 0,
+  "trades": 1,
   "pnl": 0.0,
-  "closed_symbols": []
+  "closed_symbols": [
+   "ADAUSDT"
+  ]
  },
  "last_report_date": "2026-12-28",
- "runs": 2461,
- "last_run_vn": "2026-12-29 10:31",
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "runs": 2462,
+ "last_run_vn": "2026-12-29 10:46",
+ "last_events": [
+  "MUA ADAUSDT giá 0.125763 (100 USDT) | chốt lời 0.130793 (+4.0%) | dừng lỗ 0.123248 (−2.0%) | phá đỉnh 24h 0.1252, khối lượng gấp 3.2 lần"
  ],
+ "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-22 10:46",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 992.51,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-22 11:01",
    "events": [],
@@ -8200,6 +8202,19 @@
    "holding": [],
    "cash": 991.42,
    "trades_today": 0,
+   "pnl_today": 0.0
+  },
+  {
+   "t": "2026-12-29 10:46",
+   "events": [
+    "MUA ADAUSDT giá 0.125763 (100 USDT) | chốt lời 0.130793 (+4.0%) | dừng lỗ 0.123248 (−2.0%) | phá đỉnh 24h 0.1252, khối lượng gấp 3.2 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "ADAUSDT"
+   ],
+   "cash": 891.42,
+   "trades_today": 1,
    "pnl_today": 0.0
   }
  ]
