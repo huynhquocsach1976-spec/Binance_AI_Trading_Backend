@@ -1,32 +1,42 @@
 {
- "updated_vn": "2026-12-29 14:46",
+ "updated_vn": "2026-12-29 15:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 891.4228,
- "in_positions": 100.0,
- "equity_at_cost": 991.4228,
- "realized_pnl": -8.5773,
+ "cash": 989.178,
+ "in_positions": 0,
+ "equity_at_cost": 989.178,
+ "realized_pnl": -10.8221,
  "all": {
-  "trades": 32,
+  "trades": 33,
   "wins": 13,
-  "losses": 19,
-  "win_rate": 40.6,
-  "pnl": -8.5773,
+  "losses": 20,
+  "win_rate": 39.4,
+  "pnl": -10.8221,
   "avg_win": 2.5443,
-  "avg_loss": -2.1923
+  "avg_loss": -2.1949
  },
  "today": {
   "date": "2026-12-29",
-  "trades": 0,
+  "trades": 1,
   "wins": 0,
-  "losses": 0,
-  "win_rate": null,
-  "pnl": 0,
+  "losses": 1,
+  "win_rate": 0.0,
+  "pnl": -2.2448,
   "avg_win": null,
-  "avg_loss": null
+  "avg_loss": -2.2448
  },
  "by_day": [
+  {
+   "date": "2026-12-29",
+   "trades": 1,
+   "wins": 0,
+   "losses": 1,
+   "win_rate": 0.0,
+   "pnl": -2.2448,
+   "avg_win": null,
+   "avg_loss": -2.2448
+  },
   {
    "date": "2026-12-28",
    "trades": 2,
@@ -172,11 +182,11 @@
   {
    "week": "2026-W53",
    "range": "28/12 – 03/01/2027",
-   "trades": 2,
+   "trades": 3,
    "wins": 0,
-   "losses": 2,
+   "losses": 3,
    "win_rate": 0.0,
-   "pnl": -4.4896,
+   "pnl": -6.7344,
    "avg_win": null,
    "avg_loss": -2.2448
   },
@@ -225,20 +235,22 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
-  {
-   "symbol": "ADAUSDT",
-   "t": 1798515981345,
-   "entry": 0.12576285,
-   "qty": 794.3522272276749,
-   "usdt_in": 100.0,
-   "tp": 0.13079336400000002,
-   "sl": 0.123247593,
-   "why": "phá đỉnh 24h 0.1252, khối lượng gấp 3.2 lần",
-   "checked_until": 1798530300000
-  }
- ],
+ "positions": [],
  "recent": [
+  {
+   "open_vn": "2026-12-29 10:46",
+   "close_vn": "2026-12-29 14:59",
+   "symbol": "ADAUSDT",
+   "entry": "0.12576285",
+   "exit": "0.1231859692",
+   "qty": "794.3522272",
+   "usdt_in": "100.0000",
+   "usdt_out": "97.7552",
+   "pnl_usdt": "-2.2448",
+   "pnl_pct": "-2.245",
+   "reason": "DỪNG LỖ",
+   "hold_min": "253"
+  },
   {
    "open_vn": "2026-12-27 14:16",
    "close_vn": "2026-12-28 09:59",
@@ -703,12 +715,27 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
+ "last_events": [
+  "BÁN ADAUSDT giá 0.123186 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
   "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
- "runs": 2479,
+ "runs": 2480,
  "run_log": [
+  {
+   "t": "2026-12-29 15:01",
+   "events": [
+    "BÁN ADAUSDT giá 0.123186 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 989.18,
+   "trades_today": 1,
+   "pnl_today": -2.2448
+  },
   {
    "t": "2026-12-29 14:46",
    "events": [],
@@ -8911,17 +8938,6 @@
   },
   {
    "t": "2026-12-22 15:31",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 992.51,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-22 15:16",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
