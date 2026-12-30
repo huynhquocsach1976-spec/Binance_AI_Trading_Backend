@@ -1,44 +1,23 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 886.9331840504082,
- "positions": [
-  {
-   "symbol": "ETHUSDT",
-   "t": 1798630278491,
-   "entry": 1585.522365,
-   "qty": 0.06300762588107674,
-   "usdt_in": 100.0,
-   "tp": 1648.9432596000001,
-   "sl": 1553.8119177,
-   "why": "phá đỉnh 24h 1584.46, khối lượng gấp 2.1 lần",
-   "checked_until": 1798653600000
-  }
- ],
+ "cash": 984.6883800014082,
+ "positions": [],
  "day": {
   "date": "2026-12-31",
   "trades": 0,
-  "pnl": -2.244804048999967,
+  "pnl": -4.489608097999962,
   "closed_symbols": []
  },
  "last_report_date": "2026-12-30",
- "runs": 2621,
- "last_run_vn": "2026-12-31 01:01",
- "last_events": [],
+ "runs": 2622,
+ "last_run_vn": "2026-12-31 01:16",
+ "last_events": [
+  "BÁN ETHUSDT giá 1553.04 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+ ],
  "last_notes": [
-  "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-24 01:16",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 995.61,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-24 01:31",
    "events": [],
@@ -8187,6 +8166,19 @@
    "cash": 886.93,
    "trades_today": 0,
    "pnl_today": -2.2448
+  },
+  {
+   "t": "2026-12-31 01:16",
+   "events": [
+    "BÁN ETHUSDT giá 1553.04 (DỪNG LỖ) -> LỖ -2.24 USDT (-2.25%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 984.69,
+   "trades_today": 0,
+   "pnl_today": -4.4896
   }
  ]
 }
