@@ -1,32 +1,46 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 984.6883800014082,
- "positions": [],
+ "cash": 784.6883800014082,
+ "positions": [
+  {
+   "symbol": "BTCUSDT",
+   "t": 1798668980795,
+   "entry": 49749.48231,
+   "qty": 0.00200806109654571,
+   "usdt_in": 100.0,
+   "tp": 51739.4616024,
+   "sl": 48754.492663799996,
+   "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần"
+  },
+  {
+   "symbol": "BNBUSDT",
+   "t": 1798668980795,
+   "entry": 463.73175,
+   "qty": 0.2154262674487999,
+   "usdt_in": 100.0,
+   "tp": 482.28102,
+   "sl": 454.457115,
+   "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần"
+  }
+ ],
  "day": {
   "date": "2026-12-31",
-  "trades": 0,
+  "trades": 2,
   "pnl": -4.489608097999962,
-  "closed_symbols": []
+  "closed_symbols": [
+   "BTCUSDT",
+   "BNBUSDT"
+  ]
  },
  "last_report_date": "2026-12-30",
- "runs": 2637,
- "last_run_vn": "2026-12-31 05:01",
- "last_events": [],
- "last_notes": [
-  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ "runs": 2638,
+ "last_run_vn": "2026-12-31 05:16",
+ "last_events": [
+  "MUA BTCUSDT giá 49749.5 (100 USDT) | chốt lời 51739.5 (+4.0%) | dừng lỗ 48754.5 (−2.0%) | phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
+  "MUA BNBUSDT giá 463.732 (100 USDT) | chốt lời 482.281 (+4.0%) | dừng lỗ 454.457 (−2.0%) | phá đỉnh 24h 463, khối lượng gấp 3.8 lần"
  ],
+ "last_notes": [],
  "run_log": [
-  {
-   "t": "2026-12-24 05:01",
-   "events": [],
-   "notes": [
-    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [],
-   "cash": 995.61,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-24 05:16",
    "events": [],
@@ -8176,6 +8190,21 @@
    "holding": [],
    "cash": 984.69,
    "trades_today": 0,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-31 05:16",
+   "events": [
+    "MUA BTCUSDT giá 49749.5 (100 USDT) | chốt lời 51739.5 (+4.0%) | dừng lỗ 48754.5 (−2.0%) | phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
+    "MUA BNBUSDT giá 463.732 (100 USDT) | chốt lời 482.281 (+4.0%) | dừng lỗ 454.457 (−2.0%) | phá đỉnh 24h 463, khối lượng gấp 3.8 lần"
+   ],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 784.69,
+   "trades_today": 2,
    "pnl_today": -4.4896
   }
  ]
