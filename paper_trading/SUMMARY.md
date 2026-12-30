@@ -1,11 +1,11 @@
 # Paper trading BTC (lệnh giả, KHÔNG phải tiền thật)
-Cập nhật: 2026-12-29 (UTC) | Theo dõi từ: 2026-11-27
+Cập nhật: 2026-12-30 (UTC) | Theo dõi từ: 2026-11-27
 
 - Trạng thái: **ĐỨNG NGOÀI (tiền mặt)**
 - Lệnh chờ ngày mai: không
 - Vốn giả: **1000.00** (bắt đầu 1000) -> +0.00%
-- Mua-giữ BTC cùng thời gian: -19.06%
+- Mua-giữ BTC cùng thời gian: -20.62%
 - Số lệnh đã đóng: 0
-- Giá đóng cửa gần nhất 2026-12-28: 48968 | EMA5=48875 EMA30=50598
+- Giá đóng cửa gần nhất 2026-12-29: 48023 | EMA5=48591 EMA30=50432
 
 Chiến lược: mua khi EMA5 cắt lên EMA30 (khung ngày), thoát khi cắt xuống hoặc chạm dừng lỗ 3 ATR. Rủi ro 1% vốn/lệnh.
