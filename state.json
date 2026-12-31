@@ -1,55 +1,24 @@
 {
  "started": "2026-12-02 21:14",
- "cash": 784.6883800014082,
- "positions": [
-  {
-   "symbol": "BTCUSDT",
-   "t": 1798668980795,
-   "entry": 49749.48231,
-   "qty": 0.00200806109654571,
-   "usdt_in": 100.0,
-   "tp": 51739.4616024,
-   "sl": 48754.492663799996,
-   "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
-   "checked_until": 1798755300000
-  },
-  {
-   "symbol": "BNBUSDT",
-   "t": 1798668980795,
-   "entry": 463.73175,
-   "qty": 0.2154262674487999,
-   "usdt_in": 100.0,
-   "tp": 482.28102,
-   "sl": 454.457115,
-   "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần",
-   "checked_until": 1798755300000
-  }
- ],
+ "cash": 983.938012093322,
+ "positions": [],
  "day": {
   "date": "2027-01-01",
   "trades": 0,
-  "pnl": 0.0,
+  "pnl": -0.7503679080862184,
   "closed_symbols": []
  },
  "last_report_date": "2026-12-31",
- "runs": 2738,
- "last_run_vn": "2027-01-01 05:16",
- "last_events": [],
- "last_notes": [],
+ "runs": 2739,
+ "last_run_vn": "2027-01-01 05:31",
+ "last_events": [
+  "BÁN BTCUSDT giá 49549.4 (HẾT GIỜ) -> LỖ -0.60 USDT (-0.60%)",
+  "BÁN BNBUSDT giá 463.968 (HẾT GIỜ) -> LỖ -0.15 USDT (-0.15%)"
+ ],
+ "last_notes": [
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
  "run_log": [
-  {
-   "t": "2026-12-25 05:16",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 899.4,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
   {
    "t": "2026-12-25 05:31",
    "events": [],
@@ -8207,6 +8176,20 @@
    "cash": 784.69,
    "trades_today": 0,
    "pnl_today": 0.0
+  },
+  {
+   "t": "2027-01-01 05:31",
+   "events": [
+    "BÁN BTCUSDT giá 49549.4 (HẾT GIỜ) -> LỖ -0.60 USDT (-0.60%)",
+    "BÁN BNBUSDT giá 463.968 (HẾT GIỜ) -> LỖ -0.15 USDT (-0.15%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 983.94,
+   "trades_today": 0,
+   "pnl_today": -0.7504
   }
  ]
 }

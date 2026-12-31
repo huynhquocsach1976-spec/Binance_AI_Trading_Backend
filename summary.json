@@ -1,32 +1,42 @@
 {
- "updated_vn": "2027-01-01 05:16",
+ "updated_vn": "2027-01-01 05:31",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
- "cash": 784.6884,
- "in_positions": 200.0,
- "equity_at_cost": 984.6884,
- "realized_pnl": -15.3117,
+ "cash": 983.938,
+ "in_positions": 0,
+ "equity_at_cost": 983.938,
+ "realized_pnl": -16.0621,
  "all": {
-  "trades": 35,
+  "trades": 37,
   "wins": 13,
-  "losses": 22,
-  "win_rate": 37.1,
-  "pnl": -15.3117,
+  "losses": 24,
+  "win_rate": 35.1,
+  "pnl": -16.0621,
   "avg_win": 2.5443,
-  "avg_loss": -2.1995
+  "avg_loss": -2.0474
  },
  "today": {
   "date": "2027-01-01",
-  "trades": 0,
+  "trades": 2,
   "wins": 0,
-  "losses": 0,
-  "win_rate": null,
-  "pnl": 0,
+  "losses": 2,
+  "win_rate": 0.0,
+  "pnl": -0.7504,
   "avg_win": null,
-  "avg_loss": null
+  "avg_loss": -0.3752
  },
  "by_day": [
+  {
+   "date": "2027-01-01",
+   "trades": 2,
+   "wins": 0,
+   "losses": 2,
+   "win_rate": 0.0,
+   "pnl": -0.7504,
+   "avg_win": null,
+   "avg_loss": -0.3752
+  },
   {
    "date": "2026-12-31",
    "trades": 2,
@@ -192,13 +202,13 @@
   {
    "week": "2026-W53",
    "range": "28/12 – 03/01/2027",
-   "trades": 5,
+   "trades": 7,
    "wins": 0,
-   "losses": 5,
+   "losses": 7,
    "win_rate": 0.0,
-   "pnl": -11.224,
+   "pnl": -11.9744,
    "avg_win": null,
-   "avg_loss": -2.2448
+   "avg_loss": -1.7106
   },
   {
    "week": "2026-W52",
@@ -245,31 +255,36 @@
    "avg_loss": -1.9954
   }
  ],
- "positions": [
+ "positions": [],
+ "recent": [
   {
-   "symbol": "BTCUSDT",
-   "t": 1798668980795,
-   "entry": 49749.48231,
-   "qty": 0.00200806109654571,
-   "usdt_in": 100.0,
-   "tp": 51739.4616024,
-   "sl": 48754.492663799996,
-   "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
-   "checked_until": 1798755300000
+   "open_vn": "2026-12-31 05:16",
+   "close_vn": "2027-01-01 05:31",
+   "symbol": "BNBUSDT",
+   "entry": "463.73175",
+   "exit": "463.9679",
+   "qty": "0.2154262674",
+   "usdt_in": "100.0000",
+   "usdt_out": "99.8509",
+   "pnl_usdt": "-0.1491",
+   "pnl_pct": "-0.149",
+   "reason": "HẾT GIỜ",
+   "hold_min": "1454"
   },
   {
-   "symbol": "BNBUSDT",
-   "t": 1798668980795,
-   "entry": 463.73175,
-   "qty": 0.2154262674487999,
-   "usdt_in": 100.0,
-   "tp": 482.28102,
-   "sl": 454.457115,
-   "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần",
-   "checked_until": 1798755300000
-  }
- ],
- "recent": [
+   "open_vn": "2026-12-31 05:16",
+   "close_vn": "2027-01-01 05:31",
+   "symbol": "BTCUSDT",
+   "entry": "49749.48231",
+   "exit": "49549.39291",
+   "qty": "0.002008061097",
+   "usdt_in": "100.0000",
+   "usdt_out": "99.3987",
+   "pnl_usdt": "-0.6013",
+   "pnl_pct": "-0.601",
+   "reason": "HẾT GIỜ",
+   "hold_min": "1454"
+  },
   {
    "open_vn": "2026-12-30 18:31",
    "close_vn": "2026-12-31 01:14",
@@ -776,10 +791,29 @@
   "NO_NEW_AFTER": "21:00",
   "DAY_END": "23:30"
  },
- "last_events": [],
- "last_notes": [],
- "runs": 2738,
+ "last_events": [
+  "BÁN BTCUSDT giá 49549.4 (HẾT GIỜ) -> LỖ -0.60 USDT (-0.60%)",
+  "BÁN BNBUSDT giá 463.968 (HẾT GIỜ) -> LỖ -0.15 USDT (-0.15%)"
+ ],
+ "last_notes": [
+  "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+ ],
+ "runs": 2739,
  "run_log": [
+  {
+   "t": "2027-01-01 05:31",
+   "events": [
+    "BÁN BTCUSDT giá 49549.4 (HẾT GIỜ) -> LỖ -0.60 USDT (-0.60%)",
+    "BÁN BNBUSDT giá 463.968 (HẾT GIỜ) -> LỖ -0.15 USDT (-0.15%)"
+   ],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 983.94,
+   "trades_today": 0,
+   "pnl_today": -0.7504
+  },
   {
    "t": "2027-01-01 05:16",
    "events": [],
@@ -8927,19 +8961,6 @@
   },
   {
    "t": "2026-12-25 05:31",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 899.4,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-25 05:16",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
