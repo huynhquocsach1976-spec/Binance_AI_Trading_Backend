@@ -11,7 +11,7 @@
    "tp": 51739.4616024,
    "sl": 48754.492663799996,
    "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
-   "checked_until": 1798733700000
+   "checked_until": 1798734600000
   },
   {
    "symbol": "BNBUSDT",
@@ -22,7 +22,7 @@
    "tp": 482.28102,
    "sl": 454.457115,
    "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần",
-   "checked_until": 1798733700000
+   "checked_until": 1798734600000
   }
  ],
  "day": {
@@ -34,27 +34,14 @@
    "BNBUSDT"
   ]
  },
- "last_report_date": "2026-12-30",
- "runs": 2713,
- "last_run_vn": "2026-12-31 23:16",
+ "last_report_date": "2026-12-31",
+ "runs": 2714,
+ "last_run_vn": "2026-12-31 23:31",
  "last_events": [],
  "last_notes": [
   "Sau 21:00 -> không mở lệnh mới."
  ],
  "run_log": [
-  {
-   "t": "2026-12-24 23:16",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 899.4,
-   "trades_today": 2,
-   "pnl_today": 3.7921
-  },
   {
    "t": "2026-12-24 23:31",
    "events": [],
@@ -8222,6 +8209,20 @@
   },
   {
    "t": "2026-12-31 23:16",
+   "events": [],
+   "notes": [
+    "Sau 21:00 -> không mở lệnh mới."
+   ],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 784.69,
+   "trades_today": 2,
+   "pnl_today": -4.4896
+  },
+  {
+   "t": "2026-12-31 23:31",
    "events": [],
    "notes": [
     "Sau 21:00 -> không mở lệnh mới."
