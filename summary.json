@@ -1,5 +1,5 @@
 {
- "updated_vn": "2027-01-01 01:46",
+ "updated_vn": "2027-01-01 02:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -255,7 +255,7 @@
    "tp": 51739.4616024,
    "sl": 48754.492663799996,
    "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
-   "checked_until": 1798742700000
+   "checked_until": 1798743600000
   },
   {
    "symbol": "BNBUSDT",
@@ -266,7 +266,7 @@
    "tp": 482.28102,
    "sl": 454.457115,
    "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần",
-   "checked_until": 1798742700000
+   "checked_until": 1798743600000
   }
  ],
  "recent": [
@@ -778,8 +778,20 @@
  },
  "last_events": [],
  "last_notes": [],
- "runs": 2723,
+ "runs": 2724,
  "run_log": [
+  {
+   "t": "2027-01-01 02:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 784.69,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
   {
    "t": "2027-01-01 01:46",
    "events": [],
@@ -8942,19 +8954,6 @@
   },
   {
    "t": "2026-12-25 02:01",
-   "events": [],
-   "notes": [
-    "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 899.4,
-   "trades_today": 0,
-   "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-25 01:46",
    "events": [],
    "notes": [
     "Quét 7 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
