@@ -1,5 +1,5 @@
 {
- "updated_vn": "2026-12-31 23:46",
+ "updated_vn": "2027-01-01 00:01",
  "started": "2026-12-02 21:14",
  "mode": "TIỀN GIẢ (paper trading)",
  "capital": 1000.0,
@@ -17,14 +17,14 @@
   "avg_loss": -2.1995
  },
  "today": {
-  "date": "2026-12-31",
-  "trades": 2,
+  "date": "2027-01-01",
+  "trades": 0,
   "wins": 0,
-  "losses": 2,
-  "win_rate": 0.0,
-  "pnl": -4.4896,
+  "losses": 0,
+  "win_rate": null,
+  "pnl": 0,
   "avg_win": null,
-  "avg_loss": -2.2448
+  "avg_loss": null
  },
  "by_day": [
   {
@@ -255,7 +255,7 @@
    "tp": 51739.4616024,
    "sl": 48754.492663799996,
    "why": "phá đỉnh 24h 49250, khối lượng gấp 5.2 lần",
-   "checked_until": 1798735500000
+   "checked_until": 1798736400000
   },
   {
    "symbol": "BNBUSDT",
@@ -266,7 +266,7 @@
    "tp": 482.28102,
    "sl": 454.457115,
    "why": "phá đỉnh 24h 463, khối lượng gấp 3.8 lần",
-   "checked_until": 1798735500000
+   "checked_until": 1798736400000
   }
  ],
  "recent": [
@@ -777,11 +777,21 @@
   "DAY_END": "23:30"
  },
  "last_events": [],
- "last_notes": [
-  "Sau 21:00 -> không mở lệnh mới."
- ],
- "runs": 2715,
+ "last_notes": [],
+ "runs": 2716,
  "run_log": [
+  {
+   "t": "2027-01-01 00:01",
+   "events": [],
+   "notes": [],
+   "holding": [
+    "BTCUSDT",
+    "BNBUSDT"
+   ],
+   "cash": 784.69,
+   "trades_today": 0,
+   "pnl_today": 0.0
+  },
   {
    "t": "2026-12-31 23:46",
    "events": [],
@@ -8962,19 +8972,6 @@
    "cash": 899.4,
    "trades_today": 0,
    "pnl_today": 0.0
-  },
-  {
-   "t": "2026-12-24 23:46",
-   "events": [],
-   "notes": [
-    "Sau 21:00 -> không mở lệnh mới."
-   ],
-   "holding": [
-    "BNBUSDT"
-   ],
-   "cash": 899.4,
-   "trades_today": 2,
-   "pnl_today": 3.7921
   }
  ]
 }
