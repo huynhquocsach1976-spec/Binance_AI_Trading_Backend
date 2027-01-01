@@ -9,28 +9,13 @@
   "closed_symbols": []
  },
  "last_report_date": "2026-12-31",
- "runs": 2790,
- "last_run_vn": "2027-01-01 17:46",
+ "runs": 2791,
+ "last_run_vn": "2027-01-01 18:01",
  "last_events": [],
  "last_notes": [
   "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
  ],
  "run_log": [
-  {
-   "t": "2026-12-25 17:46",
-   "events": [
-    "MUA ETHUSDT giá 1620.63 (100 USDT) | chốt lời 1685.46 (+4.0%) | dừng lỗ 1588.22 (−2.0%) | phá đỉnh 24h 1609.86, khối lượng gấp 3.6 lần",
-    "MUA SOLUSDT giá 62.6413 (100 USDT) | chốt lời 65.147 (+4.0%) | dừng lỗ 61.3885 (−2.0%) | phá đỉnh 24h 62.37, khối lượng gấp 2.4 lần"
-   ],
-   "notes": [],
-   "holding": [
-    "ETHUSDT",
-    "SOLUSDT"
-   ],
-   "cash": 800.4,
-   "trades_today": 2,
-   "pnl_today": 1.0016
-  },
   {
    "t": "2026-12-25 18:01",
    "events": [],
@@ -8101,6 +8086,17 @@
   },
   {
    "t": "2027-01-01 17:46",
+   "events": [],
+   "notes": [
+    "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
+   ],
+   "holding": [],
+   "cash": 983.94,
+   "trades_today": 0,
+   "pnl_today": -0.7504
+  },
+  {
+   "t": "2027-01-01 18:01",
    "events": [],
    "notes": [
     "Quét 8 coin lớn: chưa có mã phá đỉnh 24h kèm khối lượng lớn."
